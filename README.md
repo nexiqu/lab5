@@ -2,15 +2,15 @@
 
 **Laboratorio 5 — Proyecto 3 | Oponente de juego controlado por reglas**
 
-DEMON PROTOCOL es un prototipo de *first-person shooter* (FPS) retro para navegador. El jugador explora una instalación industrial, recupera una llave de acceso y debe llegar a la puerta de extracción mientras el sistema envía refuerzos demoníacos de forma periódica. Los enemigos pueden eliminarse para obtener puntos, pero derrotar a uno no termina la partida.
+DEMON PROTOCOL es un prototipo de *first-person shooter* (FPS) retro para navegador. El jugador explora una instalación industrial, derrota al jefe para obtener la llave que deja caer y debe llegar a la puerta de extracción mientras los lanzadores que invocó siguen atacando. Los enemigos pueden eliminarse para obtener puntos, pero derrotar a uno no termina la partida.
 
 El objetivo académico es hacer visible y comprobable una decisión automática, no recrear DOOM completo. La simulación utiliza datos inventados, no necesita APIs, claves ni servicios de pago y no interviene en decisiones reales de salud, trabajo, dinero o castigos.
 
 ## Estado de entrega
 
-**BUILD 018: los lanzadores tienen un diseño encapuchado cian distinto del jefe, aparecen exclusivamente alrededor de él y se generan mucho más seguido. El jefe continúa huyendo y los lanzadores son quienes atacan a distancia.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de veintiocho pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**BUILD 019: la llave de acceso ya no está disponible desde el inicio. El jefe la deja caer al ser derrotado y el jugador debe recogerla donde cayó para desbloquear la extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de treinta pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
-> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 28 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost. BUILD 016 reduce las llamadas de dibujo de sprites, reutiliza la cámara por fotograma y limita el trabajo del HUD.
+> **Validación:** GitHub Actions ejecuta comprobaciones de sintaxis e integridad del proyecto. La suite contiene 30 escenarios registrados, incluidos derrota del jefe, aparición y recogida de la llave, puerta y extracción; la suite de navegador no se considera ejecutada hasta abrir `tests.html` y pulsar su botón. La inspección visual, el balance, la instalación PWA y el modo offline deben confirmarse en un navegador real.
 
 ### Parte 7 — integración y QA
 
@@ -32,15 +32,15 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 - Puntuación por bajas, recuperación de llave y extracción; récord persistente local y cronómetro de sesión.
 - Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
-- Suite ampliada a veintiocho escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
+- Suite ampliada a treinta escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
 
 ## Objetivo de la incursión
 
-1. **Encuentra la llave dorada** en el sector inferior de la instalación (marcada en el minimapa mientras siga pendiente).
-2. **Sobrevive a los refuerzos.** Los demonios persiguen al jugador por rutas transitables. El sistema genera nuevos enemigos cada cierto intervalo; eliminar uno da 100 puntos, pero no activa la victoria.
+1. **Derrota al jefe.** Al caer, deja la llave de acceso en el lugar donde fue eliminado.
+2. **Recoge la llave del jefe** acercándote al punto donde cayó. La llave aparece en el minimapa sólo después de derrotarlo. Los lanzadores que ya generó siguen atacando; eliminar otros enemigos da puntos, pero no sustituye este objetivo.
 3. **Regresa a la puerta de extracción** del sector superior derecho. La puerta permanece bloqueada hasta recoger la llave. Acercarse con la llave activa la extracción y completa el nivel.
 
-La llave suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R. El jefe huye para ganar distancia y generar nuevos villanos. Los villanos aparecen sólo en un radio máximo de 5,5 m alrededor del jefe, con un diseño encapuchado azul/cian claramente distinto. Persiguen al jugador y le lanzan objetos cuando tienen línea de visión. Si el jefe muere, no se generan más; los que ya estaban activos permanecen.
+Derrotar al jefe hace aparecer la llave; recogerla suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R. El jefe huye para ganar distancia y generar nuevos villanos. Los villanos aparecen sólo en un radio máximo de 5,5 m alrededor del jefe, con un diseño encapuchado azul/cian claramente distinto. Persiguen al jugador y le lanzan objetos cuando tienen línea de visión. Si el jefe muere, no se generan más; los que ya estaban activos permanecen.
 
 | Dificultad | Villano nuevo cada | Máximo simultáneo | Salud inicial del villano | Daño por objeto |
 |---|---:|---:|---:|---:|
@@ -48,7 +48,7 @@ La llave suma 150 puntos y completar la extracción suma 500. La munición es il
 | **Operativo** | 5 s | 4 | 34 HP | 6 HP |
 | **Pesadilla** | 3 s | 5 | 40 HP | 8 HP |
 
-Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Cada vez que eliminas uno, el reloj vuelve a cero y empieza a contar el intervalo completo antes de que pueda aparecer otro. El minimapa distingue al demonio principal, refuerzos, llave y puerta.
+Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Cada vez que eliminas uno, el reloj vuelve a cero y empieza a contar el intervalo completo antes de que pueda aparecer otro. El minimapa distingue al jefe y a los lanzadores desde el inicio; la llave sólo aparece allí después de derrotar al jefe.
 
 ## Las cuatro partes de la pantalla
 
@@ -85,7 +85,7 @@ El máximo incluye al jefe. Al llegar a ese límite no se invoca otro lanzador h
 | Un lanzador ve al jugador dentro de 7,2 m | **LANZAR OBJETO** | Ataca a distancia con daño y cadencia según la dificultad. |
 | La salud del jefe llega a cero | **GENERACIÓN DETENIDA** | No aparecen más lanzadores; los existentes siguen atacando. |
 
-Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 8 disparos con reserva infinita; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
+Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 8 disparos con reserva infinita; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un enemigo suma 100, derrotar al jefe libera la llave, recogerla suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
 
 ## Tres escenarios principales
 
