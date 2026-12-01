@@ -72,14 +72,14 @@
       api.fireTestShot();
       state = api.getState();
       check("6. Disparo inválido sin munición", state.combat.ammo === 0 &&
-        state.enemy.health === 60 && state.lastMessage.includes("SIN MUNICIÓN"),
+        state.enemy.health === 260 && state.lastMessage.includes("SIN MUNICIÓN"),
         "El cargador sigue en cero, el enemigo no recibe daño y aparece el aviso correspondiente.");
 
       state = api.configureScenario({ playerX: 7.5, ammo: 1 });
       api.fireTestShot();
       state = api.getState();
-      check("7. Disparo válido", state.combat.ammo === 0 && state.enemy.health === 50,
-        "Un disparo centrado consume una bala y resta 10 HP al oponente.");
+      check("7. Disparo válido", state.combat.ammo === 0 && state.enemy.health === 252,
+        "Un disparo centrado consume una bala y resta 8 HP al jefe.");
 
       const first = api.configureScenario({ playerX: 8.5, enemyHealth: 60 });
       const repeated = api.configureScenario({ playerX: 8.5, enemyHealth: 60 });
@@ -102,11 +102,11 @@
         nightmare.enemyHealth > standard.enemyHealth &&
         nightmare.attackDamage > standard.attackDamage,
         "Cadete reduce la resistencia y el daño; Pesadilla los aumenta.");
-      check("11. Recuperación del modo estándar", standard.enemyHealth === 60 &&
-        api.getState().enemy.maxHealth === 60,
+      check("11. Recuperación del modo estándar", standard.enemyHealth === 260 &&
+        api.getState().enemy.maxHealth === 260,
         "La dificultad Operativo restaura los parámetros equilibrados.");
 
-      state = api.configureScenario({ playerX: 7.5, enemyHealth: 10, ammo: 1 });
+      state = api.configureScenario({ playerX: 7.5, enemyHealth: 8, ammo: 1 });
       api.fireTestShot();
       state = api.getState();
       check("12. Eliminar al hostil no completa la misión", state.combat.victory === false &&
@@ -122,7 +122,7 @@
 
       const unknownDifficulty = api.setDifficulty("dificultad-inexistente");
       check("14. Recuperación ante dificultad desconocida", unknownDifficulty.id === "operativo" &&
-        unknownDifficulty.enemyHealth === 60,
+        unknownDifficulty.enemyHealth === 260,
         "Una opción de dificultad no reconocida vuelve al modo Operativo sin romper la simulación.");
 
       api.configureScenario();
@@ -147,6 +147,14 @@
       state = api.spawnEnemyForTest();
       check("18. Llegada de refuerzos", state.enemies.active === 2 && state.enemies.totalSpawned === 1,
         "El sistema incorpora otro demonio mientras el hostil inicial sigue activo.");
+
+      api.setDifficulty("operativo");
+      state = api.configureScenario({ playerX: 7.5, ammo: 1 });
+      state = api.fireTestShot();
+      check("19. Jefe resistente y victoria por extracción", state.enemy.maxHealth === 260 &&
+        state.enemy.health === 252 && state.enemy.active === true &&
+        state.combat.victory === false && state.mission.exitLocked === true,
+        "En Operativo el jefe comienza con 260 HP y recibe 8 de daño por disparo. Un impacto no lo elimina ni puede completar la misión.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
