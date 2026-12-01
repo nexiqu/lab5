@@ -18,7 +18,7 @@ Se integró la interfaz académica con el motor del juego: el panel distingue la
 
 La documentación, el changelog y la guía de respuestas están en el repositorio. La versión mejorada está identificada en el enlace al commit incluido abajo. Queda comprobar visualmente el juego, probar la instalación PWA y el modo offline en un navegador real e insertar las capturas en la tarjeta oficial.
 
-**Commit de código validado:** https://github.com/nexiqu/lab5/commit/6f61ade754d7c6ca93f55ef247ea7d32995ce529
+**Historial de versiones:** https://github.com/nexiqu/lab5/commits/main
 
 ### BUILD 008–010 — expansión integral de la experiencia
 
@@ -71,7 +71,7 @@ Estas entradas se pueden repetir para comprobar la decisión esperada:
 |---|---|---|
 | **1. Detección** | Distancia 9,0 m; fuera del radio de 8,5 m; enemigo con 60 HP; jugador no recargando. | **PATRULLAR** |
 | **2. Cambio de una condición** | Distancia 3,8 m; línea de visión sí; enemigo con 60 HP. Primero jugador no recargando; después se cambia únicamente a recargando. | **PERSEGUIR** sin recarga; **ATACAR** con recarga. |
-| **3. Salud baja** | Distancia 2,0 m; línea de visión sí; enemigo con 24 HP; jugador no recargando. | **RETIRARSE** |
+| **3. Salud baja** | Distancia 2,0 m; línea de visión sí; salud del enemigo igual o inferior al 40% de su máximo; jugador no recargando. | **RETIRARSE** |
 
 En la segunda prueba se mantiene la distancia, la salud del oponente y la línea de visión. La única condición que cambia es el estado de recarga del jugador. El alcance de ataque pasa de 3,15 m a 4,15 m, por lo que a 3,8 m la sugerencia cambia de PERSEGUIR a ATACAR.
 
@@ -141,6 +141,8 @@ El sistema no comprende intenciones, no conoce el contexto fuera de las variable
 - `.github/workflows/quality.yml`: comprobaciones automáticas en GitHub Actions.
 - `.gitignore`: exclusión de archivos temporales locales.
 - `LAB5-CARD-GUIDE.md`: respuestas redactadas para trasladar a la tarjeta oficial.
+- `CHANGELOG.md`: resumen de cambios de la versión 1.0.0.
+- `manifest.webmanifest`, `sw.js` e `icon.svg`: instalación PWA y caché offline.
 
 ## Preparación de la tarjeta oficial
 
