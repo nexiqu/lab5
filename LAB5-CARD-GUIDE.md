@@ -60,7 +60,7 @@ Se conserva exactamente la misma entrada de base: distancia de 3,8 m, línea de 
 ## Enlaces que pide la tarjeta
 
 - Repositorio: https://github.com/nexiqu/lab5
-- Commit de esta versión: [añadir el enlace del último commit después de cerrar los cambios].
+- Commit de esta versión: https://github.com/nexiqu/lab5/commit/78b08eebaa4d4746896d54a6670b44f413e80ef8
 
 ## Capturas que faltan
 
