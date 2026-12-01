@@ -12,6 +12,14 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 > **Validación:** las nueve pruebas aprobaron en una ejecución del motor y la suite dentro de un entorno DOM/Canvas simulado. Esto no sustituye la comprobación visual en un navegador ni las capturas reales que deben añadirse a la tarjeta oficial del Laboratorio 5.
 
+### Parte 7 — integración y QA
+
+Se integró la interfaz académica con el motor del juego: el panel distingue las variables de entrada, la sugerencia, la explicación y el límite del sistema junto con la decisión del jugador. Los indicadores de distancia, salud, visibilidad y recarga se mantienen sincronizados durante la partida. El modo de pruebas sigue aislado y no activa sus controles en la versión normal.
+
+La documentación y la guía de respuestas están en el repositorio. La versión de código validada está identificada en el enlace al commit incluido abajo; queda ejecutar el juego y la suite en un navegador de entrega e insertar las capturas reales en la tarjeta oficial.
+
+**Commit de código validado:** https://github.com/nexiqu/lab5/commit/78b08eebaa4d4746896d54a6670b44f413e80ef8
+
 ## Las cuatro partes de la pantalla
 
 | Parte | Qué muestra DEMON PROTOCOL |
