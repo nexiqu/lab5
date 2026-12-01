@@ -16,20 +16,20 @@
         <span class="wordmark-mark" aria-hidden="true">DP</span>
         <span>DEMON<span class="wordmark-accent"> PROTOCOL</span></span>
       </a>
-      <span class="build-label"><span class="status-dot"></span> PROTOTIPO · BUILD 006</span>
+      <span class="build-label"><span class="status-dot"></span> PROTOTIPO · BUILD 007</span>
     </header>
 
     <section class="intro" aria-labelledby="page-title">
       <p class="eyebrow">LABORATORIO 5 / PROYECTO 3</p>
       <h1 id="page-title">SOBREVIVE A <span>LA ARENA.</span></h1>
-      <p class="intro-copy">Explora una arena industrial retro con paredes texturizadas, un demonio animado, un arma con movimiento y efectos de combate.</p>
+      <p class="intro-copy">Enfréntate a un oponente que evalúa datos visibles, propone una acción y explica la regla que utiliza. La respuesta final queda en manos del jugador.</p>
     </section>
 
     <section class="game-frame" aria-label="Área del videojuego">
       <div class="frame-bar">
         <div class="frame-lights" aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="frame-title">ARENA_00 // TRAINING SIMULATION</span>
-        <span class="frame-version">v0.6.0</span>
+        <span class="frame-version">v0.7.0</span>
       </div>
 
       <div id="menu-screen" class="menu-screen">
@@ -44,7 +44,7 @@
             <span class="button-icon" aria-hidden="true">▶</span>
             ENTRAR A LA ARENA
           </button>
-          <p class="menu-footnote">PARTE 6 · VALIDACIÓN Y PRUEBAS</p>
+          <p class="menu-footnote">PARTE 7 · INTEGRACIÓN FINAL</p>
         </div>
         <div class="menu-crosshair" aria-hidden="true"></div>
       </div>
@@ -91,15 +91,22 @@
             </div>
             <span id="ai-mode" class="ai-mode"><i></i> ACTIVO</span>
           </div>
+          <div class="ai-input-label">ENTRADA · VARIABLES QUE EVALÚA EL OPONENTE</div>
           <div class="ai-stats">
-            <div class="ai-stat"><span>ESTADO</span><strong id="ai-action">PATRULLANDO</strong></div>
-            <div class="ai-stat"><span>DISTANCIA</span><strong id="ai-distance">—</strong></div>
+            <div class="ai-stat"><span>DISTANCIA JUGADOR-ENEMIGO</span><strong id="ai-distance">—</strong></div>
             <div class="ai-stat">
-              <span>VIDA ENEMIGO</span><strong id="ai-health">60 / 60</strong>
+              <span>SALUD DEL OPONENTE</span><strong id="ai-health">60 / 60</strong>
               <div class="ai-health-meter"><i id="ai-health-meter"></i></div>
             </div>
+            <div class="ai-stat"><span>LÍNEA DE VISIÓN</span><strong id="ai-visibility">—</strong></div>
+            <div class="ai-stat"><span>JUGADOR RECARGANDO</span><strong id="player-reload-input">NO</strong></div>
           </div>
+          <div class="ai-suggestion"><span>SUGERENCIA DEL OPONENTE</span><strong id="ai-action">PATRULLAR</strong></div>
           <div class="ai-reason"><span>¿POR QUÉ?</span><p id="ai-reason">El enemigo vigila el pasillo y espera detectar al jugador.</p></div>
+          <div class="ai-limit" aria-label="Límite del sistema y decisión humana">
+            <div><span>LÍMITE</span><p>El oponente sólo considera distancia, línea de visión, su salud y si el jugador está recargando. No interpreta intenciones ni situaciones fuera de estas reglas.</p></div>
+            <div><span>QUIÉN DECIDE</span><p>Tú decides cómo responder a la sugerencia: puedes moverte, atacar, recargar o ignorarla y salir de la arena con <kbd>ESC</kbd>.</p></div>
+          </div>
           <div class="ai-history-wrap">
             <span>REGISTRO RECIENTE DE DECISIONES</span>
             <ol id="ai-log"><li>El enemigo está esperando al jugador.</li></ol>
@@ -129,10 +136,10 @@
     <section class="project-status" aria-label="Estado del desarrollo">
       <div class="section-heading">
         <span class="eyebrow">ESTADO DEL DESARROLLO</span>
-        <span class="status-chip">06 / 07 · EN PROGRESO</span>
+        <span class="status-chip">07 / 07 · IMPLEMENTADO</span>
       </div>
-      <div class="progress-track" role="progressbar" aria-label="Progreso del desarrollo" aria-valuemin="0" aria-valuemax="7" aria-valuenow="6">
-        <span style="width:85.71%"></span>
+      <div class="progress-track" role="progressbar" aria-label="Progreso del desarrollo" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7">
+        <span style="width:100%"></span>
       </div>
       <div class="status-grid">
         <div class="status-item is-complete"><span class="status-number">01</span><span>Estructura inicial</span><b>LISTA</b></div>
@@ -140,7 +147,8 @@
         <div class="status-item is-complete"><span class="status-number">03</span><span>Sistema de combate</span><b>LISTA</b></div>
         <div class="status-item is-complete"><span class="status-number">04</span><span>Oponente inteligente</span><b>LISTA</b></div>
         <div class="status-item is-complete"><span class="status-number">05</span><span>Mejoras visuales</span><b>LISTA</b></div>
-        <div class="status-item is-current"><span class="status-number">06</span><span>Validación y pruebas</span><b>EN PRUEBA</b></div>
+        <div class="status-item is-complete"><span class="status-number">06</span><span>Validación y pruebas</span><b>LISTA</b></div>
+        <div class="status-item is-current"><span class="status-number">07</span><span>Integración y QA</span><b>LISTA</b></div>
       </div>
     </section>
 
@@ -148,6 +156,7 @@
       <span>DEMON PROTOCOL © 2026</span>
       <span>UN PROTOTIPO DE DECISIONES BASADAS EN REGLAS</span>
       <a href="tests.html">ABRIR SUITE DE PRUEBAS ↗</a>
+      <a href="README.md">DOCUMENTACIÓN ↗</a>
     </footer>
   </main>
 </body>
