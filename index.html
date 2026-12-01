@@ -26,14 +26,14 @@
 
     <section class="intro" aria-labelledby="page-title">
       <p class="eyebrow">LABORATORIO 5 / PROYECTO 3</p>
-      <h1 id="page-title">SOBREVIVE A <span>LA ARENA.</span></h1>
-      <p class="intro-copy">Enfréntate a un oponente que evalúa datos visibles, propone una acción y explica la regla que utiliza. La respuesta final queda en manos del jugador.</p>
+      <h1 id="page-title">RECUPERA LA LLAVE. <span>ESCAPA.</span></h1>
+      <p class="intro-copy">Explora la instalación, encuentra la llave de acceso y llega a la salida. Los demonios no dejan de enviar refuerzos: elimina los que puedas, administra la munición y sigue avanzando.</p>
     </section>
 
     <section class="game-frame" aria-label="Área del videojuego">
       <div class="frame-bar">
         <div class="frame-lights" aria-hidden="true"><i></i><i></i><i></i></div>
-        <span class="frame-title">ARENA_00 // TRAINING SIMULATION</span>
+        <span class="frame-title">FACILITY_09 // EXTRACTION PROTOCOL</span>
         <span class="frame-version">v1.0.0</span>
       </div>
 
@@ -44,7 +44,7 @@
             <span class="title-small">DEMON</span>
             <span class="title-large">PROTOCOL</span>
           </div>
-          <p class="menu-description">LA ARENA HA CAMBIADO.<br>ENTRA BAJO TU PROPIO RIESGO.</p>
+          <p class="menu-description">RECUPERA LA LLAVE.<br>ABRE LA SALIDA. SOBREVIVE A LOS REFUERZOS.</p>
           <div class="menu-settings">
             <label class="setting-field" for="difficulty-select">
               <span>DIFICULTAD</span>
@@ -74,9 +74,9 @@
           <div class="center-reticle" aria-hidden="true"><span></span><i></i></div>
           <canvas id="mini-map" class="mini-map" width="192" height="192" aria-label="Minimapa de la arena: jugador, enemigo, objetivos y zonas peligrosas"></canvas>
           <div class="arena-message">
-            <span class="message-tag">TRAINING ZONE // 00</span>
-            <strong>COMBATE DE PRÁCTICA</strong>
-            <span>Sobrevive al oponente y observa cómo decide.</span>
+            <span class="message-tag">HOSTILE FACILITY // 09</span>
+            <strong>RECUPERA LA LLAVE</strong>
+            <span>Resiste a los refuerzos y alcanza la salida.</span>
           </div>
           <div class="coordinate-readout" aria-live="off">
             <span>POS X <b id="player-x">1.5</b></span>
@@ -181,9 +181,19 @@
             <span id="reload-state" class="hud-subvalue">LISTO</span>
           </div>
           <div class="hud-block hud-right">
-            <span class="hud-label">OBJETIVOS</span>
-            <strong class="hud-value"><span id="targets-value">0</span> / 3</strong>
-            <span class="hud-subvalue">DESTRUIDOS</span>
+            <span class="hud-label">BAJAS</span>
+            <strong class="hud-value"><span id="targets-value">0</span></strong>
+            <span class="hud-subvalue">DEMONIOS ELIMINADOS</span>
+          </div>
+          <div class="hud-block hud-mission">
+            <span class="hud-label">LLAVE DE ACCESO</span>
+            <strong class="hud-value" id="key-value">PENDIENTE</strong>
+            <span class="hud-subvalue">OBJETIVO PRINCIPAL</span>
+          </div>
+          <div class="hud-block hud-hostiles">
+            <span class="hud-label">HOSTILES ACTIVOS</span>
+            <strong class="hud-value" id="enemies-value">01</strong>
+            <span class="hud-subvalue" id="spawn-value">REFUERZOS 00</span>
           </div>
         </div>
       </div>
