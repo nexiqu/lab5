@@ -6,17 +6,44 @@ DEMON PROTOCOL es la propuesta de un mini *first-person shooter* (FPS) retro, in
 
 El objetivo académico no es recrear DOOM completo, sino construir una experiencia pequeña en la que se pueda observar, probar y explicar cómo un oponente toma decisiones mediante reglas.
 
-> **Estado del proyecto:** Parte 1 completada en el repositorio. Se creó la estructura HTML, la hoja de estilos y la lógica inicial para navegar entre el menú y la pantalla de prototipo. El movimiento FPS, el combate y el oponente todavía no están implementados.
+> **Estado del proyecto:** Partes 1 y 2 implementadas en el repositorio. La Parte 2 incorpora un escenario 2.5D por raycasting, movimiento en primera persona, giro de cámara y colisiones con paredes. El combate y el oponente todavía no están implementados.
 
-## Estado actual: Parte 1 — estructura inicial
+## Estado actual: Parte 1 y Parte 2
 
-La primera entrega técnica contiene:
+### Parte 1 — estructura inicial
 
-- `index.html`: estructura de la página, menú inicial, área de juego, HUD provisional y estado de desarrollo.
-- `style.css`: identidad visual retro, diseño adaptable a pantallas pequeñas y estilos del menú y la arena.
-- `game.js`: estado inicial del prototipo, cambio entre menú y pantalla de juego, ajuste del Canvas al tamaño disponible y dibujo decorativo preliminar de la arena.
+- `index.html`: estructura de la página, menú inicial, área de juego, HUD y estado de desarrollo.
+- `style.css`: identidad visual retro y diseño adaptable.
+- `game.js`: estado del prototipo y navegación entre el menú y la pantalla de juego.
 
-**Cómo probar esta etapa:** abre `index.html` en un navegador, pulsa «Iniciar prototipo» y comprueba que aparece la vista preliminar de la arena. Pulsa `Esc` para volver al menú. En esta etapa no hay movimiento, disparos, colisiones ni enemigos; se incorporarán después.
+### Parte 2 — perspectiva FPS y movimiento
+
+La arena ahora utiliza **raycasting 2.5D** para proyectar las paredes del mapa en perspectiva desde la posición y dirección del jugador. Esta técnica crea una vista similar a los shooters clásicos sin requerir un motor 3D completo.
+
+Incluye:
+
+- Mapa de celdas con paredes y pasillos.
+- Proyección de paredes mediante raycasting.
+- Suelo y techo con líneas de perspectiva.
+- Movimiento hacia delante y atrás.
+- Desplazamiento lateral.
+- Giro de cámara.
+- Colisiones para impedir que el jugador atraviese paredes.
+- Indicadores de posición y dirección.
+
+**Controles**
+
+| Tecla | Acción |
+|---|---|
+| W / S | Avanzar / retroceder |
+| A / D | Desplazarse lateralmente |
+| Flecha izquierda / derecha | Girar la cámara |
+| Shift | Caminar más rápido |
+| Esc | Volver al menú |
+
+**Cómo probar:** abre `index.html` en un navegador, pulsa «Entrar a la arena» y utiliza el teclado para recorrer el mapa. Comprueba que el jugador puede girar, desplazarse y que las paredes bloquean el movimiento. Pulsa `Esc` para regresar al menú.
+
+**Límites de esta versión:** todavía no hay disparos, armas, enemigos, sistema de vida ni inteligencia artificial. La vista es 2.5D por raycasting, no un entorno 3D poligonal.
 
 ## Objetivo
 
@@ -111,7 +138,7 @@ Para mantener el proyecto realizable, la primera versión se limitará a:
 
 - **HTML** para la estructura.
 - **CSS** para la interfaz y la estética retro.
-- **JavaScript** para la lógica del juego, las reglas del oponente y la interacción.
+- **JavaScript** para el raycasting, el movimiento, las colisiones y la futura lógica del oponente.
 - Ejecución local en un navegador, sin claves de API ni servicios de pago.
 
 ## Impacto y límites
