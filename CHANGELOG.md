@@ -1,5 +1,14 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.2.0 — BUILD 012
+
+### Jefe y condición de victoria
+- Jefe principal con 180 HP en Cadete, 260 HP en Operativo y 360 HP en Pesadilla.
+- Los disparos infligen 8 HP al jefe y 10 HP a los refuerzos; derrotarlo no termina la misión.
+- La función de victoria valida que la llave esté recogida y que el jugador esté junto a la puerta de extracción.
+- Suite ampliada a 19 pruebas, incluida una regresión de resistencia del jefe y salida por llave.
+- Service worker usa caché v3 para distribuir esta versión.
+
 ## 1.1.0 — BUILD 011
 
 ### Juego y experiencia
