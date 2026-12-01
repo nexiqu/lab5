@@ -37,6 +37,7 @@
   const gameOverTitle = $("game-over-title");
   const gameOverCaption = $("game-over-caption");
   const aiMode = $("ai-mode");
+  const difficultyCurrent = $("difficulty-current");
   const aiAction = $("ai-action");
   const aiVisibility = $("ai-visibility");
   const playerReloadInput = $("player-reload-input");
@@ -161,6 +162,7 @@
     enemy.attackInterval = config.attackInterval;
     enemy.visionRange = config.visionRange;
     enemy.speedMultiplier = config.speedMultiplier;
+    if (difficultyCurrent) difficultyCurrent.textContent = config.label;
     return config;
   }
 
@@ -1381,6 +1383,9 @@
 
   function returnToMenu() {
     gameState.running = false;
+    gameState.paused = false;
+    if (pauseOverlay) pauseOverlay.hidden = true;
+    if (document.pointerLockElement === canvas) document.exitPointerLock?.();
     gameState.screen = "menu";
     pressedKeys.clear();
     if (animationFrame !== null) {
@@ -1399,6 +1404,8 @@
     gameState.running = true;
     gameState.paused = false;
     applyDifficulty(difficultySelect?.value || currentDifficulty);
+    resetRun();
+    if (pauseOverlay) pauseOverlay.hidden = true;
     pressedKeys.clear();
     updateHud();
     if (!TEST_MODE) {
@@ -1502,6 +1509,27 @@
     }
   });
   canvas.addEventListener("pointerdown", handlePointerDown);
+  const touchKeyButtons = $("touch-controls");
+  if (touchKeyButtons) {
+    touchKeyButtons.querySelectorAll("[data-key]").forEach((button) => {
+      const key = button.dataset.key;
+      const release = () => pressedKeys.delete(key);
+      button.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        if (!gameState.paused && gameState.running) pressedKeys.add(key);
+        button.setPointerCapture?.(event.pointerId);
+      });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach((name) => button.addEventListener(name, release));
+    });
+    touchKeyButtons.querySelectorAll("[data-action]").forEach((button) => {
+      button.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        if (button.dataset.action === "shoot") shoot();
+        if (button.dataset.action === "reload") reloadWeapon();
+        if (button.dataset.action === "pause") togglePause();
+      });
+    });
+  }
   window.addEventListener("resize", () => {
     if (gameState.screen === "playing" && !TEST_MODE) resizeCanvas();
   });
