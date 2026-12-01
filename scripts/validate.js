@@ -67,7 +67,11 @@ check("Render resolution is bounded for performance", game.includes("Math.min(wi
   game.includes("Math.min(520, Math.ceil(width / 1.85))"));
 check("HUD writes and unused AI calculations are throttled", game.includes("hudClock >= .1") &&
   game.includes("if (!aiMode && !aiAction"));
-check("High-resolution wall materials are used", game.includes("texture.width = 128") && game.includes("texture.height = 128") && game.includes("texture, textureX, 0, 1, 128"));
+check("High-resolution wall materials are used", game.includes("texture.width = 256") && game.includes("texture.height = 256") && game.includes("texture, textureX, 0, 1, 256"));
+check("Wall materials include native microdetails", game.includes("g.setTransform(1, 0, 0, 1, 0, 0)") && game.includes("PRESSURE SEALED"));
+check("Floor grid follows world perspective", game.includes("function drawPerspectiveFloor") && game.includes("projectFloorPoint") && game.includes("drawGridFamily(\"x\", 4"));
+check("Raycasting uses sharper antialiased sampling", game.includes("Math.min(720, Math.ceil(width / 1.35))") && game.includes("context.imageSmoothingEnabled = true"));
+check("Ceiling lights add soft volumetric shafts", game.includes("const beam = context.createLinearGradient") && game.includes("rgba(105,190,205,.10)"));
 check("Ambient particles and lighting are rendered", game.includes("function renderAmbientParticles") && game.includes("function renderHazards"));
 check("Boss and ranged minions have distinct sprite designs", game.includes("function createDemonSprite") &&
   game.includes("function createThrowerSprite") && game.includes("const throwerSprites =") &&
