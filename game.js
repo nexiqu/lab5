@@ -2188,6 +2188,7 @@
     if (scoreValue) scoreValue.textContent = String(combat.score).padStart(5, "0");
     updateBestScore();
     if (reloadState) reloadState.textContent = combat.reloading ? "RECARGANDO..." : "LISTO";
+    updatePlayerAdvice();
 
     if (healthMeter) {
       healthMeter.style.background = player.health <= 30
