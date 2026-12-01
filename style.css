@@ -242,7 +242,8 @@ kbd { display: inline-grid; min-width: 17px; height: 17px; place-items: center; 
 .controls-hint .utility-button { margin-left:2px; }
 .hud { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
 .hud-block { min-width:0; }
-.hud-extra .hud-value { color:#d8b97a; }
+.hud-extra .hud-value, .hud-mission .hud-value { color:#e9c978; }
+.hud-hostiles .hud-value { color:#ff9a76; }
 .ai-stat, .ai-limit > div { border-radius:4px; }
 .ai-suggestion { border-radius:4px; }
 .game-frame { border-radius:9px; }
