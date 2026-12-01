@@ -2,13 +2,13 @@
 
 **Laboratorio 5 — Proyecto 3 | Oponente de juego controlado por reglas**
 
-DEMON PROTOCOL es un prototipo de *first-person shooter* (FPS) retro para navegador. El jugador recorre una arena y se enfrenta a un oponente que observa variables de la partida, elige una acción mediante reglas explícitas y muestra por qué la eligió.
+DEMON PROTOCOL es un prototipo de *first-person shooter* (FPS) retro para navegador. El jugador recorre una arena industrial en primera persona, combate objetivos y un oponente táctico, personaliza la dificultad, consulta un minimapa y puede pausar, usar ratón o controles táctiles y activar efectos de sonido.
 
 El objetivo académico es hacer visible y comprobable una decisión automática, no recrear DOOM completo. La simulación utiliza datos inventados, no necesita APIs, claves ni servicios de pago y no interviene en decisiones reales de salud, trabajo, dinero o castigos.
 
 ## Estado de entrega
 
-**Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, oponente basado en reglas, mejoras visuales, una suite de nueve pruebas y una interfaz que separa las cuatro partes solicitadas en la pantalla: entrada, sugerencia, explicación y límite/decisión humana.
+**Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, tres niveles de dificultad, minimapa, pausa, control opcional por ratón, controles táctiles, sonido opcional, puntuación, cronómetro, oponente basado en reglas y una suite de once pruebas. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
 > **Validación:** las nueve pruebas aprobaron en una ejecución del motor y la suite dentro de un entorno DOM/Canvas simulado. Esto no sustituye la comprobación visual en un navegador ni las capturas reales que deben añadirse a la tarjeta oficial del Laboratorio 5.
 
@@ -19,6 +19,18 @@ Se integró la interfaz académica con el motor del juego: el panel distingue la
 La documentación y la guía de respuestas están en el repositorio. La versión de código validada está identificada en el enlace al commit incluido abajo; queda ejecutar el juego y la suite en un navegador de entrega e insertar las capturas reales en la tarjeta oficial.
 
 **Commit de código validado:** https://github.com/nexiqu/lab5/commit/6f61ade754d7c6ca93f55ef247ea7d32995ce529
+
+### BUILD 008–009 — expansión integral de la experiencia
+
+- Tres dificultades: Cadete, Operativo y Pesadilla, que cambian la resistencia, daño, alcance de detección y velocidad del oponente.
+- Minimapa en tiempo real con paredes, jugador, enemigo, objetivos y zonas peligrosas.
+- Pausa con P o con el botón correspondiente; reanudar o volver al menú.
+- Control opcional de cámara con ratón mediante Pointer Lock; las flechas siguen disponibles.
+- Controles táctiles para movimiento, giro, disparo y recarga en pantallas pequeñas.
+- Sonido procedural opcional generado localmente con Web Audio; comienza desactivado y no usa archivos ni servicios externos.
+- Puntuación por objetivos y por derrotar al oponente, más cronómetro de sesión.
+- Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
+- Suite ampliada a once pruebas, incluyendo cambios de dificultad.
 
 ## Las cuatro partes de la pantalla
 
@@ -42,7 +54,7 @@ El oponente revisa la distancia, la línea de visión, su propia salud y si el j
 | Tiene 24 HP o menos y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
 | La salud del oponente llega a cero | **DERROTADO** | La partida finaliza con una pantalla de victoria. |
 
-Cada disparo acertado del jugador resta 10 HP al enemigo. El jugador comienza con 100 HP y un cargador de 8 disparos, con 32 de reserva. La recarga dura 1,05 s.
+Cada disparo acertado del jugador resta 10 HP al enemigo. El jugador comienza con 100 HP y un cargador de 8 disparos, con 32 de reserva. La recarga dura 1,05 s. Cada objetivo de práctica destruido suma 50 puntos y derrotar al oponente suma 250 puntos.
 
 ## Tres pruebas guardadas
 
@@ -58,7 +70,7 @@ En la segunda prueba se mantiene la distancia, la salud del oponente y la línea
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 9 PRUEBAS**.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 11 PRUEBAS**.
 
 1. Entrada y variables visibles en el panel.
 2. Patrullaje fuera del radio de detección.
@@ -72,7 +84,7 @@ Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página princ
 
 El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «SIN MUNICIÓN: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
-El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal.
+El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal. Los controles de audio requieren una acción del usuario y se mantienen apagados por defecto. El control de ratón necesita un navegador que admita Pointer Lock y se activa explícitamente con el botón.
 
 ## Caso obligatorio del filtro de spam (clases 23 y 24)
 
@@ -96,15 +108,17 @@ El sistema no comprende intenciones, no conoce el contexto fuera de las variable
 | Shift | Caminar más rápido |
 | Espacio o clic izquierdo | Disparar |
 | R | Recargar |
+| P | Pausar o reanudar |
 | Esc | Volver al menú |
+| M | Activar o desactivar sonido (después de habilitar audio) |
 | Enter después de terminar | Reiniciar la simulación |
 
 ## Archivos
 
 - `index.html`: interfaz del juego y panel de decisión.
 - `style.css`: interfaz adaptable y estilo visual retro.
-- `game.js`: raycasting, movimiento, combate y reglas del oponente.
-- `tests.html` y `tests.js`: entorno y batería de pruebas reproducibles.
+- `game.js`: raycasting, movimiento, dificultad, controles, audio, combate y reglas del oponente.
+- `tests.html` y `tests.js`: entorno y batería de once pruebas reproducibles.
 - `LAB5-CARD-GUIDE.md`: respuestas redactadas para trasladar a la tarjeta oficial.
 
 ## Preparación de la tarjeta oficial
