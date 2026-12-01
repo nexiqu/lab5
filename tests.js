@@ -246,6 +246,17 @@
       check("30. La llave no está disponible al iniciar", state.mission.keyDropped === false &&
         state.mission.keyCollected === false && state.mission.keyPosition === null,
         "La posición de la llave permanece oculta hasta que el jugador derrota al jefe.");
+
+      state = api.configureScenario();
+      check("31. La sugerencia contextual aparece en una incursión normal",
+        document.getElementById("player-advice-title").textContent === "PRESIONA AL JEFE" &&
+        document.getElementById("player-advice-reason").textContent.includes("El jefe sigue activo"),
+        "Con salud completa y munición disponible, recomienda presionar al jefe y explica el motivo.");
+      state = api.configureScenario({ ammo: 0 });
+      check("32. La sugerencia cambia cuando se agota la munición",
+        document.getElementById("player-advice-title").textContent === "RECARGA" &&
+        document.getElementById("player-advice-reason").textContent.includes("cargador está vacío"),
+        "Al dejar el cargador en cero, la recomendación cambia a recargar y explica cómo hacerlo.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
