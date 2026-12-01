@@ -1998,7 +1998,7 @@
         }
       } else {
         setMessage("IMPACTO CONFIRMADO · " + foe.health + " HP");
-        if (foe === enemy && foe.health <= 24) recordEnemyDecision("HERIDO", "Mi salud es baja; puedo intentar retirarme si detecto al jugador.");
+        if (foe === enemy && foe.health <= 24) recordEnemyDecision("HERIDO", "El jefe mantiene la distancia del jugador y prioriza generar nuevos villanos.");
       }
     } else if (target && target.type==="target") {
       target.entity.health=Math.max(0,target.entity.health-1);
@@ -2088,11 +2088,11 @@
     if (pauseOverlay) pauseOverlay.hidden = true;
     if (pauseButton) { pauseButton.textContent = "PAUSAR"; pauseButton.setAttribute("aria-pressed", "false"); }
     enemy.x=1.5; enemy.y=9.5; enemy.health=enemy.maxHealth; enemy.active=true;
-    enemy.mode="patrol"; enemy.angle=Math.PI; enemy.attackCooldown=0; enemy.defenseCooldown=0;
+    enemy.mode="retreat"; enemy.angle=Math.PI; enemy.attackCooldown=0; enemy.defenseCooldown=0;
     enemy.defenseTimer=0; enemy.defenseGoal=null; enemy.pathTimer=0; enemy.pathStep=null;
     enemy.patrolIndex=0; enemy.decision="HUIR";
     enemy.reason="El jefe huye del jugador y genera refuerzos para mantenerlo ocupado.";
-    aiHistory.splice(0,aiHistory.length,"La incursión se reinició; el hostil principal vuelve a patrullar.");
+    aiHistory.splice(0,aiHistory.length,"La incursión se reinició; el jefe vuelve a huir y preparar refuerzos.");
     renderedHistory="";
     if (combat.reloadTimer !== null) {
       window.clearTimeout(combat.reloadTimer);
@@ -2304,7 +2304,7 @@
       mission: { keyCollected: combat.keyCollected, exitLocked: !combat.keyCollected },
       enemies: { active: activeEnemies().length, totalSpawned: combat.totalSpawned, defeated: combat.defeatedEnemies },
       reinforcements: reinforcementEnemies.filter((foe) => foe.active).map(({ x, y }) => ({ x, y })),
-      thrownProjectiles: thrownProjectiles.map(({ x, y, damage }) => ({ x, y, damage })),
+      thrownProjectiles: thrownProjectiles.map(({ x, y, damage, source }) => ({ x, y, damage, source })),
       lastMessage: combatToast ? combatToast.textContent : ""
     };
   }
