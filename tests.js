@@ -174,9 +174,10 @@
       const spawnDistance = Math.hypot(spawnDx, spawnDy) || 1;
       const spawnForwardDot = (spawnDx * Math.cos(state.player.angle) +
         spawnDy * Math.sin(state.player.angle)) / spawnDistance;
-      check("21. Refuerzos fuera del frente", state.enemies.active === 2 && Boolean(spawned) &&
-        spawnForwardDot <= Math.cos(Math.PI * 0.36),
-        "Los refuerzos sólo aparecen fuera del cono frontal, incluso con la selección alternativa.");
+      const spawnedNearBoss = spawned ? Math.hypot(spawned.x - state.enemy.x, spawned.y - state.enemy.y) : Infinity;
+      check("21. Lanzadores aparecen junto al jefe y fuera de la mira", state.enemies.active === 2 && Boolean(spawned) &&
+        spawnForwardDot <= Math.cos(Math.PI * 0.1) && spawnedNearBoss <= 5.5,
+        "Los villanos salen dentro del radio local del jefe y evitan aparecer directamente en el centro de la mira.");
 
       state = api.configureScenario({ playerX: 1.5, playerY: 13.5, enemyX: 1.5, enemyY: 9.5 });
       const bossDistanceBefore = Math.hypot(state.enemy.x - state.player.x, state.enemy.y - state.player.y);
@@ -211,18 +212,28 @@
       const cadetDelay = api.setDifficulty("cadete");
       const standardDelay = api.setDifficulty("operativo");
       const nightmareDelay = api.setDifficulty("pesadilla");
-      check("26. Los refuerzos tardan más en aparecer", cadetDelay.spawnInterval === 14 &&
-        standardDelay.spawnInterval === 10 && nightmareDelay.spawnInterval === 7,
-        "Los intervalos de generación son 14, 10 y 7 segundos según la dificultad.");
+      check("26. Los villanos aparecen más seguido", cadetDelay.spawnInterval === 8 &&
+        standardDelay.spawnInterval === 5 && nightmareDelay.spawnInterval === 3 &&
+        cadetDelay.maxEnemies === 3 && standardDelay.maxEnemies === 4 && nightmareDelay.maxEnemies === 5,
+        "Los intervalos bajan a 8, 5 y 3 segundos, y aumenta el máximo de hostiles simultáneos.");
 
       api.setDifficulty("operativo");
       api.configureScenario();
-      api.advanceBossProductionForTest(9.9);
+      api.advanceBossProductionForTest(4.9);
       const beforeProduction = api.getState();
       state = api.advanceBossProductionForTest(.2);
       check("27. El jefe genera villanos al cumplirse el intervalo", beforeProduction.enemies.totalSpawned === 0 &&
         state.enemies.totalSpawned === 1 && state.enemies.active === 2,
-        "En Operativo no aparece antes de tiempo; al cumplir 10 segundos el jefe genera un nuevo villano.");
+        "En Operativo no aparece antes de tiempo; al cumplir 5 segundos el jefe genera un nuevo villano.");
+
+      state = api.configureScenario({ playerX: 1.5, playerY: 1.5, enemyX: 10.5, enemyY: 1.5 });
+      api.spawnEnemyForTest();
+      state = api.spawnEnemyForTest();
+      const allNearBoss = state.reinforcements.length === 2 && state.reinforcements.every((foe) =>
+        Math.hypot(foe.x - state.enemy.x, foe.y - state.enemy.y) <= 5.5
+      );
+      check("28. Todos los villanos aparecen alrededor del jefe", state.enemies.totalSpawned === 2 && allNearBoss,
+        "Incluso cuando genera varios seguidos, el jefe sólo puede invocar villanos en su zona cercana.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
