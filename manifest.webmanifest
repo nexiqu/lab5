@@ -1,7 +1,7 @@
 {
   "name": "DEMON PROTOCOL",
   "short_name": "DEMON",
-  "description": "FPS retro de supervivencia con cargador de 8 disparos y reserva ilimitada.",
+  "description": "FPS retro de supervivencia: jefe con proyectiles, refuerzos espaciados y munición ilimitada.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
