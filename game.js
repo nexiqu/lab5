@@ -12,6 +12,17 @@
   const gameScreen = $("game-screen");
   const startButton = $("start-button");
   const canvas = $("game-canvas");
+  const difficultySelect = $("difficulty-select");
+  const soundToggle = $("sound-toggle");
+  const mouseLookButton = $("mouse-look-button");
+  const pauseButton = $("pause-button");
+  const resumeButton = $("resume-button");
+  const pauseMenuButton = $("pause-menu-button");
+  const pauseOverlay = $("pause-overlay");
+  const miniMapCanvas = $("mini-map");
+  const miniMapContext = miniMapCanvas?.getContext("2d");
+  const timeValue = $("time-value");
+  const scoreValue = $("score-value");
   const xReadout = $("player-x");
   const yReadout = $("player-y");
   const angleReadout = $("player-angle");
@@ -73,6 +84,12 @@
   const RELOAD_DURATION = 1050;
   const FIRE_INTERVAL = 260;
   const MAX_HEALTH = 100;
+  const MOUSE_SENSITIVITY = 0.0022;
+  const DIFFICULTIES = Object.freeze({
+    cadete: { label: "CADETE", enemyHealth: 48, attackDamage: 5, attackInterval: 1.55, visionRange: 7.2, speedMultiplier: 0.88 },
+    operativo: { label: "OPERATIVO", enemyHealth: 60, attackDamage: 8, attackInterval: 1.3, visionRange: 8.5, speedMultiplier: 1 },
+    pesadilla: { label: "PESADILLA", enemyHealth: 80, attackDamage: 12, attackInterval: 1.05, visionRange: 10, speedMultiplier: 1.16 }
+  });
 
   const INITIAL_TARGETS = [
     { x: 13.5, y: 1.5, health: 3, maxHealth: 3, active: true },
@@ -99,7 +116,9 @@
     defeated: false,
     victory: false,
     destroyedTargets: 0,
-    messageTimer: 0
+    messageTimer: 0,
+    score: 0,
+    elapsedTime: 0
   };
 
   let targets = cloneTargets();
@@ -109,6 +128,7 @@
     mode: "patrol", angle: Math.PI, visionRange: 8.5, attackRange: 3.15,
     attackCooldown: 0, defenseCooldown: 0, defenseTimer: 0,
     defenseGoal: null, pathTimer: 0, pathStep: null, patrolIndex: 0,
+    attackDamage: 8, attackInterval: 1.3, speedMultiplier: 1,
     decision: "PATRULLANDO",
     reason: "El enemigo vigila el pasillo y espera detectar al jugador."
   };
@@ -125,7 +145,151 @@
   let zBuffer = [];
   let rayCount = 0;
 
-  const gameState = { screen: "menu", running: false };
+  const gameState = { screen: "menu", running: false, paused: false };
+  let currentDifficulty = "operativo";
+  let audioContext = null;
+  let soundEnabled = false;
+  let miniMapClock = 0;
+  let mouseLookActive = false;
+
+  function applyDifficulty(id = "operativo") {
+    const config = DIFFICULTIES[id] || DIFFICULTIES.operativo;
+    currentDifficulty = DIFFICULTIES[id] ? id : "operativo";
+    enemy.maxHealth = config.enemyHealth;
+    enemy.health = config.enemyHealth;
+    enemy.attackDamage = config.attackDamage;
+    enemy.attackInterval = config.attackInterval;
+    enemy.visionRange = config.visionRange;
+    enemy.speedMultiplier = config.speedMultiplier;
+    return config;
+  }
+
+  function playTone(frequency, duration = 0.07, type = "square", volume = 0.025, slide = 0) {
+    if (!soundEnabled || !audioContext) return;
+    try {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const now = audioContext.currentTime;
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+      if (slide) oscillator.frequency.exponentialRampToValueAtTime(Math.max(35, frequency + slide), now + duration);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration);
+    } catch (error) {
+      console.warn("Audio no disponible:", error);
+    }
+  }
+
+  function playSound(kind) {
+    const sounds = {
+      shot: [170, 0.055, "sawtooth", 0.035, -85],
+      hit: [620, 0.075, "triangle", 0.028, -220],
+      enemy: [105, 0.18, "sawtooth", 0.035, -45],
+      reload: [340, 0.11, "square", 0.018, 180],
+      empty: [120, 0.045, "square", 0.018, -25],
+      victory: [520, 0.22, "triangle", 0.03, 360],
+      damage: [90, 0.14, "sawtooth", 0.025, -35]
+    };
+    const sound = sounds[kind];
+    if (sound) playTone(...sound);
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled) {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtor) {
+        audioContext ||= new AudioCtor();
+        audioContext.resume?.();
+        playTone(440, 0.06, "triangle", 0.02, 80);
+      } else {
+        soundEnabled = false;
+        setMessage("AUDIO NO DISPONIBLE EN ESTE NAVEGADOR");
+      }
+    }
+    if (soundToggle) {
+      soundToggle.textContent = soundEnabled ? "SONIDO: ACTIVADO" : "SONIDO: DESACTIVADO";
+      soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+    }
+  }
+
+  function togglePause(force) {
+    if (!gameState.running || combat.defeated || TEST_MODE) return;
+    gameState.paused = typeof force === "boolean" ? force : !gameState.paused;
+    pressedKeys.clear();
+    if (pauseOverlay) pauseOverlay.hidden = !gameState.paused;
+    if (pauseButton) {
+      pauseButton.textContent = gameState.paused ? "REANUDAR" : "PAUSAR";
+      pauseButton.setAttribute("aria-pressed", String(gameState.paused));
+    }
+    if (gameState.paused && document.pointerLockElement === canvas) document.exitPointerLock?.();
+  }
+
+  function requestMouseLook() {
+    if (!canvas?.requestPointerLock) {
+      setMessage("EL CONTROL CON RATÓN NO ESTÁ DISPONIBLE");
+      return;
+    }
+    canvas.requestPointerLock();
+  }
+
+  function drawMiniMap() {
+    if (!miniMapContext || !miniMapCanvas || TEST_MODE) return;
+    const ctx = miniMapContext;
+    const width = miniMapCanvas.width;
+    const height = miniMapCanvas.height;
+    const cell = width / WORLD_MAP[0].length;
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "rgba(7,10,15,.92)";
+    ctx.fillRect(0, 0, width, height);
+    for (let y = 0; y < WORLD_MAP.length; y += 1) {
+      for (let x = 0; x < WORLD_MAP[y].length; x += 1) {
+        ctx.fillStyle = WORLD_MAP[y][x] === "1" ? "#657080" : "#151c27";
+        ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+      }
+    }
+    for (const hazard of HAZARDS) {
+      ctx.fillStyle = "rgba(255,82,65,.65)";
+      ctx.beginPath();
+      ctx.arc(hazard.x * cell, hazard.y * cell, cell * .3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const target of targets) {
+      if (!target.active) continue;
+      ctx.fillStyle = "#e8bd68";
+      ctx.fillRect(target.x * cell - 2, target.y * cell - 2, 4, 4);
+    }
+    if (enemy.active) {
+      ctx.fillStyle = "#ff594d";
+      ctx.beginPath();
+      ctx.arc(enemy.x * cell, enemy.y * cell, cell * .25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const px = player.x * cell;
+    const py = player.y * cell;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(player.angle);
+    ctx.fillStyle = "#7fe0b2";
+    ctx.beginPath();
+    ctx.moveTo(cell * .48, 0);
+    ctx.lineTo(-cell * .3, -cell * .28);
+    ctx.lineTo(-cell * .3, cell * .28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function formatElapsedTime(seconds) {
+    const total = Math.floor(seconds);
+    const minutes = Math.floor(total / 60);
+    const remainder = total % 60;
+    return String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0");
+  }
 
   function cloneTargets() {
     return INITIAL_TARGETS.map((target) => ({ ...target }));
@@ -934,12 +1098,12 @@
         enemy.pathStep=enemy.defenseGoal ? findPathStep(enemy.x,enemy.y,enemy.defenseGoal.x,enemy.defenseGoal.y) : null;
         enemy.pathTimer=.38;
       }
-      moveEnemyToward(enemy.pathStep || enemy.defenseGoal,deltaTime,1.8);
+      moveEnemyToward(enemy.pathStep || enemy.defenseGoal,deltaTime,1.8 * enemy.speedMultiplier);
       if (enemy.defenseTimer===0) { enemy.defenseGoal=null; enemy.pathStep=null; enemy.pathTimer=0; }
       return;
     }
 
-    if (enemy.health<=24 && seesPlayer && enemy.defenseCooldown<=0) {
+    if (enemy.health<=Math.ceil(enemy.maxHealth * 0.4) && seesPlayer && enemy.defenseCooldown<=0) {
       enemy.mode="retreat";
       enemy.defenseTimer=2.35; enemy.defenseCooldown=8;
       enemy.defenseGoal=findRetreatGoal(); enemy.pathStep=null; enemy.pathTimer=0;
@@ -955,10 +1119,12 @@
         : "El jugador está dentro del rango de ataque y tengo línea de visión.";
       recordEnemyDecision("ATACAR",reason);
       if (enemy.attackCooldown<=0) {
-        enemy.attackCooldown=1.3;
-        player.health=Math.max(0,player.health-8);
+        enemy.attackCooldown=enemy.attackInterval;
+        player.health=Math.max(0,player.health-enemy.attackDamage);
         combat.damageFlash=.32;
-        setMessage("EL DEMONIO ATACA: -8 HP",1.15);
+        combat.damageFlash=.32;
+        setMessage("EL DEMONIO ATACA: -" + enemy.attackDamage + " HP",1.15);
+        playSound("enemy");
         updateHud();
         if (player.health<=0) { finishRun(); return; }
       }
@@ -973,7 +1139,7 @@
         enemy.pathStep=findPathStep(enemy.x,enemy.y,player.x,player.y);
         enemy.pathTimer=.35;
       }
-      moveEnemyToward(enemy.pathStep || player,deltaTime,1.55);
+      moveEnemyToward(enemy.pathStep || player,deltaTime,1.55 * enemy.speedMultiplier);
       return;
     }
 
@@ -988,7 +1154,7 @@
       enemy.pathStep=findPathStep(enemy.x,enemy.y,patrolGoal.x,patrolGoal.y);
       enemy.pathTimer=.6;
     }
-    moveEnemyToward(enemy.pathStep || patrolGoal,deltaTime,.9);
+    moveEnemyToward(enemy.pathStep || patrolGoal,deltaTime,.9 * enemy.speedMultiplier);
   }
 
   function updateHud() {
@@ -1003,6 +1169,8 @@
     if (ammoValue) ammoValue.textContent = combat.ammo;
     if (reserveValue) reserveValue.textContent = combat.reserve;
     if (targetsValue) targetsValue.textContent = combat.destroyedTargets;
+    if (timeValue) timeValue.textContent = formatElapsedTime(combat.elapsedTime);
+    if (scoreValue) scoreValue.textContent = String(combat.score).padStart(5, "0");
     if (reloadState) reloadState.textContent = combat.reloading ? "RECARGANDO..." : "LISTO";
 
     if (healthMeter) {
@@ -1089,20 +1257,24 @@
 
     if (combat.ammo <= 0) {
       setMessage("SIN MUNICIÓN: PRESIONA R PARA RECARGAR");
+      playSound("empty");
       return;
     }
 
     combat.ammo -= 1;
     combat.muzzleFlash = 0.12;
     enemy.hitFlash = 0;
+    playSound("shot");
     const target = findTargetAtCrosshair();
 
     if (target && target.type==="enemy") {
       enemy.hitFlash = .2;
+      playSound("hit");
       enemy.health=Math.max(0,enemy.health-10);
       if (enemy.health===0) {
         enemy.active=false;
         enemy.mode="destroyed";
+        combat.score += 250;
         recordEnemyDecision("DERROTADO","La salud del oponente llegó a cero.");
         setMessage("OPONENTE ELIMINADO");
         finishVictory();
@@ -1113,7 +1285,7 @@
     } else if (target && target.type==="target") {
       target.entity.health=Math.max(0,target.entity.health-1);
       if (target.entity.health===0) {
-        target.entity.active=false; combat.destroyedTargets+=1; setMessage("OBJETIVO DE PRÁCTICA DESTRUIDO");
+        target.entity.active=false; combat.destroyedTargets+=1; combat.score += 50; setMessage("OBJETIVO DE PRÁCTICA DESTRUIDO");
       } else setMessage("IMPACTO CONFIRMADO · OBJETIVO "+target.entity.health+" HP");
     } else setMessage("DISPARO SIN IMPACTO");
     updateHud();
@@ -1131,6 +1303,7 @@
     }
 
     combat.reloading = true;
+    playSound("reload");
     combat.reloadStartedAt = performance.now();
     setMessage("RECARGANDO...", RELOAD_DURATION / 1000);
     updateHud();
@@ -1161,7 +1334,7 @@
     if (gameOverTitle) gameOverTitle.textContent="ARENA COMPLETADA";
     if (gameOverCaption) gameOverCaption.textContent="El oponente fue derrotado. Presiona Enter para jugar otra vez.";
     if (gameOver) gameOver.hidden=false;
-    setMessage("VICTORIA: OPONENTE DERROTADO"); updateHud();
+    setMessage("VICTORIA: OPONENTE DERROTADO"); playSound("victory"); updateHud();
   }
 
   function resetRun() {
@@ -1182,6 +1355,11 @@
     combat.defeated = false;
     combat.victory = false;
     combat.destroyedTargets = 0;
+    combat.score = 0;
+    combat.elapsedTime = 0;
+    gameState.paused = false;
+    if (pauseOverlay) pauseOverlay.hidden = true;
+    if (pauseButton) { pauseButton.textContent = "PAUSAR"; pauseButton.setAttribute("aria-pressed", "false"); }
     enemy.x=10.5; enemy.y=1.5; enemy.health=enemy.maxHealth; enemy.active=true;
     enemy.mode="patrol"; enemy.angle=Math.PI; enemy.attackCooldown=0; enemy.defenseCooldown=0;
     enemy.defenseTimer=0; enemy.defenseGoal=null; enemy.pathTimer=0; enemy.pathStep=null;
@@ -1219,6 +1397,8 @@
     gameScreen.hidden = false;
     gameState.screen = "playing";
     gameState.running = true;
+    gameState.paused = false;
+    applyDifficulty(difficultySelect?.value || currentDifficulty);
     pressedKeys.clear();
     updateHud();
     if (!TEST_MODE) {
@@ -1233,7 +1413,12 @@
     const deltaTime = Math.min((timestamp - previousFrameTime) / 1000 || 0, 0.05);
     previousFrameTime = timestamp;
 
+    if (gameState.paused) {
+      animationFrame = window.requestAnimationFrame(gameLoop);
+      return;
+    }
     if (!combat.defeated) {
+      combat.elapsedTime += deltaTime;
       updatePlayer(deltaTime);
       if (!TEST_MODE) updateEnemy(deltaTime);
       updateAIPanel();
@@ -1242,14 +1427,23 @@
     combat.damageFlash = Math.max(0, combat.damageFlash - deltaTime);
     enemy.hitFlash = Math.max(0, enemy.hitFlash - deltaTime);
     combat.messageTimer = Math.max(0, combat.messageTimer - deltaTime);
-    if (!TEST_MODE) renderScene();
+    if (!TEST_MODE) {
+      renderScene();
+      miniMapClock += deltaTime;
+      if (miniMapClock >= 0.12) { drawMiniMap(); miniMapClock = 0; }
+    }
     animationFrame = window.requestAnimationFrame(gameLoop);
   }
 
   function handleKeyDown(event) {
     const key = event.key.toLowerCase();
 
+    if (key === "p" && gameState.screen === "playing" && !event.repeat) {
+      togglePause();
+      return;
+    }
     if (key === "escape" && gameState.screen === "playing") {
+      if (document.pointerLockElement === canvas) document.exitPointerLock?.();
       returnToMenu();
       return;
     }
@@ -1268,6 +1462,7 @@
       reloadWeapon();
       return;
     }
+    if (gameState.paused) return;
     pressedKeys.add(key);
   }
 
@@ -1280,6 +1475,7 @@
   }
 
   function handlePointerDown(event) {
+    if (gameState.paused) return;
     if (event.button === 0) {
       event.preventDefault();
       shoot();
@@ -1287,6 +1483,24 @@
   }
 
   startButton.addEventListener("click", startGame);
+  soundToggle?.addEventListener("click", toggleSound);
+  mouseLookButton?.addEventListener("click", requestMouseLook);
+  pauseButton?.addEventListener("click", () => togglePause());
+  resumeButton?.addEventListener("click", () => togglePause(false));
+  pauseMenuButton?.addEventListener("click", returnToMenu);
+  document.addEventListener("pointerlockchange", () => {
+    mouseLookActive = document.pointerLockElement === canvas;
+    if (mouseLookButton) {
+      mouseLookButton.textContent = mouseLookActive ? "RATÓN: ACTIVO" : "CAPTURAR RATÓN";
+      mouseLookButton.setAttribute("aria-pressed", String(mouseLookActive));
+    }
+  });
+  document.addEventListener("mousemove", (event) => {
+    if (mouseLookActive && gameState.running && !gameState.paused) {
+      player.angle = (player.angle + event.movementX * MOUSE_SENSITIVITY + Math.PI * 2) % (Math.PI * 2);
+      updateHud();
+    }
+  });
   canvas.addEventListener("pointerdown", handlePointerDown);
   window.addEventListener("resize", () => {
     if (gameState.screen === "playing" && !TEST_MODE) resizeCanvas();
@@ -1308,8 +1522,12 @@
         defeated: combat.defeated,
         victory: combat.victory
       },
+      difficulty: currentDifficulty,
+      paused: gameState.paused,
+      score: combat.score,
+      elapsedTime: combat.elapsedTime,
       enemy: {
-        x: enemy.x, y: enemy.y, health: enemy.health, active: enemy.active, mode: enemy.mode,
+        x: enemy.x, y: enemy.y, health: enemy.health, maxHealth: enemy.maxHealth, active: enemy.active, mode: enemy.mode,
         decision: enemy.decision, reason: enemy.reason
       },
       targets: targets.map(({ x, y, health, active }) => ({ x, y, health, active })),
@@ -1402,6 +1620,7 @@
   window.DEMON_PROTOCOL = Object.freeze({
     getState: getPublicState,
     ...testingApi,
+    setDifficulty: TEST_MODE ? (id) => { const config = applyDifficulty(id); resetRun(); return { id: currentDifficulty, ...config }; } : undefined,
     start: startGame,
     returnToMenu,
     shoot,
