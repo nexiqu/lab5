@@ -10,7 +10,7 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 **Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, tres niveles de dificultad, minimapa, pausa, control opcional por ratón, controles táctiles, sonido opcional, puntuación, cronómetro, oponente basado en reglas y una suite de once pruebas. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
-> **Validación:** las nueve pruebas aprobaron en una ejecución del motor y la suite dentro de un entorno DOM/Canvas simulado. Esto no sustituye la comprobación visual en un navegador ni las capturas reales que deben añadirse a la tarjeta oficial del Laboratorio 5.
+> **Validación:** las once pruebas aprobaron en una ejecución del motor y la suite dentro de un entorno DOM/Canvas simulado. Esto no sustituye la comprobación visual en un navegador ni las capturas reales que deben añadirse a la tarjeta oficial del Laboratorio 5.
 
 ### Parte 7 — integración y QA
 
@@ -51,7 +51,7 @@ El oponente revisa la distancia, la línea de visión, su propia salud y si el j
 | Lo detecta, está a más de 3,15 m y no está recargando | **PERSEGUIR** | Calcula una ruta por celdas transitables para acercarse. |
 | Está a 3,15 m o menos y ve al jugador | **ATACAR** | Intenta causar 8 HP de daño cada 1,3 s. |
 | El jugador está recargando y se encuentra a 4,15 m o menos | **ATACAR** | El alcance de ataque aumenta durante la recarga. |
-| Tiene 24 HP o menos y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
+| Su salud es igual o inferior al 40% de su máximo y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
 | La salud del oponente llega a cero | **DERROTADO** | La partida finaliza con una pantalla de victoria. |
 
 Cada disparo acertado del jugador resta 10 HP al enemigo. El jugador comienza con 100 HP y un cargador de 8 disparos, con 32 de reserva. La recarga dura 1,05 s. Cada objetivo de práctica destruido suma 50 puntos y derrotar al oponente suma 250 puntos.
@@ -109,6 +109,8 @@ El sistema no comprende intenciones, no conoce el contexto fuera de las variable
 | Espacio o clic izquierdo | Disparar |
 | R | Recargar |
 | P | Pausar o reanudar |
+| P | Pausar / reanudar |
+| M | Activar / desactivar sonido |
 | Esc | Volver al menú |
 | M | Activar o desactivar sonido (después de habilitar audio) |
 | Enter después de terminar | Reiniciar la simulación |
