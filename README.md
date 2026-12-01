@@ -6,7 +6,17 @@ DEMON PROTOCOL es la propuesta de un mini *first-person shooter* (FPS) retro, in
 
 El objetivo académico no es recrear DOOM completo, sino construir una experiencia pequeña en la que se pueda observar, probar y explicar cómo un oponente toma decisiones mediante reglas.
 
-> **Estado del proyecto:** diseño inicial. Las características descritas aquí son el alcance previsto; se actualizará este README cuando la primera versión funcional esté implementada y probada.
+> **Estado del proyecto:** Parte 1 completada en el repositorio. Se creó la estructura HTML, la hoja de estilos y la lógica inicial para navegar entre el menú y la pantalla de prototipo. El movimiento FPS, el combate y el oponente todavía no están implementados.
+
+## Estado actual: Parte 1 — estructura inicial
+
+La primera entrega técnica contiene:
+
+- `index.html`: estructura de la página, menú inicial, área de juego, HUD provisional y estado de desarrollo.
+- `style.css`: identidad visual retro, diseño adaptable a pantallas pequeñas y estilos del menú y la arena.
+- `game.js`: estado inicial del prototipo, cambio entre menú y pantalla de juego, ajuste del Canvas al tamaño disponible y dibujo decorativo preliminar de la arena.
+
+**Cómo probar esta etapa:** abre `index.html` en un navegador, pulsa «Iniciar prototipo» y comprueba que aparece la vista preliminar de la arena. Pulsa `Esc` para volver al menú. En esta etapa no hay movimiento, disparos, colisiones ni enemigos; se incorporarán después.
 
 ## Objetivo
 
