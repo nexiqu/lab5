@@ -62,6 +62,8 @@ Se conserva exactamente la misma entrada de base: distancia de 3,8 m, línea de 
 - Repositorio: https://github.com/nexiqu/lab5
 - Commit de esta versión: https://github.com/nexiqu/lab5
 
+- Historial de commits: https://github.com/nexiqu/lab5/commits/main
+
 ## Capturas que faltan
 
 1. **Captura 1:** pantalla del juego con entrada válida y sugerencia, explicación, límite y decisión humana.
