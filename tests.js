@@ -105,6 +105,13 @@
       check("11. Recuperación del modo estándar", standard.enemyHealth === 60 &&
         api.getState().enemy.maxHealth === 60,
         "La dificultad Operativo restaura los parámetros equilibrados.");
+
+      state = api.configureScenario({ playerX: 7.5, enemyHealth: 10, ammo: 1 });
+      api.fireTestShot();
+      state = api.getState();
+      check("12. Victoria y puntuación", state.combat.victory === true &&
+        state.combat.score === 250 && state.enemy.active === false,
+        "Derrotar al oponente concede 250 puntos y finaliza la arena.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
