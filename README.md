@@ -8,9 +8,9 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**BUILD 016: optimización del renderizado, recorte de sprites con una sola llamada, caché de proyección, HUD limitado a 10 actualizaciones por segundo y resolución interna acotada. Conserva el jefe con proyectiles, refuerzos espaciados, munición infinita y la página dedicada al juego.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de veinticinco pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**BUILD 017: el jefe ahora huye del jugador y genera villanos periódicamente; los villanos son quienes lanzan objetos a distancia. Se mantienen las mejoras de rendimiento, los refuerzos espaciados, la munición infinita y la página dedicada al juego.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de veintisiete pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
-> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 21 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost. BUILD 016 reduce las llamadas de dibujo de sprites, reutiliza la cámara por fotograma y limita el trabajo del HUD.
+> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 27 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost. BUILD 016 reduce las llamadas de dibujo de sprites, reutiliza la cámara por fotograma y limita el trabajo del HUD.
 
 ### Parte 7 — integración y QA
 
@@ -32,7 +32,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 - Puntuación por bajas, recuperación de llave y extracción; récord persistente local y cronómetro de sesión.
 - Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
-- Suite ampliada a veinticinco escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
+- Suite ampliada a veintisiete escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
 
 ## Objetivo de la incursión
 
@@ -40,7 +40,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 2. **Sobrevive a los refuerzos.** Los demonios persiguen al jugador por rutas transitables. El sistema genera nuevos enemigos cada cierto intervalo; eliminar uno da 100 puntos, pero no activa la victoria.
 3. **Regresa a la puerta de extracción** del sector superior derecho. La puerta permanece bloqueada hasta recoger la llave. Acercarse con la llave activa la extracción y completa el nivel.
 
-La llave suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R. El jefe dispara esferas infernales que recorren el escenario y dañan al jugador al impactar. Si el jefe muere, no aparecen refuerzos nuevos; los que ya estaban activos permanecen.
+La llave suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R. El jefe huye para ganar distancia y generar nuevos villanos. Los villanos persiguen al jugador y le lanzan objetos cuando tienen línea de visión. Si el jefe muere, no se generan más; los que ya estaban activos permanecen.
 
 | Dificultad | Refuerzo cada | Máximo simultáneo | Salud inicial de refuerzo | Daño por contacto |
 |---|---:|---:|---:|---:|
@@ -55,21 +55,23 @@ Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Ca
 | Parte | Qué muestra DEMON PROTOCOL |
 |---|---|
 | **Entrada** | Distancia entre jugador y enemigo, salud del oponente, línea de visión y estado de recarga del jugador. |
-| **Sugerencia** | La acción que el oponente elige: PATRULLAR, PERSEGUIR, ATACAR o RETIRARSE. |
+| **Sugerencia** | La acción que el jefe elige: HUIR para mantener distancia del jugador. |
 | **Por qué** | Una explicación textual de la condición que activó esa acción; el panel también guarda un historial reciente. |
 | **Límite y quién decide** | El oponente sólo evalúa las variables programadas. El jugador decide cómo responder: moverse, atacar, recargar, ignorar la sugerencia o salir de la arena. |
 
-## El jefe y sus ataques
+## El jefe y los villanos que genera
 
-El jefe ataca a distancia cuando tiene línea de visión: lanza esferas infernales hacia la posición del jugador. Los proyectiles avanzan por el escenario, se detienen al chocar con una pared e infligen el daño de la dificultad al alcanzar al jugador.
+El jefe no lanza proyectiles ni busca combatir de frente. Su objetivo es alejarse del jugador para sobrevivir y ganar tiempo mientras genera nuevos villanos. Los refuerzos aparecen preferentemente cerca de él, respetando el límite de enemigos simultáneos.
 
-| Dificultad | Daño por esfera | Intervalo del disparo | Refuerzo cada |
+Los villanos persiguen al jugador hasta tener línea de visión y entonces le lanzan objetos. Los objetos recorren el escenario, se detienen al chocar contra una pared e infligen el daño definido por la dificultad.
+
+| Dificultad | Daño por objeto | Intervalo de lanzamiento | Generación de villanos |
 |---|---:|---:|---:|
-| **Cadete** | 5 HP | 2,8 s | 14 s |
-| **Operativo** | 8 HP | 2,45 s | 10 s |
-| **Pesadilla** | 12 HP | 2,1 s | 7 s |
+| **Cadete** | 4 HP | 2,8 s | 14 s |
+| **Operativo** | 6 HP | 2,45 s | 10 s |
+| **Pesadilla** | 8 HP | 2,1 s | 7 s |
 
-## Cómo decide el oponente
+## Cómo se comporta el jefe y sus refuerzos
 
 | Dificultad | Salud enemiga | Daño por ataque | Intervalo de ataque | Detección | Velocidad |
 |---|---:|---:|---:|---:|---:|
@@ -77,7 +79,7 @@ El jefe ataca a distancia cuando tiene línea de visión: lanza esferas infernal
 | **Operativo** | 260 HP | 8 HP | 1,30 s | 8,5 m | 1,00× |
 | **Pesadilla** | 360 HP | 12 HP | 1,05 s | 10,0 m | 1,16× |
 
-El oponente revisa la distancia, la línea de visión, su propia salud y si el jugador está recargando. La prioridad de reglas es: retirada con salud crítica, ataque dentro del alcance, persecución cuando detecta al jugador y patrullaje cuando no lo detecta.
+El jefe evalúa la ruta disponible y la posición del jugador para alejarse continuamente. Los refuerzos evalúan distancia y línea de visión para perseguir o lanzar objetos.
 
 | Condición | Sugerencia | Explicación |
 |---|---|---|
