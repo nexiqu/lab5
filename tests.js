@@ -110,7 +110,7 @@
       api.fireTestShot();
       state = api.getState();
       check("12. Victoria y puntuación", state.combat.victory === true &&
-        state.combat.score === 250 && state.enemy.active === false,
+        state.score === 250 && state.enemy.active === false,
         "Derrotar al oponente concede 250 puntos y finaliza la arena.");
     } catch (error) {
       total += 1;
