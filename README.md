@@ -6,7 +6,7 @@ DEMON PROTOCOL es la propuesta de un mini *first-person shooter* (FPS) retro, in
 
 El objetivo académico no es recrear DOOM completo, sino construir una experiencia pequeña en la que se pueda observar, probar y explicar cómo un oponente toma decisiones mediante reglas.
 
-> **Estado del proyecto:** Partes 1, 2, 3 y 4 implementadas en el repositorio. La Parte 4 incorpora un oponente controlado por reglas: patrulla, detecta al jugador, lo persigue, ataca a corta distancia y se retira cuando su salud es baja. El panel táctico explica sus decisiones.
+> **Estado del proyecto:** Partes 1 a 5 implementadas en el repositorio. La Parte 5 mejora la presentación con texturas procedurales, animaciones del demonio, arma detallada con movimiento y efectos de daño y disparo. Las reglas del oponente se mantienen.
 
 ## Estado actual: Partes 1, 2 y 3
 
@@ -89,6 +89,25 @@ Se añadió un demonio que actúa como oponente del jugador. No utiliza servicio
 - **Repetición:** reinicia la simulación y repite el escenario inicial; debe volver a patrullar y después perseguir al detectar al jugador.
 
 Los escenarios anteriores describen el comportamiento esperado; las capturas y los resultados finales deben obtenerse ejecutando el juego y documentarse en la tarjeta del laboratorio.
+
+
+
+### Parte 5 — mejoras visuales y animación
+
+Esta etapa mejora la presentación sin cambiar las reglas de decisión del enemigo.
+
+- **Paredes industriales:** texturas procedurales de paneles metálicos, pernos, nervaduras y luces; se proyectan por columnas usando el raycasting.
+- **Suelo:** juntas y líneas en perspectiva para reforzar la profundidad de la arena.
+- **Demonio animado:** sprites dibujados por código con poses de reposo, desplazamiento y ataque; el ciclo cambia según el comportamiento actual.
+- **Daño al enemigo:** destello visual cuando recibe un impacto y barra de salud más visible.
+- **Arma en primera persona:** modelo geométrico más detallado, con manos, cañón, mira, cargador, marcas de desgaste y destello de disparo.
+- **Movimiento del arma:** balanceo al caminar, retroceso al disparar y giro durante la recarga.
+- **Daño al jugador:** breve viñeta roja en los bordes de la pantalla al recibir daño.
+- **Interfaz:** nuevos acabados del HUD y del panel táctico, y avance visual del proyecto a la Parte 5.
+
+**Cómo probar:** abre el juego en el navegador y entra a la arena. Gira y camina para observar el relieve de las paredes y el movimiento del arma. Acércate al demonio para ver sus distintas poses; dispara para comprobar el destello y la reacción al impacto; deja que ataque para observar la viñeta roja. Recarga con R para ver la animación del arma.
+
+Los recursos visuales de esta etapa se generan mediante Canvas y CSS; no requieren descargar imágenes ni conectarse a servicios externos.
 
 ## Objetivo
 
@@ -183,7 +202,7 @@ Para mantener el proyecto realizable, la primera versión se limitará a:
 
 - **HTML** para la estructura.
 - **CSS** para la interfaz y la estética retro.
-- **JavaScript** para el raycasting, el movimiento, las colisiones, el sistema de combate y la lógica del oponente basada en reglas.
+- **JavaScript** para el raycasting, el movimiento, las colisiones, el sistema de combate, los sprites procedurales y la lógica del oponente basada en reglas.
 - Ejecución local en un navegador, sin claves de API ni servicios de pago.
 
 ## Impacto y límites
