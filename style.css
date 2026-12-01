@@ -321,7 +321,7 @@ kbd { display: inline-grid; min-width: 17px; height: 17px; place-items: center; 
 }
 .arena-wrap::after {
   position:absolute;
-  z-index:2;
+  z-index:1;
   inset:0;
   content:"";
   pointer-events:none;
