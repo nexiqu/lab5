@@ -161,3 +161,44 @@ kbd { display: inline-grid; min-width: 17px; height: 17px; place-items: center; 
   .ai-reason { grid-template-columns: 1fr; gap: 5px; }
   .ai-panel-heading h2 { font-size: 11px; }
 }
+
+
+/* Parte 5: acabado visual retro de la arena */
+.game-frame { border-color: #414857; box-shadow: 0 26px 90px rgba(0,0,0,.48), 0 0 28px rgba(204,65,49,.07); }
+.frame-bar { background: linear-gradient(180deg,#1a202b,#111620); }
+.arena-wrap { background: #090c12; }
+.arena-wrap::after {
+  position: absolute; z-index: 2; inset: 0; content: ""; pointer-events: none;
+  opacity: .12;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(210,220,235,.18) 4px);
+  mix-blend-mode: screen;
+}
+#game-canvas { image-rendering: pixelated; }
+.arena-vignette {
+  background:
+    linear-gradient(180deg, rgba(4,6,10,.12), transparent 24%, transparent 70%, rgba(4,6,10,.24)),
+    radial-gradient(ellipse,transparent 34%,rgba(0,0,0,.56) 100%);
+}
+.center-reticle { filter: drop-shadow(0 0 3px rgba(255,255,255,.65)); }
+.hud {
+  background: linear-gradient(180deg,#161d28,#10151e);
+  box-shadow: inset 0 1px rgba(255,255,255,.035);
+}
+.hud-block { position: relative; }
+.hud-label { color: #929cac; }
+.hud-value { text-shadow: 0 0 10px rgba(255,255,255,.06); }
+.ai-panel {
+  background:
+    linear-gradient(115deg,rgba(23,29,40,.98),rgba(11,15,22,.99)),
+    repeating-linear-gradient(90deg,transparent 0 31px,rgba(255,255,255,.015) 32px);
+  box-shadow: inset 0 1px rgba(255,255,255,.035);
+}
+.ai-panel-heading h2 { letter-spacing: .13em; }
+.ai-stat { background: linear-gradient(145deg,rgba(11,15,22,.88),rgba(20,25,35,.65)); }
+.ai-stat:first-child strong { text-shadow: 0 0 12px rgba(255,113,94,.2); }
+.ai-reason { background: linear-gradient(90deg,rgba(240,75,62,.09),rgba(240,75,62,.015)); }
+.ai-history-wrap li { background: rgba(5,8,13,.62); border-color: #333c4b; }
+.status-item.is-current { background: linear-gradient(110deg,rgba(240,75,62,.12),rgba(17,21,29,.72)); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
