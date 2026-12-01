@@ -24,6 +24,8 @@
   const miniMapContext = miniMapCanvas?.getContext("2d");
   const timeValue = $("time-value");
   const scoreValue = $("score-value");
+  const bestScoreValue = $("best-score-value");
+  const connectionStatus = $("connection-status");
   const xReadout = $("player-x");
   const yReadout = $("player-y");
   const angleReadout = $("player-angle");
@@ -149,6 +151,42 @@
 
   const gameState = { screen: "menu", running: false, paused: false };
   let currentDifficulty = "operativo";
+  let bestScore = readBestScore();
+
+  function readBestScore() {
+    try {
+      return Math.max(0, Number(window.localStorage?.getItem("dp-best-score")) || 0);
+    } catch {
+      return 0;
+    }
+  }
+
+  function updateBestScore() {
+    if (combat.score > bestScore) {
+      bestScore = combat.score;
+      try { window.localStorage?.setItem("dp-best-score", String(bestScore)); } catch { /* almacenamiento privado o bloqueado */ }
+    }
+    if (bestScoreValue) bestScoreValue.textContent = String(bestScore).padStart(5, "0");
+  }
+
+  function updateConnectionStatus() {
+    if (!connectionStatus) return;
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    connectionStatus.textContent = offline ? "OFFLINE · PARTIDA LOCAL" : "ONLINE · LISTO";
+    connectionStatus.classList.toggle("is-offline", offline);
+  }
+
+  function registerOfflineSupport() {
+    updateConnectionStatus();
+    if (TEST_MODE || typeof navigator === "undefined" || !("serviceWorker" in navigator) ||
+        (typeof location !== "undefined" && location.protocol === "file:")) return;
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => updateConnectionStatus())
+      .catch((error) => {
+        console.warn("No se pudo registrar el modo sin conexión:", error);
+        if (connectionStatus) connectionStatus.textContent = "MODO LOCAL";
+      });
+  }
   let audioContext = null;
   let soundEnabled = false;
   let miniMapClock = 0;
@@ -1182,6 +1220,7 @@
     if (targetsValue) targetsValue.textContent = combat.destroyedTargets;
     if (timeValue) timeValue.textContent = formatElapsedTime(combat.elapsedTime);
     if (scoreValue) scoreValue.textContent = String(combat.score).padStart(5, "0");
+    updateBestScore();
     if (reloadState) reloadState.textContent = combat.reloading ? "RECARGANDO..." : "LISTO";
 
     if (healthMeter) {
@@ -1548,6 +1587,9 @@
   window.addEventListener("keydown", handleKeyDown);
   window.addEventListener("keyup", handleKeyUp);
   window.addEventListener("blur", handleBlur);
+  window.addEventListener("online", updateConnectionStatus);
+  window.addEventListener("offline", updateConnectionStatus);
+  registerOfflineSupport();
 
   function getPublicState() {
     return {
@@ -1565,6 +1607,7 @@
       difficulty: currentDifficulty,
       paused: gameState.paused,
       score: combat.score,
+      bestScore,
       elapsedTime: combat.elapsedTime,
       enemy: {
         x: enemy.x, y: enemy.y, health: enemy.health, maxHealth: enemy.maxHealth, active: enemy.active, mode: enemy.mode,
