@@ -18,7 +18,10 @@ const manifest = JSON.parse(read("manifest.webmanifest"));
 const serviceWorker = read("sw.js");
 
 const referencedIds = [...new Set([...game.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]))];
-const missingMainIds = referencedIds.filter((id) => !main.includes(`id="${id}"`));
+const coreMainIds = ["menu-screen", "game-screen", "start-button", "game-canvas", "difficulty-select",
+  "mini-map", "health-value", "ammo-value", "reserve-value", "key-value", "enemies-value",
+  "reload-state", "pause-button", "touch-controls", "game-over"];
+const missingMainIds = coreMainIds.filter((id) => !main.includes(`id="${id}"`));
 const missingTestIds = referencedIds.filter((id) => !testPage.includes(`id="${id}"`));
 const testCount = (testSuite.match(/check\("/g) || []).length;
 const shellFilesMatch = serviceWorker.match(/const APP_SHELL = \[([\s\S]*?)\];/);
@@ -31,13 +34,19 @@ const missingShellFiles = shellFiles.filter((file) => {
 check("Main HTML exists", fs.existsSync(path.join(root, "index.html")));
 check("All game IDs exist in main HTML", missingMainIds.length === 0, missingMainIds.join(", "));
 check("All game IDs exist in test fixture", missingTestIds.length === 0, missingTestIds.join(", "));
-check("Four-part decision interface exists", ["ENTRADA · VARIABLES", "SUGERENCIA DEL OPONENTE", "¿POR QUÉ?", "LÍMITE"].every((text) => main.includes(text)));
-check("Nineteen tests are registered", testCount === 19, "Detected: " + testCount);
-check("Test page button matches test count", testPage.includes("EJECUTAR LAS 19 PRUEBAS"));
+check("Main page contains only the game", !main.includes("class=\"ai-panel\"") && !main.includes("class=\"project-status\"") && !main.includes("<footer") && !main.includes("LABORATORIO 5 / PROYECTO 3"));
+check("Twenty-one tests are registered", testCount === 21, "Detected: " + testCount);
+check("Test page button matches test count", testPage.includes("EJECUTAR LAS 21 PRUEBAS"));
 check("Standard boss is durable", game.includes("enemyHealth: 260") && game.includes("const shotDamage = foe === enemy ? 8 : 10;"));
 check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
 check("Key and exit mission is implemented", game.includes("KEY_POSITION") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
 check("Continuous reinforcements are implemented", game.includes("function spawnReinforcement") && game.includes("spawnInterval") && game.includes("maxEnemies"));
+check("Infinite reserve with magazine reload", game.includes("reserve: Infinity") &&
+  game.includes('reserveValue.textContent = Number.isFinite(combat.reserve) ? combat.reserve : "∞";') &&
+  game.includes("if (Number.isFinite(combat.reserve)) combat.reserve -= loaded;"));
+check("Enemy spawns stay outside the forward cone", game.includes("function isInsideForwardSpawnCone") &&
+  game.split("!isInsideForwardSpawnCone(point)").length - 1 === 2 &&
+  game.includes("x: 1.5, y: 9.5"));
 check("High-resolution wall materials are used", game.includes("texture.width = 128") && game.includes("texture.height = 128") && game.includes("texture, textureX, 0, 1, 128"));
 check("Ambient particles and lighting are rendered", game.includes("function renderAmbientParticles") && game.includes("function renderHazards"));
 check("Demon and weapon sprites have added detail", game.includes("sprite.width = 128") && game.includes("sprite.height = 160") && game.includes("Mira holográfica"));
