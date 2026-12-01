@@ -101,7 +101,7 @@
 
   const enemy = {
     x: 10.5, y: 1.5, health: 60, maxHealth: 60, active: true,
-    mode: "patrol", angle: Math.PI, visionRange: 11, attackRange: 3.15,
+    mode: "patrol", angle: Math.PI, visionRange: 8.5, attackRange: 3.15,
     attackCooldown: 0, defenseCooldown: 0, defenseTimer: 0,
     defenseGoal: null, pathTimer: 0, pathStep: null, patrolIndex: 0,
     decision: "PATRULLANDO",
@@ -691,6 +691,7 @@
     const seesPlayer=distance<=enemy.visionRange && hasLineOfSight(enemy.x,enemy.y);
 
     if (enemy.defenseTimer > 0) {
+      enemy.mode="retreat";
       enemy.defenseTimer=Math.max(0,enemy.defenseTimer-deltaTime);
       if (enemy.pathTimer<=0 || !enemy.pathStep) {
         enemy.pathStep=enemy.defenseGoal ? findPathStep(enemy.x,enemy.y,enemy.defenseGoal.x,enemy.defenseGoal.y) : null;
@@ -702,6 +703,7 @@
     }
 
     if (enemy.health<=24 && seesPlayer && enemy.defenseCooldown<=0) {
+      enemy.mode="retreat";
       enemy.defenseTimer=2.35; enemy.defenseCooldown=8;
       enemy.defenseGoal=findRetreatGoal(); enemy.pathStep=null; enemy.pathTimer=0;
       recordEnemyDecision("RETIRARSE","Mi salud está por debajo del 40%; busco distancia para protegerme.");
@@ -709,7 +711,8 @@
       return;
     }
 
-    if (seesPlayer && distance<=enemy.attackRange) {
+    if (seesPlayer && (distance<=enemy.attackRange || (combat.reloading && distance<=enemy.attackRange+1))) {
+      enemy.mode="attack";
       const reason=combat.reloading
         ? "El jugador está recargando y se encuentra dentro de mi alcance."
         : "El jugador está dentro del rango de ataque y tengo línea de visión.";
@@ -726,6 +729,7 @@
     }
 
     if (seesPlayer) {
+      enemy.mode="chase";
       recordEnemyDecision("PERSEGUIR","Detecté al jugador a "+distance.toFixed(1)+" m; intento acercarme por una ruta libre.");
       if (enemy.pathTimer<=0 || !enemy.pathStep) {
         enemy.pathStep=findPathStep(enemy.x,enemy.y,player.x,player.y);
@@ -735,6 +739,7 @@
       return;
     }
 
+    enemy.mode="patrol";
     recordEnemyDecision("PATRULLAR","No tengo línea de visión del jugador; vuelvo a recorrer mi zona.");
     const patrolGoal=PATROL_POINTS[enemy.patrolIndex];
     if (Math.hypot(patrolGoal.x-enemy.x,patrolGoal.y-enemy.y)<.25) {
@@ -854,6 +859,7 @@
       enemy.health=Math.max(0,enemy.health-10);
       if (enemy.health===0) {
         enemy.active=false;
+        enemy.mode="destroyed";
         recordEnemyDecision("DERROTADO","La salud del oponente llegó a cero.");
         setMessage("OPONENTE ELIMINADO");
         finishVictory();
@@ -1048,7 +1054,7 @@
         victory: combat.victory
       },
       enemy: {
-        x: enemy.x, y: enemy.y, health: enemy.health, active: enemy.active,
+        x: enemy.x, y: enemy.y, health: enemy.health, active: enemy.active, mode: enemy.mode,
         decision: enemy.decision, reason: enemy.reason
       },
       targets: targets.map(({ x, y, health, active }) => ({ x, y, health, active }))
