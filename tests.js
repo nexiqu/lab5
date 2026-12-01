@@ -87,13 +87,13 @@
         first.enemy.reason === repeated.enemy.reason,
         "Al restaurar exactamente el mismo escenario, se repiten la decisión y su explicación.");
 
-      api.configureScenario({ playerX: 7.5, ammo: 7, reserve: 32 });
+      api.configureScenario({ playerX: 7.5, ammo: 7, reserve: Infinity });
       api.reload();
       await wait(1120);
       state = api.getState();
-      check("9. Recarga y reserva", state.combat.ammo === 8 && state.combat.reserve === 31 &&
+      check("9. Recarga con reserva infinita", state.combat.ammo === 8 && state.combat.reserve === Infinity &&
         state.combat.reloading === false,
-        "Tras 1,05 s, el cargador queda en 8, la reserva en 31 y la recarga finaliza.");
+        "Tras 1,05 s, el cargador vuelve a 8 y la reserva sigue siendo ilimitada.");
 
       const cadet = api.setDifficulty("cadete");
       const nightmare = api.setDifficulty("pesadilla");
@@ -155,6 +155,28 @@
         state.enemy.health === 252 && state.enemy.active === true &&
         state.combat.victory === false && state.mission.exitLocked === true,
         "En Operativo el jefe comienza con 260 HP y recibe 8 de daño por disparo. Un impacto no lo elimina ni puede completar la misión.");
+
+      api.reset();
+      state = api.getState();
+      const initialDx = state.enemy.x - state.player.x;
+      const initialDy = state.enemy.y - state.player.y;
+      const initialDistance = Math.hypot(initialDx, initialDy);
+      const initialForwardDot = (initialDx * Math.cos(state.player.angle) +
+        initialDy * Math.sin(state.player.angle)) / initialDistance;
+      check("20. Enemigo inicial fuera del frente", initialForwardDot <= Math.cos(Math.PI * 0.36),
+        "El enemigo inicial comienza fuera del cono frontal del jugador.");
+
+      state = api.configureScenario({ playerX: 1.5, playerY: 1.5 });
+      state = api.spawnEnemyForTest();
+      const spawned = state.reinforcements[0];
+      const spawnDx = spawned ? spawned.x - state.player.x : 0;
+      const spawnDy = spawned ? spawned.y - state.player.y : 0;
+      const spawnDistance = Math.hypot(spawnDx, spawnDy) || 1;
+      const spawnForwardDot = (spawnDx * Math.cos(state.player.angle) +
+        spawnDy * Math.sin(state.player.angle)) / spawnDistance;
+      check("21. Refuerzos fuera del frente", state.enemies.active === 2 && Boolean(spawned) &&
+        spawnForwardDot <= Math.cos(Math.PI * 0.36),
+        "Los refuerzos sólo aparecen fuera del cono frontal, incluso con la selección alternativa.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
