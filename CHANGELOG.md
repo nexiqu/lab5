@@ -1,5 +1,14 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.10.0 — BUILD 020
+
+### Renovación gráfica
+- Se duplican a 256×256 px las texturas de pared y se agregan micrograbados, señalética técnica, remaches y marcas de desgaste a resolución nativa.
+- El suelo utiliza una rejilla proyectada en coordenadas del mapa, por lo que sus juntas siguen la perspectiva y orientación de la cámara.
+- Las luminarias incorporan haces volumétricos suaves para dar profundidad al corredor.
+- Aumenta la densidad de rayos hasta 720 y se activa el suavizado de muestreo; se conserva un límite de resolución para proteger el rendimiento.
+- Se refina el acabado visual del lienzo, minimapa, mira, notificaciones y HUD.
+
 ## 1.9.0 — BUILD 019
 
 ### Llave y objetivo de misión
