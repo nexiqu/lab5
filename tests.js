@@ -109,10 +109,11 @@
       state = api.configureScenario({ playerX: 7.5, enemyHealth: 8, ammo: 1 });
       api.fireTestShot();
       state = api.getState();
-      check("12. Eliminar al hostil no completa la misión", state.combat.victory === false &&
+      check("12. Derrotar al jefe deja caer la llave", state.combat.victory === false &&
         state.combat.defeated === false && state.score === 100 && state.enemy.active === false &&
-        state.enemies.defeated === 1,
-        "Neutralizar al jefe suma 100 puntos, pero la misión sigue y la salida requiere la llave.");
+        state.enemies.defeated === 1 && state.mission.keyDropped === true &&
+        state.mission.keyCollected === false && Boolean(state.mission.keyPosition),
+        "Al derrotar al jefe aparece la llave en el lugar donde cayó. La misión continúa hasta recogerla y extraerse.");
 
       let invalidScenarioRejected = false;
       try { api.configureScenario({ playerX: NaN }); }
@@ -125,33 +126,39 @@
         unknownDifficulty.enemyHealth === 260,
         "Una opción de dificultad no reconocida vuelve al modo Operativo sin romper la simulación.");
 
+      state = api.configureScenario({ playerX: 7.5, enemyHealth: 8, ammo: 1 });
+      state = api.fireTestShot();
+      check("15. La llave sólo aparece al vencer al jefe", state.enemy.active === false &&
+        state.mission.keyDropped === true && state.mission.keyCollected === false &&
+        state.mission.keyPosition.x === state.enemy.x && state.mission.keyPosition.y === state.enemy.y,
+        "La llave se materializa exactamente donde cayó el jefe y no se recoge automáticamente.");
+
       api.configureScenario();
+      state = api.attemptExitForTest();
+      check("16. La salida permanece bloqueada sin derrotar al jefe", state.mission.exitLocked === true &&
+        state.mission.keyDropped === false && state.combat.victory === false &&
+        state.lastMessage.includes("SALIDA BLOQUEADA"),
+        "No hay llave disponible ni se puede salir mientras el jefe siga vivo.");
+
+      state = api.configureScenario({ playerX: 7.5, enemyHealth: 8, ammo: 1 });
+      api.fireTestShot();
       state = api.collectKeyForTest();
-      check("15. Recoger la llave de acceso", state.mission.keyCollected === true && state.score >= 150,
-        "Al llegar al punto de la llave, queda registrada y suma 150 puntos.");
-
-      api.configureScenario();
+      check("17. Recoger la llave que dejó el jefe", state.mission.keyCollected === true &&
+        state.mission.keyDropped === true && state.score >= 250,
+        "Después de derrotarlo, el jugador debe acercarse a su ubicación para recoger la llave; así se desbloquea la salida.");
       state = api.attemptExitForTest();
-      check("16. La salida permanece bloqueada sin llave", state.mission.exitLocked === true &&
-        state.combat.victory === false && state.lastMessage.includes("SALIDA BLOQUEADA"),
-        "Llegar a la puerta sin la llave no permite completar la misión.");
-
-      api.configureScenario();
-      api.collectKeyForTest();
-      state = api.attemptExitForTest();
-      check("17. Extraerse con la llave", state.mission.keyCollected === true &&
+      check("18. La extracción exige la llave del jefe", state.mission.keyCollected === true &&
         state.combat.victory === true && state.combat.defeated === true,
-        "La victoria sólo se activa al recuperar la llave y alcanzar la puerta de salida.");
-
+        "La victoria sólo se activa después de derrotar al jefe, recoger su llave y alcanzar la puerta.");
       api.configureScenario();
       state = api.spawnEnemyForTest();
-      check("18. Llegada de refuerzos", state.enemies.active === 2 && state.enemies.totalSpawned === 1,
+      check("19. Llegada de refuerzos", state.enemies.active === 2 && state.enemies.totalSpawned === 1,
         "El sistema incorpora otro demonio mientras el hostil inicial sigue activo.");
 
       api.setDifficulty("operativo");
       state = api.configureScenario({ playerX: 7.5, ammo: 1 });
       state = api.fireTestShot();
-      check("19. Jefe resistente y victoria por extracción", state.enemy.maxHealth === 260 &&
+      check("20. Jefe resistente y victoria por extracción", state.enemy.maxHealth === 260 &&
         state.enemy.health === 252 && state.enemy.active === true &&
         state.combat.victory === false && state.mission.exitLocked === true,
         "En Operativo el jefe comienza con 260 HP y recibe 8 de daño por disparo. Un impacto no lo elimina ni puede completar la misión.");
@@ -163,7 +170,7 @@
       const initialDistance = Math.hypot(initialDx, initialDy);
       const initialForwardDot = (initialDx * Math.cos(state.player.angle) +
         initialDy * Math.sin(state.player.angle)) / initialDistance;
-      check("20. Enemigo inicial fuera del frente", initialForwardDot <= Math.cos(Math.PI * 0.36),
+      check("21. Enemigo inicial fuera del frente", initialForwardDot <= Math.cos(Math.PI * 0.36),
         "El enemigo inicial comienza fuera del cono frontal del jugador.");
 
       state = api.configureScenario({ playerX: 1.5, playerY: 1.5 });
@@ -175,7 +182,7 @@
       const spawnForwardDot = (spawnDx * Math.cos(state.player.angle) +
         spawnDy * Math.sin(state.player.angle)) / spawnDistance;
       const spawnedNearBoss = spawned ? Math.hypot(spawned.x - state.enemy.x, spawned.y - state.enemy.y) : Infinity;
-      check("21. Lanzadores aparecen junto al jefe y fuera de la mira", state.enemies.active === 2 && Boolean(spawned) &&
+      check("22. Lanzadores aparecen junto al jefe y fuera de la mira", state.enemies.active === 2 && Boolean(spawned) &&
         spawnForwardDot <= Math.cos(Math.PI * 0.1) && spawnedNearBoss <= 5.5,
         "Los villanos salen dentro del radio local del jefe y evitan aparecer directamente en el centro de la mira.");
 
@@ -183,7 +190,7 @@
       const bossDistanceBefore = Math.hypot(state.enemy.x - state.player.x, state.enemy.y - state.player.y);
       state = api.advanceBossForTest(.7);
       const bossDistanceAfter = Math.hypot(state.enemy.x - state.player.x, state.enemy.y - state.player.y);
-      check("22. El jefe huye y no ataca directamente", state.enemy.mode === "retreat" &&
+      check("23. El jefe huye y no ataca directamente", state.enemy.mode === "retreat" &&
         state.enemy.decision === "HUIR" && bossDistanceAfter > bossDistanceBefore &&
         state.thrownProjectiles.length === 0,
         "El jefe se aleja del jugador y no dispara proyectiles: su función es ganar tiempo para invocar villanos.");
@@ -191,12 +198,12 @@
       state = api.configureScenario();
       api.spawnThrowerForTest();
       state = api.advanceReinforcementsForTest(.1);
-      check("23. Los villanos lanzan objetos", state.thrownProjectiles.length === 1 &&
+      check("24. Los villanos lanzan objetos", state.thrownProjectiles.length === 1 &&
         state.thrownProjectiles[0].damage === 6 && state.thrownProjectiles[0].source === "refuerzo",
         "Un refuerzo con línea de visión lanza un objeto hacia el jugador y causa el daño de su dificultad.");
 
       state = api.advanceThrownProjectilesForTest(.8);
-      check("24. El objeto lanzado puede alcanzar al jugador", state.player.health === 94 &&
+      check("25. El objeto lanzado puede alcanzar al jugador", state.player.health === 94 &&
         state.thrownProjectiles.length === 0 && state.lastMessage.includes("OBJETO LANZADO"),
         "El objeto recorre el mapa, choca con paredes o impacta al jugador; en Operativo resta 6 HP.");
 
@@ -205,14 +212,14 @@
       state = api.spawnEnemyForTest();
       api.advanceBossProductionForTest(20);
       state = api.getState();
-      check("25. La muerte del jefe detiene los refuerzos", state.enemy.active === false &&
+      check("26. La muerte del jefe detiene los refuerzos", state.enemy.active === false &&
         state.enemies.active === 0 && state.enemies.totalSpawned === 0,
         "Al eliminar al jefe, no se crean villanos nuevos ni siquiera cuando transcurre otro intervalo.");
 
       const cadetDelay = api.setDifficulty("cadete");
       const standardDelay = api.setDifficulty("operativo");
       const nightmareDelay = api.setDifficulty("pesadilla");
-      check("26. Los villanos aparecen más seguido", cadetDelay.spawnInterval === 8 &&
+      check("27. Los villanos aparecen más seguido", cadetDelay.spawnInterval === 8 &&
         standardDelay.spawnInterval === 5 && nightmareDelay.spawnInterval === 3 &&
         cadetDelay.maxEnemies === 3 && standardDelay.maxEnemies === 4 && nightmareDelay.maxEnemies === 5,
         "Los intervalos bajan a 8, 5 y 3 segundos, y aumenta el máximo de hostiles simultáneos.");
@@ -222,7 +229,7 @@
       api.advanceBossProductionForTest(4.9);
       const beforeProduction = api.getState();
       state = api.advanceBossProductionForTest(.2);
-      check("27. El jefe genera villanos al cumplirse el intervalo", beforeProduction.enemies.totalSpawned === 0 &&
+      check("28. El jefe genera villanos al cumplirse el intervalo", beforeProduction.enemies.totalSpawned === 0 &&
         state.enemies.totalSpawned === 1 && state.enemies.active === 2,
         "En Operativo no aparece antes de tiempo; al cumplir 5 segundos el jefe genera un nuevo villano.");
 
@@ -234,6 +241,11 @@
       );
       check("28. Todos los villanos aparecen alrededor del jefe", state.enemies.totalSpawned === 2 && allNearBoss,
         "Incluso cuando genera varios seguidos, el jefe sólo puede invocar villanos en su zona cercana.");
+      api.configureScenario();
+      state = api.getState();
+      check("30. La llave no está disponible al iniciar", state.mission.keyDropped === false &&
+        state.mission.keyCollected === false && state.mission.keyPosition === null,
+        "La posición de la llave permanece oculta hasta que el jugador derrota al jefe.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
