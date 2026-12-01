@@ -35,8 +35,8 @@ check("Main HTML exists", fs.existsSync(path.join(root, "index.html")));
 check("All game IDs exist in main HTML", missingMainIds.length === 0, missingMainIds.join(", "));
 check("All game IDs exist in test fixture", missingTestIds.length === 0, missingTestIds.join(", "));
 check("Main page contains only the game", !main.includes("class=\"ai-panel\"") && !main.includes("class=\"project-status\"") && !main.includes("<footer") && !main.includes("LABORATORIO 5 / PROYECTO 3"));
-check("Twenty-seven tests are registered", testCount === 27, "Detected: " + testCount);
-check("Test page button matches test count", testPage.includes("EJECUTAR LAS 27 PRUEBAS"));
+check("Twenty-eight tests are registered", testCount === 28, "Detected: " + testCount);
+check("Test page button matches test count", testPage.includes("EJECUTAR LAS 28 PRUEBAS"));
 check("Standard boss is durable", game.includes("enemyHealth: 260") && game.includes("const shotDamage = foe === enemy ? 8 : 10;"));
 check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
 check("Key and exit mission is implemented", game.includes("KEY_POSITION") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
@@ -44,17 +44,17 @@ check("Continuous reinforcements are implemented", game.includes("function spawn
 check("Infinite reserve with magazine reload", game.includes("reserve: Infinity") &&
   game.includes('reserveValue.textContent = Number.isFinite(combat.reserve) ? combat.reserve : "∞";') &&
   game.includes("if (Number.isFinite(combat.reserve)) combat.reserve -= loaded;"));
-check("Enemy spawns stay outside the forward cone", game.includes("function isInsideForwardSpawnCone") &&
-  game.includes("const validSpawn =") && game.includes("!isInsideForwardSpawnCone(point)") &&
-  game.includes("x: 1.5, y: 9.5"));
+check("Villains spawn only around the boss", game.includes("function isDirectlyInFrontOfPlayer") &&
+  game.includes("const validAroundBoss =") && game.includes("validAroundBoss(point, 1.6, 4.6, 2.8)") &&
+  game.includes("validAroundBoss(point, 1.4, 5.5, 2.0)") && !game.includes("SPAWN_POINTS.filter((point) => validSpawn(point, 4.2)"));
 check("Boss flees and reinforcements throw projectiles", game.includes('recordEnemyDecision("HUIR"') &&
   game.includes("function launchThrownProjectile") && game.includes("function updateThrownProjectiles") &&
   game.includes("function drawThrownProjectiles") && game.includes("function updateBossProduction"));
 check("Boss defeat blocks future reinforcements", game.includes("if (!enemy.active || activeEnemies().length >= config.maxEnemies) return false;") &&
   game.includes("JEFE ELIMINADO · NO GENERARÁ MÁS VILLANOS"));
-check("Reinforcement intervals are longer", game.includes("spawnInterval: 14") &&
-  game.includes("spawnInterval: 10") && game.includes("spawnInterval: 7") &&
-  game.includes("combat.spawnClock = 0;"));
+check("Villains spawn faster with a higher active cap", game.includes("spawnInterval: 8, maxEnemies: 3") &&
+  game.includes("spawnInterval: 5, maxEnemies: 4") &&
+  game.includes("spawnInterval: 3, maxEnemies: 5") && game.includes("combat.spawnClock = 0;"));
 check("Enemy sprites use a single depth-clipped draw", game.includes("function drawDepthOccludedSprite") &&
   game.includes("drawDepthOccludedSprite(demonSprite") && game.includes("drawDepthOccludedSprite(targetSprite") &&
   !game.includes("context.filter = \"brightness(1.8) saturate(1.3)\""));
@@ -66,6 +66,10 @@ check("HUD writes and unused AI calculations are throttled", game.includes("hudC
   game.includes("if (!aiMode && !aiAction"));
 check("High-resolution wall materials are used", game.includes("texture.width = 128") && game.includes("texture.height = 128") && game.includes("texture, textureX, 0, 1, 128"));
 check("Ambient particles and lighting are rendered", game.includes("function renderAmbientParticles") && game.includes("function renderHazards"));
+check("Boss and ranged minions have distinct sprite designs", game.includes("function createDemonSprite") &&
+  game.includes("function createThrowerSprite") && game.includes("const throwerSprites =") &&
+  game.includes("(isBoss ? demonSprites : throwerSprites)[frame]") &&
+  game.includes('const auraColor = isBoss ? "255,73,56" : "72,226,217";'));
 check("Demon and weapon sprites have added detail", game.includes("sprite.width = 128") && game.includes("sprite.height = 160") && game.includes("Mira holográfica"));
 check("PWA manifest is valid", manifest.name === "DEMON PROTOCOL" && manifest.start_url === "./index.html");
 check("Service worker precache files exist", shellFiles.length >= 8 && missingShellFiles.length === 0, missingShellFiles.join(", "));
