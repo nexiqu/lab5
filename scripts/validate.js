@@ -1,0 +1,50 @@
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+const checks = [];
+function check(name, condition, detail = "") {
+  checks.push({ name, passed: Boolean(condition), detail });
+}
+
+const game = read("game.js");
+const main = read("index.html");
+const testPage = read("tests.html");
+const testSuite = read("tests.js");
+const manifest = JSON.parse(read("manifest.webmanifest"));
+const serviceWorker = read("sw.js");
+
+const referencedIds = [...new Set([...game.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]))];
+const missingMainIds = referencedIds.filter((id) => !main.includes(`id="${id}"`));
+const missingTestIds = referencedIds.filter((id) => !testPage.includes(`id="${id}"`));
+const testCount = (testSuite.match(/check\("/g) || []).length;
+const shellFilesMatch = serviceWorker.match(/const APP_SHELL = \[([\s\S]*?)\];/);
+const shellFiles = shellFilesMatch ? [...shellFilesMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]) : [];
+const missingShellFiles = shellFiles.filter((file) => {
+  const absolute = path.resolve(root, file);
+  return !fs.existsSync(absolute);
+});
+
+check("Main HTML exists", fs.existsSync(path.join(root, "index.html")));
+check("All game IDs exist in main HTML", missingMainIds.length === 0, missingMainIds.join(", "));
+check("All game IDs exist in test fixture", missingTestIds.length === 0, missingTestIds.join(", "));
+check("Four-part decision interface exists", ["ENTRADA · VARIABLES", "SUGERENCIA DEL OPONENTE", "¿POR QUÉ?", "LÍMITE"].every((text) => main.includes(text)));
+check("Fourteen tests are registered", testCount === 14, "Detected: " + testCount);
+check("Test page button matches test count", testPage.includes("EJECUTAR LAS 14 PRUEBAS"));
+check("PWA manifest is valid", manifest.name === "DEMON PROTOCOL" && manifest.start_url === "./index.html");
+check("Service worker precache files exist", shellFiles.length >= 8 && missingShellFiles.length === 0, missingShellFiles.join(", "));
+check("Service worker is registered", game.includes('navigator.serviceWorker.register("./sw.js")'));
+check("No remote scripts are required", !/<script\b[^>]*\bsrc=["']https?:\/\//i.test(main));
+check("Offline cache handles navigation", serviceWorker.includes('request.mode === "navigate"') && serviceWorker.includes('caches.match("./index.html")'));
+
+for (const result of checks) {
+  const status = result.passed ? "PASS" : "FAIL";
+  process.stdout.write(status + "  " + result.name + (result.detail ? " — " + result.detail : "") + "\n");
+}
+
+const failed = checks.filter((result) => !result.passed);
+process.stdout.write("\n" + (checks.length - failed.length) + "/" + checks.length + " checks passed.\n");
+if (failed.length) process.exitCode = 1;
