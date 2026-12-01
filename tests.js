@@ -94,6 +94,17 @@
       check("9. Recarga y reserva", state.combat.ammo === 8 && state.combat.reserve === 31 &&
         state.combat.reloading === false,
         "Tras 1,05 s, el cargador queda en 8, la reserva en 31 y la recarga finaliza.");
+
+      const cadet = api.setDifficulty("cadete");
+      const nightmare = api.setDifficulty("pesadilla");
+      const standard = api.setDifficulty("operativo");
+      check("10. Dificultades configurables", cadet.enemyHealth < standard.enemyHealth &&
+        nightmare.enemyHealth > standard.enemyHealth &&
+        nightmare.attackDamage > standard.attackDamage,
+        "Cadete reduce la resistencia y el daño; Pesadilla los aumenta.");
+      check("11. Recuperación del modo estándar", standard.enemyHealth === 60 &&
+        api.getState().enemy.maxHealth === 60,
+        "La dificultad Operativo restaura los parámetros equilibrados.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
