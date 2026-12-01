@@ -1,5 +1,21 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.4.0 — BUILD 014
+
+### Juego
+- Munición infinita: cargador de 8 disparos y reserva ilimitada; sólo es necesario recargar.
+- El enemigo inicial se reubica fuera del campo frontal del jugador.
+- Los refuerzos se seleccionan fuera de un cono frontal de 129,6°; el filtro también se aplica a la selección alternativa.
+- Suite ampliada a 21 pruebas, incluidas reservas infinitas y apariciones fuera del frente.
+
+### Página
+- La página principal ahora contiene únicamente el menú del juego y la partida.
+- Se retiran la cabecera de proyecto, el resumen académico, el panel de análisis de IA, el estado de desarrollo y los enlaces de documentación.
+- La arena ocupa toda la ventana y conserva el HUD y los controles de juego.
+- Caché PWA actualizada a v5.
+
+# Changelog — DEMON PROTOCOL
+
 ## 1.3.0 — BUILD 013
 
 ### Gráficos y atmósfera
