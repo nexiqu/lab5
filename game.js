@@ -123,9 +123,9 @@
   const MOUSE_SENSITIVITY = 0.0022;
   const FRONT_SPAWN_DOT_THRESHOLD = Math.cos(Math.PI * 0.36);
   const DIFFICULTIES = Object.freeze({
-    cadete: { label: "CADETE", enemyHealth: 180, attackDamage: 5, attackInterval: 2.8, visionRange: 7.2, speedMultiplier: 0.88, spawnInterval: 14, maxEnemies: 2, mobHealth: 28, mobDamage: 4 },
-    operativo: { label: "OPERATIVO", enemyHealth: 260, attackDamage: 8, attackInterval: 2.45, visionRange: 8.5, speedMultiplier: 1, spawnInterval: 10, maxEnemies: 3, mobHealth: 34, mobDamage: 6 },
-    pesadilla: { label: "PESADILLA", enemyHealth: 360, attackDamage: 12, attackInterval: 2.1, visionRange: 10, speedMultiplier: 1.16, spawnInterval: 7, maxEnemies: 4, mobHealth: 40, mobDamage: 8 }
+    cadete: { label: "CADETE", enemyHealth: 180, attackDamage: 4, attackInterval: 2.8, visionRange: 7.2, speedMultiplier: 0.88, spawnInterval: 14, maxEnemies: 2, mobHealth: 28 },
+    operativo: { label: "OPERATIVO", enemyHealth: 260, attackDamage: 6, attackInterval: 2.45, visionRange: 8.5, speedMultiplier: 1, spawnInterval: 10, maxEnemies: 3, mobHealth: 34 },
+    pesadilla: { label: "PESADILLA", enemyHealth: 360, attackDamage: 8, attackInterval: 2.1, visionRange: 10, speedMultiplier: 1.16, spawnInterval: 7, maxEnemies: 4, mobHealth: 40 }
   });
 
   const INITIAL_TARGETS = [
@@ -1809,12 +1809,11 @@
     spawnCursor += 1;
     const index = combat.totalSpawned + 1;
     const health = config.mobHealth + Math.min(16, Math.floor(index / 4) * 4);
-    const attackInterval = currentDifficulty === "pesadilla" ? 2.1
-      : currentDifficulty === "cadete" ? 2.8 : 2.45;
+    const attackInterval = config.attackInterval;
     reinforcementEnemies.push({
       x: point.x, y: point.y, health, maxHealth: health, active: true,
       mode: "chase", angle: Math.atan2(player.y - point.y, player.x - point.x),
-      attackCooldown: .9, attackDamage: config.mobDamage,
+      attackCooldown: .9, attackDamage: config.attackDamage,
       attackInterval, throwRange: 7.2,
       speedMultiplier: config.speedMultiplier * 0.96,
       pathTimer: 0, pathStep: null, hitFlash: 0
@@ -2398,7 +2397,7 @@
       const foe = {
         x: player.x + 3, y: player.y, health: config.mobHealth, maxHealth: config.mobHealth,
         active: true, mode: "chase", angle: Math.PI, attackCooldown: 0,
-        attackDamage: config.mobDamage, attackInterval: 2.45, throwRange: 7.2,
+        attackDamage: config.attackDamage, attackInterval: config.attackInterval, throwRange: 7.2,
         speedMultiplier: 1, pathTimer: 0, pathStep: null, hitFlash: 0
       };
       if (!canOccupy(foe.x, foe.y)) throw new RangeError("No hay una celda libre para el refuerzo de prueba.");
