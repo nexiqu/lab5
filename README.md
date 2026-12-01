@@ -8,7 +8,7 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**BUILD 020: la arena recibe una mejora gráfica de alta definición: suelo con perspectiva ligada al mapa, paneles metálicos con microdetalle nativo, haces de luz volumétricos y renderizado más nítido. Se conserva la misión de la llave: ya no está disponible desde el inicio. El jefe la deja caer al ser derrotado y el jugador debe recogerla donde cayó para desbloquear la extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de treinta pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**BUILD 020: la arena recibe una mejora gráfica de alta definición: suelo con perspectiva ligada al mapa, paneles metálicos con microdetalle nativo, haces de luz volumétricos y renderizado más nítido. Se conserva la misión de la llave: ya no está disponible desde el inicio. El jefe la deja caer al ser derrotado y el jugador debe recogerla donde cayó para desbloquear la extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de treinta y dos pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz incluye una sugerencia contextual para el jugador, su explicación y un recordatorio de que la decisión final es humana. La recomendación usa reglas transparentes sobre salud, munición, hostiles y estado de la misión.
 
 > **Validación:** GitHub Actions ejecuta comprobaciones de sintaxis e integridad del proyecto. La suite contiene 30 escenarios registrados, incluidos derrota del jefe, aparición y recogida de la llave, puerta y extracción; la suite de navegador no se considera ejecutada hasta abrir `tests.html` y pulsar su botón. La inspección visual, el balance, la instalación PWA y el modo offline deben confirmarse en un navegador real.
 
@@ -97,9 +97,9 @@ Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El j
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 30 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 32 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
 
-La suite conserva escenarios para movimiento, disparo, recarga, dificultad, llave y extracción; también comprueba que el jefe huya, que los villanos lancen objetos con daño correcto, que los objetos puedan impactar al jugador y que el jefe deje de generar refuerzos al ser eliminado.
+La suite conserva escenarios para movimiento, disparo, recarga, dificultad, llave y extracción; también comprueba que el jefe huya, que los villanos lancen objetos con daño correcto, que los objetos puedan impactar al jugador y que el jefe deje de generar refuerzos al ser eliminado. Las dos pruebas nuevas verifican que la sugerencia contextual aparezca y cambie cuando se agota la munición.
 
 El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «CARGADOR VACÍO: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
