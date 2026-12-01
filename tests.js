@@ -55,14 +55,14 @@
         "A 9 m, fuera del radio de visión de 8,5 m, el enemigo debe patrullar.");
 
       state = api.configureScenario({ playerX: 6.7, playerY: 1.5 });
-      check("3. Persecución al detectar", state.enemy.decision === "PERSEGUIR",
-        "A 3,8 m, sin recarga y con línea de visión, el enemigo debe perseguir.");
+      check("3. El jefe prepara un ataque a distancia", state.enemy.decision === "ATACAR",
+        "Con línea de visión, el jefe prepara sus proyectiles aunque el jugador esté a más de 3 m.");
 
       const beforeReload = api.configureScenario({ playerX: 6.7, reloading: false });
       const duringReload = api.configureScenario({ playerX: 6.7, reloading: true });
-      check("4. Cambio de una sola condición", beforeReload.enemy.decision === "PERSEGUIR" &&
+      check("4. El jefe mantiene la presión durante la recarga", beforeReload.enemy.decision === "ATACAR" &&
         duringReload.enemy.decision === "ATACAR",
-        "La sugerencia cambia de PERSEGUIR a ATACAR. Se mantienen 3,8 m, salud y visión; sólo cambia reloading: false → true.");
+        "La amenaza a distancia sigue activa tanto si el jugador está recargando como si no.");
 
       state = api.configureScenario({ playerX: 8.5, enemyHealth: 24 });
       check("5. Retirada con salud crítica", state.enemy.decision === "RETIRARSE",
@@ -72,7 +72,7 @@
       api.fireTestShot();
       state = api.getState();
       check("6. Disparo inválido sin munición", state.combat.ammo === 0 &&
-        state.enemy.health === 260 && state.lastMessage.includes("SIN MUNICIÓN"),
+        state.enemy.health === 260 && state.lastMessage.includes("CARGADOR VACÍO"),
         "El cargador sigue en cero, el enemigo no recibe daño y aparece el aviso correspondiente.");
 
       state = api.configureScenario({ playerX: 7.5, ammo: 1 });
@@ -112,7 +112,7 @@
       check("12. Eliminar al hostil no completa la misión", state.combat.victory === false &&
         state.combat.defeated === false && state.score === 100 && state.enemy.active === false &&
         state.enemies.defeated === 1,
-        "Neutralizar al enemigo principal suma 100 puntos, pero la incursión sigue y la extracción continúa bloqueada.");
+        "Neutralizar al jefe suma 100 puntos, pero la misión sigue y la salida requiere la llave.");
 
       let invalidScenarioRejected = false;
       try { api.configureScenario({ playerX: NaN }); }
@@ -177,6 +177,33 @@
       check("21. Refuerzos fuera del frente", state.enemies.active === 2 && Boolean(spawned) &&
         spawnForwardDot <= Math.cos(Math.PI * 0.36),
         "Los refuerzos sólo aparecen fuera del cono frontal, incluso con la selección alternativa.");
+
+      state = api.configureScenario({ playerX: 6.7, playerY: 1.5 });
+      state = api.launchBossProjectileForTest();
+      check("22. El jefe lanza proyectiles", state.bossProjectiles.length === 1 &&
+        state.bossProjectiles[0].damage === 8,
+        "El jefe crea una esfera infernal con el daño correspondiente a la dificultad Operativo.");
+
+      state = api.configureScenario({ playerX: 6.7, playerY: 1.5 });
+      api.launchBossProjectileForTest();
+      state = api.advanceBossProjectilesForTest(.8);
+      check("23. El proyectil puede alcanzar al jugador", state.player.health === 92 &&
+        state.bossProjectiles.length === 0 && state.lastMessage.includes("PROYECTIL DEL JEFE"),
+        "La esfera avanza por el mapa, impacta y resta 8 HP al jugador.");
+
+      state = api.configureScenario({ playerX: 7.5, enemyHealth: 8, ammo: 1 });
+      api.fireTestShot();
+      state = api.spawnEnemyForTest();
+      check("24. La muerte del jefe detiene los refuerzos", state.enemy.active === false &&
+        state.enemies.active === 0 && state.enemies.totalSpawned === 0,
+        "Después de derrotar al jefe, no se puede crear ningún refuerzo nuevo.");
+
+      const cadetDelay = api.setDifficulty("cadete");
+      const standardDelay = api.setDifficulty("operativo");
+      const nightmareDelay = api.setDifficulty("pesadilla");
+      check("25. Los refuerzos tardan más en aparecer", cadetDelay.spawnInterval === 14 &&
+        standardDelay.spawnInterval === 10 && nightmareDelay.spawnInterval === 7,
+        "Los intervalos se amplían a 14, 10 y 7 segundos según la dificultad.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
