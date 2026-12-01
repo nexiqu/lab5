@@ -83,7 +83,6 @@
     "1111111111111111"
   ];
 
-  const KEY_POSITION = Object.freeze({ x: 13.5, y: 13.5 });
   const EXIT_POSITION = Object.freeze({ x: 14.5, y: 1.5 });
   const SPAWN_POINTS = [];
   WORLD_MAP.forEach((row, y) => [...row].forEach((cell, x) => {
@@ -195,6 +194,7 @@
   };
   const reinforcementEnemies = [];
   const thrownProjectiles = [];
+  let droppedKeyPosition = null;
   let spawnCursor = 0;
   const aiHistory = ["El jefe está huyendo y preparando nuevos refuerzos."];
   let renderedHistory = "";
@@ -388,10 +388,10 @@
     ctx.strokeStyle = combat.keyCollected ? "#7fe0b2" : "#e7bd61";
     ctx.lineWidth = 2;
     ctx.strokeRect(EXIT_POSITION.x * cell - 4, EXIT_POSITION.y * cell - 5, 8, 10);
-    if (!combat.keyCollected) {
+    if (droppedKeyPosition && !combat.keyCollected) {
       ctx.fillStyle = "#f0cb68";
       ctx.beginPath();
-      ctx.arc(KEY_POSITION.x * cell, KEY_POSITION.y * cell, cell * .18, 0, Math.PI * 2);
+      ctx.arc(droppedKeyPosition.x * cell, droppedKeyPosition.y * cell, cell * .18, 0, Math.PI * 2);
       ctx.fill();
     }
     const px = player.x * cell;
@@ -1440,8 +1440,10 @@
       context.fillText(label, x, y + size * .92);
       context.shadowBlur = 0;
     };
-    if (!combat.keyCollected) drawObject(KEY_POSITION, "key", "LLAVE DE ACCESO");
-    drawObject(EXIT_POSITION, "door", combat.keyCollected ? "EXTRACCIÓN DISPONIBLE" : "SALIDA BLOQUEADA");
+    if (droppedKeyPosition && !combat.keyCollected) drawObject(droppedKeyPosition, "key", "LLAVE DEL JEFE");
+    const exitLabel = combat.keyCollected ? "EXTRACCIÓN DISPONIBLE"
+      : droppedKeyPosition ? "RECOGE LA LLAVE DEL JEFE" : "DERROTA AL JEFE";
+    drawObject(EXIT_POSITION, "door", exitLabel);
   }
 
   
@@ -1990,7 +1992,6 @@
       return bossDistance >= minimumBossDistance && bossDistance <= maximumBossDistance &&
         !isDirectlyInFrontOfPlayer(point) &&
         Math.hypot(point.x - player.x, point.y - player.y) >= minimumPlayerDistance &&
-        Math.hypot(point.x - KEY_POSITION.x, point.y - KEY_POSITION.y) > 1.05 &&
         Math.hypot(point.x - EXIT_POSITION.x, point.y - EXIT_POSITION.y) > 1.05 &&
         !HAZARDS.some((hazard) => Math.hypot(point.x - hazard.x, point.y - hazard.y) < 1.1) &&
         activeEnemies().every((foe) => Math.hypot(point.x - foe.x, point.y - foe.y) > 1.35);
@@ -2040,11 +2041,12 @@
   }
 
   function updateMissionObjectives() {
-    if (!combat.keyCollected && Math.hypot(player.x - KEY_POSITION.x, player.y - KEY_POSITION.y) <= .62) {
+    if (droppedKeyPosition && !combat.keyCollected &&
+        Math.hypot(player.x - droppedKeyPosition.x, player.y - droppedKeyPosition.y) <= .62) {
       combat.keyCollected = true;
       combat.score += 150;
       playSound("victory");
-      setMessage("LLAVE DE ACCESO RECUPERADA · VE A LA SALIDA", 2.4);
+      setMessage("LLAVE DEL JEFE RECUPERADA · VE A LA SALIDA", 2.4);
       updateHud();
     }
     const atExit = Math.hypot(player.x - EXIT_POSITION.x, player.y - EXIT_POSITION.y) <= .76;
@@ -2053,7 +2055,8 @@
       finishVictory();
     } else if (atExit && !combat.keyCollected && combat.exitMessageClock <= 0) {
       combat.exitMessageClock = 1.8;
-      setMessage("SALIDA BLOQUEADA · BUSCA LA LLAVE DORADA", 1.7);
+      const objective = droppedKeyPosition ? "RECOGE LA LLAVE QUE DEJÓ EL JEFE" : "DERROTA AL JEFE PARA OBTENER LA LLAVE";
+      setMessage("SALIDA BLOQUEADA · " + objective, 1.7);
     }
   }
 
@@ -2069,7 +2072,7 @@
     if (ammoValue) ammoValue.textContent = combat.ammo;
     if (reserveValue) reserveValue.textContent = Number.isFinite(combat.reserve) ? combat.reserve : "∞";
     if (targetsValue) targetsValue.textContent = combat.defeatedEnemies;
-    if (keyValue) keyValue.textContent = combat.keyCollected ? "OBTENIDA" : "PENDIENTE";
+    if (keyValue) keyValue.textContent = combat.keyCollected ? "OBTENIDA" : droppedKeyPosition ? "EN SUELO" : "DERROTA AL JEFE";
     if (enemiesValue) enemiesValue.textContent = String(activeEnemies().length).padStart(2, "0");
     if (spawnValue) spawnValue.textContent = "REFUERZOS " + String(combat.totalSpawned).padStart(2, "0");
     if (timeValue) timeValue.textContent = formatElapsedTime(combat.elapsedTime);
@@ -2191,8 +2194,9 @@
         combat.score += 100;
         combat.spawnClock = 0;
         if (foe === enemy) {
-          recordEnemyDecision("ELIMINADO", "El jefe fue neutralizado. La misión continúa, pero ya no generará más villanos.");
-          setMessage("JEFE ELIMINADO · NO GENERARÁ MÁS VILLANOS", 2.3);
+          droppedKeyPosition = { x: foe.x, y: foe.y };
+          recordEnemyDecision("ELIMINADO", "El jefe fue neutralizado. Dejó caer la llave de acceso y ya no generará más villanos.");
+          setMessage("JEFE ELIMINADO · LLAVE DE ACCESO DESBLOQUEADA", 2.8);
         } else {
           setMessage("REFUERZO ELIMINADO · PRÓXIMO REFUERZO EN ESPERA", 1.6);
         }
@@ -2277,6 +2281,7 @@
     combat.elapsedTime = 0;
     hudClock = 0;
     combat.keyCollected = false;
+    droppedKeyPosition = null;
     combat.spawnClock = 0;
     combat.totalSpawned = 0;
     combat.defeatedEnemies = 0;
@@ -2501,7 +2506,12 @@
         decision: enemy.decision, reason: enemy.reason
       },
       targets: targets.map(({ x, y, health, active }) => ({ x, y, health, active })),
-      mission: { keyCollected: combat.keyCollected, exitLocked: !combat.keyCollected },
+      mission: {
+        keyCollected: combat.keyCollected,
+        keyDropped: Boolean(droppedKeyPosition),
+        keyPosition: droppedKeyPosition ? { ...droppedKeyPosition } : null,
+        exitLocked: !combat.keyCollected
+      },
       enemies: { active: activeEnemies().length, totalSpawned: combat.totalSpawned, defeated: combat.defeatedEnemies },
       reinforcements: reinforcementEnemies.filter((foe) => foe.active).map(({ x, y }) => ({ x, y })),
       thrownProjectiles: thrownProjectiles.map(({ x, y, damage, source }) => ({ x, y, damage, source })),
@@ -2589,7 +2599,13 @@
   const testingApi = TEST_MODE ? {
     configureScenario: configureTestScenario,
     fireTestShot,
-    collectKeyForTest: () => { player.x = KEY_POSITION.x; player.y = KEY_POSITION.y; updateMissionObjectives(); return getPublicState(); },
+    collectKeyForTest: () => {
+      if (!droppedKeyPosition) return getPublicState();
+      player.x = droppedKeyPosition.x;
+      player.y = droppedKeyPosition.y;
+      updateMissionObjectives();
+      return getPublicState();
+    },
     attemptExitForTest: () => { player.x = EXIT_POSITION.x; player.y = EXIT_POSITION.y; updateMissionObjectives(); return getPublicState(); },
     spawnEnemyForTest: () => { spawnReinforcement(); return getPublicState(); },
     advanceBossForTest: (deltaTime) => { updateEnemy(deltaTime); return getPublicState(); },
