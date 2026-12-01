@@ -100,9 +100,9 @@
   const MAX_HEALTH = 100;
   const MOUSE_SENSITIVITY = 0.0022;
   const DIFFICULTIES = Object.freeze({
-    cadete: { label: "CADETE", enemyHealth: 48, attackDamage: 5, attackInterval: 1.55, visionRange: 7.2, speedMultiplier: 0.88, spawnInterval: 11, maxEnemies: 2, mobHealth: 28, mobDamage: 4 },
-    operativo: { label: "OPERATIVO", enemyHealth: 60, attackDamage: 8, attackInterval: 1.3, visionRange: 8.5, speedMultiplier: 1, spawnInterval: 7.5, maxEnemies: 3, mobHealth: 34, mobDamage: 6 },
-    pesadilla: { label: "PESADILLA", enemyHealth: 80, attackDamage: 12, attackInterval: 1.05, visionRange: 10, speedMultiplier: 1.16, spawnInterval: 5, maxEnemies: 4, mobHealth: 40, mobDamage: 8 }
+    cadete: { label: "CADETE", enemyHealth: 180, attackDamage: 5, attackInterval: 1.55, visionRange: 7.2, speedMultiplier: 0.88, spawnInterval: 11, maxEnemies: 2, mobHealth: 28, mobDamage: 4 },
+    operativo: { label: "OPERATIVO", enemyHealth: 260, attackDamage: 8, attackInterval: 1.3, visionRange: 8.5, speedMultiplier: 1, spawnInterval: 7.5, maxEnemies: 3, mobHealth: 34, mobDamage: 6 },
+    pesadilla: { label: "PESADILLA", enemyHealth: 360, attackDamage: 12, attackInterval: 1.05, visionRange: 10, speedMultiplier: 1.16, spawnInterval: 5, maxEnemies: 4, mobHealth: 40, mobDamage: 8 }
   });
 
   const INITIAL_TARGETS = [
@@ -1485,7 +1485,8 @@
       const foe = target.entity;
       foe.hitFlash = .2;
       playSound("hit");
-      foe.health = Math.max(0, foe.health - 10);
+      const shotDamage = foe === enemy ? 10 : 10;
+      foe.health = Math.max(0, foe.health - shotDamage);
       if (foe.health === 0) {
         foe.active = false;
         foe.mode = "destroyed";
@@ -1547,11 +1548,16 @@
   }
 
   function finishVictory() {
-    combat.defeated=true; combat.victory=true; pressedKeys.clear();
+    const atExit = Math.hypot(player.x - EXIT_POSITION.x, player.y - EXIT_POSITION.y) <= .76;
+    if (combat.defeated || !combat.keyCollected || !atExit) return false;
+    combat.defeated = true;
+    combat.victory = true;
+    pressedKeys.clear();
     if (gameOverTitle) gameOverTitle.textContent = "EXTRACCIÓN COMPLETADA";
     if (gameOverCaption) gameOverCaption.textContent = "Llave recuperada y salida desbloqueada. Presiona Enter para otra incursión.";
     if (gameOver) gameOver.hidden = false;
     setMessage("MISIÓN COMPLETADA · EXTRACCIÓN CONFIRMADA"); playSound("victory"); updateHud();
+    return true;
   }
 
   function resetRun() {
