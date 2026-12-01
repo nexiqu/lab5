@@ -109,9 +109,10 @@
       state = api.configureScenario({ playerX: 7.5, enemyHealth: 10, ammo: 1 });
       api.fireTestShot();
       state = api.getState();
-      check("12. Victoria, puntuación y récord", state.combat.victory === true &&
-        state.score === 250 && state.bestScore >= 250 && state.enemy.active === false,
-        "Derrotar al oponente suma 250 puntos, actualiza el récord local y finaliza la arena.");
+      check("12. Eliminar al hostil no completa la misión", state.combat.victory === false &&
+        state.combat.defeated === false && state.score === 100 && state.enemy.active === false &&
+        state.enemies.defeated === 1,
+        "Neutralizar al enemigo principal suma 100 puntos, pero la incursión sigue y la extracción continúa bloqueada.");
 
       let invalidScenarioRejected = false;
       try { api.configureScenario({ playerX: NaN }); }
@@ -123,6 +124,29 @@
       check("14. Recuperación ante dificultad desconocida", unknownDifficulty.id === "operativo" &&
         unknownDifficulty.enemyHealth === 60,
         "Una opción de dificultad no reconocida vuelve al modo Operativo sin romper la simulación.");
+
+      api.configureScenario();
+      state = api.collectKeyForTest();
+      check("15. Recoger la llave de acceso", state.mission.keyCollected === true && state.score >= 150,
+        "Al llegar al punto de la llave, queda registrada y suma 150 puntos.");
+
+      api.configureScenario();
+      state = api.attemptExitForTest();
+      check("16. La salida permanece bloqueada sin llave", state.mission.exitLocked === true &&
+        state.combat.victory === false && state.lastMessage.includes("SALIDA BLOQUEADA"),
+        "Llegar a la puerta sin la llave no permite completar la misión.");
+
+      api.configureScenario();
+      api.collectKeyForTest();
+      state = api.attemptExitForTest();
+      check("17. Extraerse con la llave", state.mission.keyCollected === true &&
+        state.combat.victory === true && state.combat.defeated === true,
+        "La victoria sólo se activa al recuperar la llave y alcanzar la puerta de salida.");
+
+      api.configureScenario();
+      state = api.spawnEnemyForTest();
+      check("18. Llegada de refuerzos", state.enemies.active === 2 && state.enemies.totalSpawned === 1,
+        "El sistema incorpora otro demonio mientras el hostil inicial sigue activo.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
