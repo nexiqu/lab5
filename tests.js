@@ -51,22 +51,22 @@
         document.getElementById("ai-visibility").textContent === "DESPEJADA" &&
         document.getElementById("player-reload-input").textContent === "NO",
         "El panel muestra la entrada (distancia, visibilidad y recarga) y la sugerencia HUIR.");
-      check("2. Patrullaje fuera de detección", state.enemy.decision === "HUIR",
-        "A 9 m, fuera del radio de visión de 8,5 m, el enemigo debe patrullar.");
+      check("2. El jefe huye incluso fuera de detección", state.enemy.decision === "HUIR",
+        "El jefe no persigue ni patrulla: conserva su comportamiento evasivo aunque no vea al jugador.");
 
       state = api.configureScenario({ playerX: 6.7, playerY: 1.5 });
-      check("3. El jefe prepara un ataque a distancia", state.enemy.decision === "HUIR",
-        "Con línea de visión, el jefe prepara sus proyectiles aunque el jugador esté a más de 3 m.");
+      check("3. El jefe no ataca al detectar al jugador", state.enemy.decision === "HUIR",
+        "Incluso con línea de visión, el jefe se aleja y deja el ataque a los villanos.");
 
       const beforeReload = api.configureScenario({ playerX: 6.7, reloading: false });
       const duringReload = api.configureScenario({ playerX: 6.7, reloading: true });
-      check("4. El jefe mantiene la presión durante la recarga", beforeReload.enemy.decision === "HUIR" &&
+      check("4. La huida no depende de la recarga", beforeReload.enemy.decision === "HUIR" &&
         duringReload.enemy.decision === "HUIR",
-        "La amenaza a distancia sigue activa tanto si el jugador está recargando como si no.");
+        "El jefe mantiene su objetivo de escapar tanto si el jugador está recargando como si no.");
 
       state = api.configureScenario({ playerX: 8.5, enemyHealth: 24 });
-      check("5. Retirada con salud crítica", state.enemy.decision === "HUIR",
-        "Con 24 HP y el jugador visible, la regla prioriza retirarse.");
+      check("5. El jefe siempre prioriza escapar", state.enemy.decision === "HUIR",
+        "Aunque tenga poca salud y el jugador esté visible, su regla principal sigue siendo huir.");
 
       state = api.configureScenario({ playerX: 7.5, ammo: 0 });
       api.fireTestShot();
