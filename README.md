@@ -54,7 +54,7 @@ Se incorporó un sistema básico de combate de práctica:
 
 ### Parte 4 — oponente controlado por reglas
 
-Se añadió un demonio que actúa como oponente del jugador. No utiliza servicios externos ni una API: sus acciones se seleccionan mediante condiciones programadas y observables.
+Se añadió un demonio que actúa como oponente del jugador. No utiliza servicios externos ni una API: sus acciones se seleccionan mediante condiciones programadas y observables. Al iniciar está fuera de su radio de detección (8,5 m), por lo que comienza patrullando; al acercarte y entrar en su campo de visión, te detecta.
 
 **Información que utiliza**
 - Distancia entre jugador y enemigo.
@@ -69,7 +69,7 @@ Se añadió un demonio que actúa como oponente del jugador. No utiliza servicio
 |---|---|---|
 | No detecta al jugador | Patrullar | No tiene línea de visión; continúa recorriendo su zona. |
 | Detecta al jugador, pero está lejos | Perseguir | Calcula una ruta por celdas libres para acercarse. |
-| Jugador dentro del alcance y visible | Atacar | Intenta causar 8 HP de daño; el ataque tiene un intervalo de 1,3 s. |
+| Jugador a 3,15 m o menos y visible | Atacar | Intenta causar 8 HP de daño; el ataque tiene un intervalo de 1,3 s. Si el jugador está recargando, el alcance de ataque aumenta a 4,15 m. |
 | Salud del enemigo igual o inferior a 24 HP y jugador visible | Retirarse | Busca una celda transitable más alejada del jugador y retrocede durante un periodo limitado. |
 | Salud del enemigo llega a cero | Derrotado | La simulación termina con una pantalla de victoria. |
 
@@ -77,14 +77,14 @@ Se añadió un demonio que actúa como oponente del jugador. No utiliza servicio
 
 **Cómo probar la Parte 4**
 1. Entra a la arena y observa el panel. El enemigo comienza patrullando.
-2. Mantente en el pasillo visible: debe detectar al jugador y cambiar a «PERSEGUIR».
-3. Espera a que se acerque: a menos de 3,15 m y con línea de visión debe cambiar a «ATACAR» y reducir la salud del jugador en 8 HP por ataque.
+2. Avanza hacia el enemigo: al entrar en su radio de detección de 8,5 m y mantener línea de visión debe cambiar de «PATRULLAR» a «PERSEGUIR».
+3. Espera a que se acerque: a 3,15 m o menos y con línea de visión debe cambiar a «ATACAR» y reducir la salud del jugador en 8 HP por ataque. Si recargas dentro de 4,15 m, puede aprovechar ese momento para atacar.
 4. Dispara al enemigo cuando esté en la mira: cada impacto resta 10 HP. Al quedar con 24 HP o menos, si detecta al jugador, debe retirarse.
 5. Reduce su salud a cero para completar la arena. Enter reinicia la simulación.
 
 **Pruebas manuales reproducibles para el laboratorio**
-- **Prueba válida:** enemigo visible, a más de 3,15 m y con salud superior a 24 HP → «PERSEGUIR».
-- **Cambio de una condición:** mantén la distancia y salud, pero sitúa al jugador dentro de 3,15 m con línea de visión → «ATACAR».
+- **Prueba válida:** enemigo visible, a más de 4,15 m y con salud superior a 24 HP → «PERSEGUIR».
+- **Cambio de una condición:** mantén la distancia (por ejemplo, 3,8 m), salud y línea de visión; cambia únicamente el estado de recarga del jugador de no recargando a recargando → la decisión cambia de «PERSEGUIR» a «ATACAR».
 - **Otra condición:** reduce la salud del enemigo a 24 HP o menos, manteniendo al jugador visible → «RETIRARSE».
 - **Repetición:** reinicia la simulación y repite el escenario inicial; debe volver a patrullar y después perseguir al detectar al jugador.
 
