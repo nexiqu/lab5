@@ -180,13 +180,13 @@
     attackCooldown: 0, defenseCooldown: 0, defenseTimer: 0,
     defenseGoal: null, pathTimer: 0, pathStep: null, patrolIndex: 0,
     attackDamage: 8, attackInterval: 1.3, speedMultiplier: 1,
-    decision: "PATRULLANDO",
-    reason: "El enemigo vigila el pasillo y espera detectar al jugador."
+    decision: "HUIR",
+    reason: "El jefe huye del jugador y genera refuerzos para mantenerlo ocupado."
   };
   const reinforcementEnemies = [];
-  const bossProjectiles = [];
+  const thrownProjectiles = [];
   let spawnCursor = 0;
-  const aiHistory = ["El enemigo está esperando al jugador."];
+  const aiHistory = ["El jefe está huyendo y preparando nuevos refuerzos."];
   let renderedHistory = "";
   const PATROL_POINTS = [
     { x: 1.5, y: 9.5 }, { x: 1.5, y: 13.5 },
@@ -298,7 +298,7 @@
       empty: [120, 0.045, "square", 0.018, -25],
       victory: [520, 0.22, "triangle", 0.03, 360],
       damage: [90, 0.14, "sawtooth", 0.025, -35],
-      bossShot: [92, 0.18, "sawtooth", 0.04, -28]
+      throw: [245, 0.11, "triangle", 0.028, -115]
     };
     const sound = sounds[kind];
     if (sound) playTone(...sound);
@@ -1447,42 +1447,44 @@
     context.restore();
   }
 
-  function drawBossProjectiles(width, height) {
+  function drawThrownProjectiles(width, height) {
     const focalLength = width / (2 * Math.tan(FOV / 2));
-    for (const projectile of bossProjectiles) {
+    for (const projectile of thrownProjectiles) {
       const projection = projectObject(projectile.x, projectile.y);
       if (projection.depth <= .18 || projection.screenX < -40 || projection.screenX > width + 40) continue;
       const column = Math.max(0, Math.min(rayCount - 1, Math.floor(projection.screenX / width * rayCount)));
       if (projection.depth >= zBuffer[column]) continue;
       const screenY = height / 2 - focalLength * projectile.height / projection.depth;
-      const size = Math.max(3, Math.min(30, focalLength * projectile.radius / projection.depth));
+      const size = Math.max(3, Math.min(22, focalLength * projectile.radius / projection.depth));
       const tail = projectObject(projectile.previousX, projectile.previousY);
       const tailY = height / 2 - focalLength * projectile.height / Math.max(.18, tail.depth);
-
       context.save();
-      context.globalCompositeOperation = "lighter";
-      context.strokeStyle = "rgba(255,91,48,.78)";
-      context.lineWidth = Math.max(2, size * .7);
+      context.strokeStyle = "rgba(218,117,73,.65)";
+      context.lineWidth = Math.max(1.5, size * .5);
       context.lineCap = "round";
       context.beginPath();
       context.moveTo(tail.screenX, tailY);
       context.lineTo(projection.screenX, screenY);
       context.stroke();
-
-      const glow = context.createRadialGradient(projection.screenX, screenY, 1, projection.screenX, screenY, size * 2.8);
-      glow.addColorStop(0, "rgba(255,247,194,.98)");
-      glow.addColorStop(.22, "rgba(255,170,72,.92)");
-      glow.addColorStop(.58, "rgba(244,65,39,.46)");
-      glow.addColorStop(1, "rgba(224,36,24,0)");
-      context.fillStyle = glow;
+      context.translate(projection.screenX, screenY);
+      context.fillStyle = "#76533d";
+      context.strokeStyle = "#d9a77b";
+      context.lineWidth = Math.max(1, size * .12);
       context.beginPath();
-      context.arc(projection.screenX, screenY, size * 2.8, 0, Math.PI * 2);
+      context.moveTo(0, -size * 1.05);
+      context.lineTo(size * .82, -size * .14);
+      context.lineTo(size * .42, size * .78);
+      context.lineTo(-size * .72, size * .55);
+      context.lineTo(-size * .86, -size * .35);
+      context.closePath();
       context.fill();
-      context.fillStyle = "#fff4c8";
-      context.shadowColor = "#ff5c32";
-      context.shadowBlur = size * 1.8;
+      context.stroke();
+      context.fillStyle = "rgba(255,205,145,.65)";
       context.beginPath();
-      context.arc(projection.screenX, screenY, size * .48, 0, Math.PI * 2);
+      context.moveTo(0, -size * .72);
+      context.lineTo(size * .30, -size * .12);
+      context.lineTo(-size * .30, size * .12);
+      context.closePath();
       context.fill();
       context.restore();
     }
@@ -1544,7 +1546,7 @@
     renderMissionObjects(width, height);
     renderTargets(width, height);
     renderEnemy(width, height);
-    drawBossProjectiles(width, height);
+    drawThrownProjectiles(width, height);
     drawWeapon(width, height);
     if (combat.defeated) drawDefeatOverlay(width, height);
     if (combat.muzzleFlash > 0) {
@@ -1612,7 +1614,7 @@
     if (aiHealthValue) aiHealthValue.textContent = enemy.active ? Math.ceil(enemy.health) + " / " + enemy.maxHealth : "—";
     if (aiHealthMeter) aiHealthMeter.style.width = enemy.active ? Math.max(0, enemy.health / enemy.maxHealth * 100) + "%" : "0%";
     if (aiReason) aiReason.textContent = enemy.active ? enemy.reason : (hostiles > 0
-      ? "El jefe fue neutralizado. Los refuerzos que ya estaban en la instalación siguen activos, pero no llegarán más."
+      ? "El jefe fue neutralizado. Los villanos que ya generó siguen activos, pero no llegarán más."
       : "No hay hostiles activos en este momento.");
     const historyKey = aiHistory.join("|");
     if (aiLog && historyKey !== renderedHistory) {
@@ -1658,8 +1660,8 @@
     return {x:sx+.5,y:sy+.5};
   }
 
-  function findRetreatGoal() {
-    const startX = Math.floor(enemy.x), startY = Math.floor(enemy.y);
+  function findRetreatGoal(entity = enemy) {
+    const startX = Math.floor(entity.x), startY = Math.floor(entity.y);
     const key = (x,y) => x + "," + y;
     const startKey = key(startX,startY);
     const queue = [{x:startX,y:startY,depth:0}];
@@ -1668,7 +1670,7 @@
     let cursor = 0, best = {x:startX,y:startY}, bestScore = -Infinity;
     while (cursor < queue.length) {
       const current = queue[cursor++];
-      const away = Math.hypot(current.x+.5-player.x,current.y+.5-player.y);
+      const away = Math.hypot(current.x + .5 - player.x, current.y + .5 - player.y);
       const score = away - current.depth * .035;
       if (current.depth > 0 && score > bestScore) {
         bestScore = score; best = {x:current.x,y:current.y};
@@ -1695,116 +1697,70 @@
     entity.angle = Math.atan2(player.y - entity.y, player.x - entity.x);
   }
 
-  function launchBossProjectile() {
-    if (!enemy.active || !gameState.running || combat.defeated) return false;
-    const dx = player.x - enemy.x;
-    const dy = player.y - enemy.y;
+  function launchThrownProjectile(foe) {
+    if (!foe?.active || !gameState.running || combat.defeated) return false;
+    const dx = player.x - foe.x;
+    const dy = player.y - foe.y;
     const distance = Math.hypot(dx, dy);
-    if (distance < .01 || !hasLineOfSight(enemy.x, enemy.y)) return false;
+    const throwRange = foe.throwRange || 7.2;
+    if (distance < 0.35 || distance > throwRange || !hasLineOfSight(foe.x, foe.y)) return false;
     const directionX = dx / distance;
     const directionY = dy / distance;
-    const speed = 5.2;
-    const startX = enemy.x + directionX * .46;
-    const startY = enemy.y + directionY * .46;
-    bossProjectiles.push({
-      x: startX, y: startY,
-      previousX: startX - directionX * .16,
-      previousY: startY - directionY * .16,
-      vx: directionX * speed, vy: directionY * speed,
-      damage: enemy.attackDamage, radius: .17, height: .48, life: 6.5
+    const speed = 4.8;
+    const startX = foe.x + directionX * .46;
+    const startY = foe.y + directionY * .46;
+    thrownProjectiles.push({
+      x: startX, y: startY, previousX: startX - directionX * .16, previousY: startY - directionY * .16,
+      vx: directionX * speed, vy: directionY * speed, damage: foe.attackDamage,
+      radius: .14, height: .36, life: 5.2, source: "refuerzo"
     });
-    enemy.angle = Math.atan2(dy, dx);
-    playSound("bossShot");
-    setMessage("EL JEFE LANZA UNA ESFERA INFERNAL", 1.0);
+    foe.angle = Math.atan2(dy, dx);
+    playSound("throw");
+    setMessage("UN REFUERZO TE LANZA UN OBJETO", 1.0);
     return true;
   }
 
-  function updateBossProjectiles(deltaTime) {
-    for (let index = bossProjectiles.length - 1; index >= 0; index -= 1) {
-      const projectile = bossProjectiles[index];
+  function updateThrownProjectiles(deltaTime) {
+    for (let index = thrownProjectiles.length - 1; index >= 0; index -= 1) {
+      const projectile = thrownProjectiles[index];
       projectile.life -= deltaTime;
       projectile.previousX = projectile.x;
       projectile.previousY = projectile.y;
       const travel = Math.hypot(projectile.vx, projectile.vy) * deltaTime;
-      const steps = Math.max(1, Math.ceil(travel / .055));
+      const steps = Math.max(1, Math.ceil(travel / .075));
       let removeProjectile = projectile.life <= 0;
-
       for (let step = 0; step < steps && !removeProjectile; step += 1) {
         const nextX = projectile.x + projectile.vx * deltaTime / steps;
         const nextY = projectile.y + projectile.vy * deltaTime / steps;
-        if (getCell(nextX, nextY) !== "0") {
-          removeProjectile = true;
-          break;
-        }
+        if (getCell(nextX, nextY) !== "0") { removeProjectile = true; break; }
         projectile.x = nextX;
         projectile.y = nextY;
         if (Math.hypot(projectile.x - player.x, projectile.y - player.y) <= .34) {
           player.health = Math.max(0, player.health - projectile.damage);
           combat.damageFlash = .42;
-          setMessage("PROYECTIL DEL JEFE: -" + projectile.damage + " HP", 1.2);
+          setMessage("OBJETO LANZADO: -" + projectile.damage + " HP", 1.2);
           playSound("damage");
           updateHud();
           removeProjectile = true;
           if (player.health <= 0) finishRun();
         }
       }
-      if (removeProjectile) bossProjectiles.splice(index, 1);
+      if (removeProjectile) thrownProjectiles.splice(index, 1);
     }
   }
 
   function updateEnemy(deltaTime) {
     if (!enemy.active || combat.defeated) return;
-    enemy.attackCooldown=Math.max(0,enemy.attackCooldown-deltaTime);
-    enemy.defenseCooldown=Math.max(0,enemy.defenseCooldown-deltaTime);
-    enemy.pathTimer-=deltaTime;
-    const dx=player.x-enemy.x, dy=player.y-enemy.y;
-    const distance=Math.hypot(dx,dy);
-    const seesPlayer=distance<=enemy.visionRange && hasLineOfSight(enemy.x,enemy.y);
-
-    if (enemy.defenseTimer > 0) {
-      enemy.mode="retreat";
-      enemy.defenseTimer=Math.max(0,enemy.defenseTimer-deltaTime);
-      if (enemy.pathTimer<=0 || !enemy.pathStep) {
-        enemy.pathStep=enemy.defenseGoal ? findPathStep(enemy.x,enemy.y,enemy.defenseGoal.x,enemy.defenseGoal.y) : null;
-        enemy.pathTimer=.38;
-      }
-      moveEnemyToward(enemy, enemy.pathStep || enemy.defenseGoal, deltaTime, 1.8 * enemy.speedMultiplier);
-      if (enemy.defenseTimer===0) { enemy.defenseGoal=null; enemy.pathStep=null; enemy.pathTimer=0; }
-      return;
+    enemy.pathTimer -= deltaTime;
+    if (enemy.pathTimer <= 0 || !enemy.pathStep || !enemy.defenseGoal ||
+        Math.hypot(enemy.x - enemy.defenseGoal.x, enemy.y - enemy.defenseGoal.y) < .35) {
+      enemy.defenseGoal = findRetreatGoal(enemy);
+      enemy.pathStep = findPathStep(enemy.x, enemy.y, enemy.defenseGoal.x, enemy.defenseGoal.y);
+      enemy.pathTimer = .42;
     }
-
-    if (enemy.health<=Math.ceil(enemy.maxHealth * 0.4) && seesPlayer && enemy.defenseCooldown<=0) {
-      enemy.mode="retreat";
-      enemy.defenseTimer=2.35; enemy.defenseCooldown=8;
-      enemy.defenseGoal=findRetreatGoal(); enemy.pathStep=null; enemy.pathTimer=0;
-      recordEnemyDecision("RETIRARSE","Mi salud está por debajo del 40%; busco distancia para protegerme.");
-      setMessage("EL OPONENTE ESTÁ RETROCEDIENDO",1.3);
-      return;
-    }
-
-    if (seesPlayer) {
-      enemy.mode = "attack";
-      recordEnemyDecision("ATACAR", "Te ha localizado y prepara una esfera infernal que viaja hacia tu posición.");
-      if (enemy.attackCooldown <= 0) {
-        enemy.attackCooldown = enemy.attackInterval;
-        launchBossProjectile();
-      }
-      enemy.pathStep = null;
-      return;
-    }
-
-    enemy.mode="patrol";
-    recordEnemyDecision("PATRULLAR","No detecto al jugador: está fuera del radio de 8,5 m o un obstáculo bloquea la visión; sigo patrullando.");
-    const patrolGoal=PATROL_POINTS[enemy.patrolIndex];
-    if (Math.hypot(patrolGoal.x-enemy.x,patrolGoal.y-enemy.y)<.25) {
-      enemy.patrolIndex=(enemy.patrolIndex+1)%PATROL_POINTS.length;
-      enemy.pathStep=null; enemy.pathTimer=0;
-    }
-    if (enemy.pathTimer<=0 || !enemy.pathStep) {
-      enemy.pathStep=findPathStep(enemy.x,enemy.y,patrolGoal.x,patrolGoal.y);
-      enemy.pathTimer=.6;
-    }
-    moveEnemyToward(enemy, enemy.pathStep || patrolGoal, deltaTime, .9 * enemy.speedMultiplier);
+    enemy.mode = "retreat";
+    recordEnemyDecision("HUIR", "El jefe evita al jugador y se aleja para ganar tiempo y generar nuevos villanos.");
+    moveEnemyToward(enemy, enemy.pathStep || enemy.defenseGoal, deltaTime, 1.45 * enemy.speedMultiplier);
   }
 
   function updateReinforcement(foe, deltaTime) {
@@ -1812,17 +1768,12 @@
     foe.attackCooldown = Math.max(0, foe.attackCooldown - deltaTime);
     foe.pathTimer -= deltaTime;
     const distance = Math.hypot(player.x - foe.x, player.y - foe.y);
-    const visible = distance < 1.75 && hasLineOfSight(foe.x, foe.y);
+    const visible = distance <= foe.throwRange && distance >= .35 && hasLineOfSight(foe.x, foe.y);
     if (visible) {
       foe.mode = "attack";
       if (foe.attackCooldown <= 0) {
-        foe.attackCooldown = foe.attackInterval;
-        player.health = Math.max(0, player.health - foe.attackDamage);
-        combat.damageFlash = .32;
-        setMessage("REFUERZO TE ALCANZÓ: -" + foe.attackDamage + " HP", 1.1);
-        playSound("enemy");
-        updateHud();
-        if (player.health <= 0) { finishRun(); return; }
+        const launched = launchThrownProjectile(foe);
+        foe.attackCooldown = launched ? foe.attackInterval : .35;
       }
       return;
     }
@@ -1839,35 +1790,52 @@
   function spawnReinforcement() {
     const config = DIFFICULTIES[currentDifficulty] || DIFFICULTIES.operativo;
     if (!enemy.active || activeEnemies().length >= config.maxEnemies) return false;
-    const available = SPAWN_POINTS.filter((point) =>
+    const validSpawn = (point, minPlayerDistance) =>
       !isInsideForwardSpawnCone(point) &&
-      Math.hypot(point.x - player.x, point.y - player.y) >= 4.2 &&
+      Math.hypot(point.x - player.x, point.y - player.y) >= minPlayerDistance &&
       Math.hypot(point.x - KEY_POSITION.x, point.y - KEY_POSITION.y) > 1.05 &&
       Math.hypot(point.x - EXIT_POSITION.x, point.y - EXIT_POSITION.y) > 1.05 &&
       !HAZARDS.some((hazard) => Math.hypot(point.x - hazard.x, point.y - hazard.y) < 1.1) &&
-      activeEnemies().every((foe) => Math.hypot(point.x - foe.x, point.y - foe.y) > 1.55)
+      activeEnemies().every((foe) => Math.hypot(point.x - foe.x, point.y - foe.y) > 1.55);
+    const nearBoss = SPAWN_POINTS.filter((point) =>
+      Math.hypot(point.x - enemy.x, point.y - enemy.y) >= 1.6 &&
+      Math.hypot(point.x - enemy.x, point.y - enemy.y) <= 3.4 &&
+      validSpawn(point, 3.0)
     );
-    const fallback = available.length ? available : SPAWN_POINTS.filter((point) =>
-      !isInsideForwardSpawnCone(point) &&
-      Math.hypot(point.x - player.x, point.y - player.y) >= 2.4 &&
-      activeEnemies().every((foe) => Math.hypot(point.x - foe.x, point.y - foe.y) > 1.2)
-    );
+    const available = nearBoss.length ? nearBoss : SPAWN_POINTS.filter((point) => validSpawn(point, 4.2));
+    const fallback = available.length ? available : SPAWN_POINTS.filter((point) => validSpawn(point, 2.4));
     if (!fallback.length) return false;
     const point = fallback[spawnCursor % fallback.length];
     spawnCursor += 1;
     const index = combat.totalSpawned + 1;
     const health = config.mobHealth + Math.min(16, Math.floor(index / 4) * 4);
+    const attackInterval = currentDifficulty === "pesadilla" ? 2.1
+      : currentDifficulty === "cadete" ? 2.8 : 2.45;
     reinforcementEnemies.push({
       x: point.x, y: point.y, health, maxHealth: health, active: true,
       mode: "chase", angle: Math.atan2(player.y - point.y, player.x - point.x),
-      attackCooldown: 1.2, attackDamage: config.mobDamage,
-      attackInterval: currentDifficulty === "pesadilla" ? 1.3 : 1.65,
+      attackCooldown: .9, attackDamage: config.mobDamage,
+      attackInterval, throwRange: 7.2,
       speedMultiplier: config.speedMultiplier * 0.96,
       pathTimer: 0, pathStep: null, hitFlash: 0
     });
     combat.totalSpawned += 1;
-    setMessage("REFUERZOS DETECTADOS · HOSTILES: " + activeEnemies().length, 1.5);
+    setMessage("EL JEFE GENERÓ UN VILLANO · HOSTILES: " + activeEnemies().length, 1.5);
     updateHud();
+    return true;
+  }
+
+  function updateBossProduction(deltaTime) {
+    if (!enemy.active || combat.defeated) {
+      combat.spawnClock = 0;
+      return false;
+    }
+    const config = DIFFICULTIES[currentDifficulty] || DIFFICULTIES.operativo;
+    if (activeEnemies().length >= config.maxEnemies) return false;
+    combat.spawnClock += deltaTime;
+    if (combat.spawnClock < config.spawnInterval) return false;
+    if (!spawnReinforcement()) return false;
+    combat.spawnClock = 0;
     return true;
   }
 
@@ -2023,9 +1991,8 @@
         combat.score += 100;
         combat.spawnClock = 0;
         if (foe === enemy) {
-          bossProjectiles.length = 0;
-          recordEnemyDecision("ELIMINADO", "El jefe fue neutralizado. La misión continúa, pero ya no llegarán más refuerzos.");
-          setMessage("JEFE ELIMINADO · NO LLEGARÁN MÁS REFUERZOS", 2.3);
+          recordEnemyDecision("ELIMINADO", "El jefe fue neutralizado. La misión continúa, pero ya no generará más villanos.");
+          setMessage("JEFE ELIMINADO · NO GENERARÁ MÁS VILLANOS", 2.3);
         } else {
           setMessage("REFUERZO ELIMINADO · PRÓXIMO REFUERZO EN ESPERA", 1.6);
         }
@@ -2115,7 +2082,7 @@
     combat.defeatedEnemies = 0;
     combat.exitMessageClock = 0;
     reinforcementEnemies.length = 0;
-    bossProjectiles.length = 0;
+    thrownProjectiles.length = 0;
     spawnCursor = 0;
     gameState.paused = false;
     if (pauseOverlay) pauseOverlay.hidden = true;
@@ -2123,8 +2090,8 @@
     enemy.x=1.5; enemy.y=9.5; enemy.health=enemy.maxHealth; enemy.active=true;
     enemy.mode="patrol"; enemy.angle=Math.PI; enemy.attackCooldown=0; enemy.defenseCooldown=0;
     enemy.defenseTimer=0; enemy.defenseGoal=null; enemy.pathTimer=0; enemy.pathStep=null;
-    enemy.patrolIndex=0; enemy.decision="PATRULLANDO";
-    enemy.reason="El enemigo vigila el pasillo y espera detectar al jugador.";
+    enemy.patrolIndex=0; enemy.decision="HUIR";
+    enemy.reason="El jefe huye del jugador y genera refuerzos para mantenerlo ocupado.";
     aiHistory.splice(0,aiHistory.length,"La incursión se reinició; el hostil principal vuelve a patrullar.");
     renderedHistory="";
     if (combat.reloadTimer !== null) {
@@ -2194,17 +2161,9 @@
       updatePlayer(deltaTime);
       if (!combat.defeated && !TEST_MODE) {
         updateEnemy(deltaTime);
-        updateBossProjectiles(deltaTime);
+        updateThrownProjectiles(deltaTime);
         for (const foe of reinforcementEnemies) updateReinforcement(foe, deltaTime);
-        const config = DIFFICULTIES[currentDifficulty] || DIFFICULTIES.operativo;
-        if (enemy.active) {
-          combat.spawnClock += deltaTime;
-          if (combat.spawnClock >= config.spawnInterval && activeEnemies().length < config.maxEnemies) {
-            if (spawnReinforcement()) combat.spawnClock = 0;
-          }
-        } else {
-          combat.spawnClock = 0;
-        }
+        updateBossProduction(deltaTime);
       }
     }
     combat.muzzleFlash = Math.max(0, combat.muzzleFlash - deltaTime);
@@ -2345,7 +2304,7 @@
       mission: { keyCollected: combat.keyCollected, exitLocked: !combat.keyCollected },
       enemies: { active: activeEnemies().length, totalSpawned: combat.totalSpawned, defeated: combat.defeatedEnemies },
       reinforcements: reinforcementEnemies.filter((foe) => foe.active).map(({ x, y }) => ({ x, y })),
-      bossProjectiles: bossProjectiles.map(({ x, y, damage }) => ({ x, y, damage })),
+      thrownProjectiles: thrownProjectiles.map(({ x, y, damage }) => ({ x, y, damage })),
       lastMessage: combatToast ? combatToast.textContent : ""
     };
   }
@@ -2433,8 +2392,25 @@
     collectKeyForTest: () => { player.x = KEY_POSITION.x; player.y = KEY_POSITION.y; updateMissionObjectives(); return getPublicState(); },
     attemptExitForTest: () => { player.x = EXIT_POSITION.x; player.y = EXIT_POSITION.y; updateMissionObjectives(); return getPublicState(); },
     spawnEnemyForTest: () => { spawnReinforcement(); return getPublicState(); },
-    launchBossProjectileForTest: () => { launchBossProjectile(); return getPublicState(); },
-    advanceBossProjectilesForTest: (deltaTime) => { updateBossProjectiles(deltaTime); return getPublicState(); }
+    advanceBossForTest: (deltaTime) => { updateEnemy(deltaTime); return getPublicState(); },
+    spawnThrowerForTest: () => {
+      const config = DIFFICULTIES[currentDifficulty] || DIFFICULTIES.operativo;
+      const foe = {
+        x: player.x + 3, y: player.y, health: config.mobHealth, maxHealth: config.mobHealth,
+        active: true, mode: "chase", angle: Math.PI, attackCooldown: 0,
+        attackDamage: config.mobDamage, attackInterval: 2.45, throwRange: 7.2,
+        speedMultiplier: 1, pathTimer: 0, pathStep: null, hitFlash: 0
+      };
+      if (!canOccupy(foe.x, foe.y)) throw new RangeError("No hay una celda libre para el refuerzo de prueba.");
+      reinforcementEnemies.push(foe);
+      return getPublicState();
+    },
+    advanceReinforcementsForTest: (deltaTime) => {
+      for (const foe of reinforcementEnemies) updateReinforcement(foe, deltaTime);
+      return getPublicState();
+    },
+    advanceThrownProjectilesForTest: (deltaTime) => { updateThrownProjectiles(deltaTime); return getPublicState(); },
+    advanceBossProductionForTest: (deltaTime) => { updateBossProduction(deltaTime); return getPublicState(); }
   } : {};
 
   window.DEMON_PROTOCOL = Object.freeze({
