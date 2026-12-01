@@ -225,11 +225,9 @@
     if (difficultyCurrent) difficultyCurrent.textContent = config.label;
     if (difficultyDescription) {
       const descriptions = {
-        cadete: "Menos presión, más tiempo para aprender los patrones del oponente.",
-        operativo: "Combate equilibrado para aprender los patrones del oponente.",
-        pesadilla: "Refuerzos rápidos, resistentes y frecuentes; hasta cuatro hostiles a la vez.",
-        cadete: "Refuerzos espaciados y menos resistentes; hasta dos hostiles a la vez.",
-        operativo: "Refuerzos periódicos y presión creciente; hasta tres hostiles a la vez."
+        cadete: "Refuerzos cada 11 s, hasta 2 hostiles simultáneos y menor daño.",
+        operativo: "Refuerzos cada 7,5 s y hasta 3 hostiles simultáneos.",
+        pesadilla: "Refuerzos cada 5 s, hasta 4 hostiles y daño elevado."
       };
       difficultyDescription.textContent = descriptions[currentDifficulty];
     }
@@ -1116,19 +1114,21 @@
 
   function updateAIPanel() {
     const distance = Math.hypot(enemy.x - player.x, enemy.y - player.y);
-    const hasSight = hasLineOfSight(enemy.x, enemy.y);
-    const seesPlayer = distance <= enemy.visionRange && hasSight;
+    const hostiles = activeEnemies().length;
+    const hasSight = enemy.active && hasLineOfSight(enemy.x, enemy.y);
     if (aiMode) {
-      aiMode.classList.toggle("is-destroyed", !enemy.active);
-      aiMode.innerHTML = enemy.active ? "<i></i> ACTIVO" : "<i></i> DERROTADO";
+      aiMode.classList.toggle("is-destroyed", hostiles === 0);
+      aiMode.innerHTML = hostiles > 0 ? "<i></i> ACTIVOS · " + hostiles : "<i></i> SIN HOSTILES";
     }
-    if (aiAction) aiAction.textContent = enemy.active ? enemy.decision : "DERROTADO";
-    if (aiDistance) aiDistance.textContent = distance.toFixed(1) + " M";
-    if (aiVisibility) aiVisibility.textContent = hasLineOfSight(enemy.x, enemy.y) ? "DESPEJADA" : "BLOQUEADA";
+    if (aiAction) aiAction.textContent = enemy.active ? enemy.decision : (hostiles > 0 ? "REFUERZOS ACTIVOS" : "SIN HOSTILES");
+    if (aiDistance) aiDistance.textContent = enemy.active ? distance.toFixed(1) + " M" : "—";
+    if (aiVisibility) aiVisibility.textContent = enemy.active ? (hasSight ? "DESPEJADA" : "BLOQUEADA") : "—";
     if (playerReloadInput) playerReloadInput.textContent = combat.reloading ? "SÍ · RECARGANDO" : "NO";
-    if (aiHealthValue) aiHealthValue.textContent = Math.ceil(enemy.health) + " / " + enemy.maxHealth;
-    if (aiHealthMeter) aiHealthMeter.style.width = Math.max(0, enemy.health / enemy.maxHealth * 100) + "%";
-    if (aiReason) aiReason.textContent = enemy.active ? enemy.reason : "El oponente ya no puede continuar la simulación.";
+    if (aiHealthValue) aiHealthValue.textContent = enemy.active ? Math.ceil(enemy.health) + " / " + enemy.maxHealth : "—";
+    if (aiHealthMeter) aiHealthMeter.style.width = enemy.active ? Math.max(0, enemy.health / enemy.maxHealth * 100) + "%" : "0%";
+    if (aiReason) aiReason.textContent = enemy.active ? enemy.reason : (hostiles > 0
+      ? "El hostil principal fue neutralizado; la instalación sigue enviando refuerzos."
+      : "No hay hostiles activos en este momento.");
     const historyKey = aiHistory.join("|");
     if (aiLog && historyKey !== renderedHistory) {
       aiLog.replaceChildren();
