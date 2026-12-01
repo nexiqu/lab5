@@ -191,11 +191,11 @@ La suite automatizada disponible en `tests.html` prepara los escenarios de forma
 | Prueba | Entrada / situación | Resultado esperado |
 |---|---|---|
 | 1. Entrada válida | Jugador dentro del rango y enemigo con vida suficiente | El enemigo ataca y explica que el jugador está dentro del rango. |
-| 2. Cambiar una condición | Mantener todo igual y colocar al jugador fuera del rango | El enemigo se acerca; el cambio se debe únicamente a la distancia. |
+| 2. Cambiar una condición | Mantener al jugador a 3,8 m y activar únicamente el estado de recarga | La decisión cambia de perseguir a atacar porque el alcance se amplía mientras el jugador recarga. |
 | 3. Entrada inválida | Intentar disparar sin munición | El juego muestra un aviso y no ejecuta el disparo. |
 | 4. Repetición | Restaurar exactamente el escenario de la prueba 1 | El enemigo vuelve a atacar por la misma regla. |
 
-Para la comparación del paso 2 se modificará **una sola condición**: la distancia del jugador respecto del enemigo. Se mantendrán iguales las demás variables y las reglas.
+Para la comparación de la prueba 2 se modificará **una sola condición**: el estado de recarga del jugador. La distancia (3,8 m), la salud del enemigo y la línea de visión se mantienen iguales; sólo cambia `reloading` de `false` a `true`.
 
 ## Relación con los requisitos del laboratorio
 
@@ -204,7 +204,7 @@ Para la comparación del paso 2 se modificará **una sola condición**: la dista
 | Aplicación que decide | Oponente de juego controlado por reglas. |
 | Entrada válida | Acciones permitidas del jugador en la arena. |
 | Decisión y explicación | Acción elegida por el enemigo y condición que la activó. |
-| Cambio de una condición | Variar únicamente la distancia para comprobar el cambio de acción. |
+| Cambio de una condición | Cambiar únicamente el estado de recarga, manteniendo distancia, salud y línea de visión. |
 | Entrada inválida | Disparo sin munición u otra acción no permitida; mostrar aviso y no ejecutar. |
 | Repetición de una prueba | La suite restaura el mismo escenario y compara decisión y explicación. |
 | Personas afectadas | Un comportamiento incorrecto puede frustrar al jugador o hacer que el combate sea injusto. |
