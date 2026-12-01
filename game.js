@@ -202,6 +202,8 @@
   let previousFrameTime = 0;
   let zBuffer = [];
   let rayCount = 0;
+  let projectionFrame = null;
+  let hudClock = 0;
 
   const gameState = { screen: "menu", running: false, paused: false };
   let currentDifficulty = "operativo";
@@ -428,7 +430,7 @@
   function resizeCanvas() {
     const bounds = canvas.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.max(1, Math.floor(bounds.width * pixelRatio));
     canvas.height = Math.max(1, Math.floor(bounds.height * pixelRatio));
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -995,27 +997,64 @@
     createDemonSprite("attack")
   ];
 
-  function projectObject(x, y) {
+  function prepareProjectionFrame(width, height) {
     const dirX = Math.cos(player.angle);
     const dirY = Math.sin(player.angle);
-    const planeX = -dirY * Math.tan(FOV / 2);
-    const planeY = dirX * Math.tan(FOV / 2);
+    const tanHalfFov = Math.tan(FOV / 2);
+    projectionFrame = {
+      width, height, dirX, dirY, tanHalfFov,
+      planeX: -dirY * tanHalfFov,
+      planeY: dirX * tanHalfFov,
+      focalLength: width / (2 * tanHalfFov)
+    };
+  }
+
+  function projectObject(x, y) {
+    if (!projectionFrame) prepareProjectionFrame(canvas.clientWidth, canvas.clientHeight);
+    const camera = projectionFrame;
     const relativeX = x - player.x;
     const relativeY = y - player.y;
-    const determinant = planeX * dirY - dirX * planeY;
-    const inverseDeterminant = 1 / determinant;
-    const transformX = inverseDeterminant * (dirY * relativeX - dirX * relativeY);
-    const transformY = inverseDeterminant * (-planeY * relativeX + planeX * relativeY);
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    const focalLength = width / (2 * Math.tan(FOV / 2));
+    const depth = relativeX * camera.dirX + relativeY * camera.dirY;
+    const cameraX = -camera.dirY * relativeX + camera.dirX * relativeY;
     return {
-      depth: transformY,
-      screenX: width / 2 * (1 + transformX / transformY),
-      focalLength,
-      screenHeight: Math.abs(focalLength / transformY),
-      screenY: height / 2
+      depth,
+      screenX: camera.width * .5 * (1 + cameraX / (depth * camera.tanHalfFov)),
+      focalLength: camera.focalLength,
+      screenHeight: Math.abs(camera.focalLength / depth),
+      screenY: camera.height * .5
     };
+  }
+
+  function drawDepthOccludedSprite(sprite, projection, width, left, top, spriteWidth, spriteHeight) {
+    const right = left + spriteWidth;
+    const startColumn = Math.max(0, Math.floor(left / width * rayCount));
+    const endColumn = Math.min(rayCount - 1, Math.floor(right / width * rayCount));
+    if (startColumn > endColumn) return false;
+
+    const stripeWidth = width / rayCount;
+    let runStart = -1;
+    let hasVisiblePixels = false;
+    context.save();
+    context.beginPath();
+    for (let column = startColumn; column <= endColumn + 1; column += 1) {
+      const visible = column <= endColumn && projection.depth < zBuffer[column];
+      if (visible && runStart < 0) runStart = column;
+      if (!visible && runStart >= 0) {
+        const clipLeft = Math.max(left, runStart * stripeWidth);
+        const clipRight = Math.min(right, column * stripeWidth + 1);
+        if (clipRight > clipLeft) {
+          context.rect(clipLeft, top, clipRight - clipLeft, spriteHeight);
+          hasVisiblePixels = true;
+        }
+        runStart = -1;
+      }
+    }
+    if (hasVisiblePixels) {
+      context.clip();
+      context.drawImage(sprite, left, top, spriteWidth, spriteHeight);
+    }
+    context.restore();
+    return hasVisiblePixels;
   }
 
   function hasLineOfSight(x, y) {
@@ -1040,30 +1079,10 @@
       const spriteWidth = spriteHeight * (targetSprite.width / targetSprite.height) * 1.15;
       const left = projection.screenX - spriteWidth / 2;
       const top = height / 2 - spriteHeight / 2;
-      const right = left + spriteWidth;
-
-      const startColumn = Math.max(0, Math.floor(left / width * rayCount));
-      const endColumn = Math.min(rayCount - 1, Math.floor(right / width * rayCount));
-
-      for (let column = startColumn; column <= endColumn; column += 1) {
-        if (projection.depth >= zBuffer[column]) continue;
-        const screenLeft = column / rayCount * width;
-        const screenRight = (column + 1) / rayCount * width;
-        const sliceLeft = Math.max(screenLeft, left);
-        const sliceRight = Math.min(screenRight, right);
-        if (sliceRight <= sliceLeft) continue;
-
-        const sourceLeft = (sliceLeft - left) / spriteWidth * targetSprite.width;
-        const sourceWidth = (sliceRight - sliceLeft) / spriteWidth * targetSprite.width;
-        context.drawImage(
-          targetSprite,
-          sourceLeft, 0, Math.max(1, sourceWidth), targetSprite.height,
-          sliceLeft, top, sliceRight - sliceLeft + 1, spriteHeight
-        );
-      }
+      const visible = drawDepthOccludedSprite(targetSprite, projection, width, left, top, spriteWidth, spriteHeight);
 
       // Barra de resistencia visible por encima del objetivo.
-      if (projection.screenX > 0 && projection.screenX < width && hasLineOfSight(target.x, target.y)) {
+      if (visible && projection.screenX > 0 && projection.screenX < width) {
         const barWidth = Math.min(54, spriteWidth * 0.8);
         const barX = projection.screenX - barWidth / 2;
         const barY = top - 8;
@@ -1090,13 +1109,14 @@
     }
 
     const demonSprite = demonSprites[frame];
-    const spriteHeight = Math.min(height * 1.65, projection.screenHeight * 1.18);
+    const spriteHeight = Math.min(height * 1.3, projection.screenHeight * 1.18);
     const spriteWidth = spriteHeight * (demonSprite.width / demonSprite.height);
     const bob = entity.mode === "attack" ? 0 : Math.sin(now / 135) * Math.min(3.5, spriteHeight * .025);
     const left = projection.screenX - spriteWidth / 2;
     const top = height / 2 - spriteHeight / 2 + bob;
     const right = left + spriteWidth;
-    const auraSize = Math.min(width * .22, spriteWidth * .92);
+    if (right < 0 || left > width) return;
+    const auraSize = Math.min(width * .18, spriteWidth * .72);
     const aura = context.createRadialGradient(projection.screenX, height / 2 + spriteHeight * .31, 2, projection.screenX, height / 2 + spriteHeight * .31, auraSize);
     const auraColor = entity === enemy ? "255,73,56" : "235,139,79";
     aura.addColorStop(0, "rgba(" + auraColor + ",.25)");
@@ -1108,24 +1128,8 @@
     context.beginPath();
     context.ellipse(projection.screenX, height / 2 + spriteHeight * .46, spriteWidth * .36, Math.max(2, spriteHeight * .055), 0, 0, Math.PI * 2);
     context.fill();
-    const startColumn = Math.max(0, Math.floor(left / width * rayCount));
-    const endColumn = Math.min(rayCount - 1, Math.floor(right / width * rayCount));
-
-    context.save();
-    if (entity.hitFlash > 0) context.filter = "brightness(1.8) saturate(1.3)";
-    for (let column = startColumn; column <= endColumn; column += 1) {
-      if (projection.depth >= zBuffer[column]) continue;
-      const screenLeft = column / rayCount * width;
-      const screenRight = (column + 1) / rayCount * width;
-      const sliceLeft = Math.max(screenLeft, left);
-      const sliceRight = Math.min(screenRight, right);
-      if (sliceRight <= sliceLeft) continue;
-      const sourceLeft = (sliceLeft - left) / spriteWidth * demonSprite.width;
-      const sourceWidth = (sliceRight - sliceLeft) / spriteWidth * demonSprite.width;
-      context.drawImage(demonSprite, sourceLeft, 0, Math.max(1, sourceWidth), demonSprite.height,
-        sliceLeft, top, sliceRight - sliceLeft + 1, spriteHeight);
-    }
-    context.restore();
+    const visible = drawDepthOccludedSprite(demonSprite, projection, width, left, top, spriteWidth, spriteHeight);
+    if (!visible) return;
     if (entity.hitFlash > 0) {
       const hitGlow = context.createRadialGradient(projection.screenX, height / 2, 1, projection.screenX, height / 2, spriteWidth * .75);
       hitGlow.addColorStop(0, "rgba(255,215,160,.22)");
@@ -1134,7 +1138,7 @@
       context.fillRect(projection.screenX - spriteWidth, height / 2 - spriteHeight, spriteWidth * 2, spriteHeight * 2);
     }
 
-    if (projection.screenX > 0 && projection.screenX < width && hasLineOfSight(entity.x, entity.y)) {
+    if (projection.screenX > 0 && projection.screenX < width) {
       const barWidth = Math.min(82, spriteWidth * .9);
       const barX = projection.screenX - barWidth / 2;
       const barY = top - 13;
@@ -1161,9 +1165,10 @@
 
   function renderMissionObjects(width, height) {
     const drawObject = (position, type, label) => {
-      if (!hasLineOfSight(position.x, position.y)) return;
       const projection = projectObject(position.x, position.y);
       if (projection.depth <= .2 || projection.screenX < -70 || projection.screenX > width + 70) return;
+      const objectColumn = Math.max(0, Math.min(rayCount - 1, Math.floor(projection.screenX / width * rayCount)));
+      if (projection.depth >= zBuffer[objectColumn]) return;
       const size = Math.max(14, Math.min(92, projection.screenHeight * (type === "door" ? .48 : .24)));
       const x = projection.screenX;
       const y = type === "door" ? height / 2 : height / 2 + size * .22;
@@ -1279,9 +1284,12 @@
       const distance = Math.hypot(dx, dy);
       const relativeAngle = Math.atan2(dy, dx) - player.angle;
       const normalizedAngle = Math.atan2(Math.sin(relativeAngle), Math.cos(relativeAngle));
-      if (Math.abs(normalizedAngle) > FOV * .72 || distance < .25 || !hasLineOfSight(hazard.x, hazard.y)) continue;
+      if (Math.abs(normalizedAngle) > FOV * .72 || distance < .25) continue;
 
       const projected = projectObject(hazard.x, hazard.y);
+      if (projected.depth <= .2 || projected.screenX < 0 || projected.screenX >= width) continue;
+      const hazardColumn = Math.max(0, Math.min(rayCount - 1, Math.floor(projected.screenX / width * rayCount)));
+      if (projected.depth >= zBuffer[hazardColumn]) continue;
       const screenY = height / 2 + focalLength * .34 / projected.depth;
       const size = Math.max(6, Math.min(90, focalLength * .60 / projected.depth));
       const glow = context.createRadialGradient(projected.screenX, screenY, 1, projected.screenX, screenY, size);
@@ -1485,15 +1493,15 @@
     const height = canvas.clientHeight;
     if (!width || !height) return;
 
+    prepareProjectionFrame(width, height);
     const horizon = height * 0.5;
     drawBackdrop(width, height);
 
-    const directionX = Math.cos(player.angle);
-    const directionY = Math.sin(player.angle);
-    const planeScale = Math.tan(FOV / 2);
-    const planeX = -directionY * planeScale;
-    const planeY = directionX * planeScale;
-    rayCount = Math.max(140, Math.min(680, Math.ceil(width / 1.45)));
+    const directionX = projectionFrame.dirX;
+    const directionY = projectionFrame.dirY;
+    const planeX = projectionFrame.planeX;
+    const planeY = projectionFrame.planeY;
+    rayCount = Math.max(128, Math.min(520, Math.ceil(width / 1.85)));
     zBuffer = new Array(rayCount);
     const stripeWidth = width / rayCount;
     context.imageSmoothingEnabled = false;
@@ -1588,6 +1596,8 @@
   }
 
   function updateAIPanel() {
+    if (!aiMode && !aiAction && !aiDistance && !aiVisibility && !playerReloadInput &&
+        !aiHealthValue && !aiHealthMeter && !aiReason && !aiLog) return;
     const distance = Math.hypot(enemy.x - player.x, enemy.y - player.y);
     const hostiles = activeEnemies().length;
     const hasSight = enemy.active && hasLineOfSight(enemy.x, enemy.y);
@@ -1935,7 +1945,6 @@
 
     updateHazardDamage(deltaTime);
     updateMissionObjectives();
-    updateHud();
   }
 
   function updateHazardDamage(deltaTime) {
@@ -1950,6 +1959,7 @@
         combat.damageFlash = .28;
         combat.hazardDamageClock = 0;
         setMessage("ZONA PELIGROSA: -9 HP", 1.1);
+        updateHud();
         if (player.health <= 0) finishRun();
       }
     } else {
@@ -1964,13 +1974,18 @@
     for (const foe of activeEnemies()) candidates.push({ type: foe === enemy ? "enemy" : "reinforcement", entity: foe });
     for (const candidate of candidates) {
       const target = candidate.entity;
-      const dx=target.x-player.x, dy=target.y-player.y, distance=Math.hypot(dx,dy);
-      const targetAngle=Math.atan2(dy,dx);
-      const angleDifference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));
-      const aimTolerance = Math.atan2(candidate.type === "target" ? .34 : .43, distance);
-      if (Math.abs(angleDifference)<=aimTolerance && distance<centerDistance+.05 &&
-          distance<nearestDistance && hasLineOfSight(target.x,target.y)) {
-        nearest=candidate; nearestDistance=distance;
+      const dx = target.x - player.x, dy = target.y - player.y;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared <= .0001 || distanceSquared >= (centerDistance + .05) * (centerDistance + .05) ||
+          distanceSquared >= nearestDistance * nearestDistance) continue;
+      const distance = Math.sqrt(distanceSquared);
+      const forward = dx * Math.cos(player.angle) + dy * Math.sin(player.angle);
+      if (forward <= 0) continue;
+      const lateral = Math.abs(-dx * Math.sin(player.angle) + dy * Math.cos(player.angle));
+      const tolerance = candidate.type === "target" ? .34 : .43;
+      if (lateral <= tolerance && hasLineOfSight(target.x, target.y)) {
+        nearest = candidate;
+        nearestDistance = distance;
       }
     }
     return nearest;
@@ -2093,6 +2108,7 @@
     combat.destroyedTargets = 0;
     combat.score = 0;
     combat.elapsedTime = 0;
+    hudClock = 0;
     combat.keyCollected = false;
     combat.spawnClock = 0;
     combat.totalSpawned = 0;
@@ -2169,6 +2185,11 @@
     }
     if (!combat.defeated) {
       combat.elapsedTime += deltaTime;
+      hudClock += deltaTime;
+      if (hudClock >= .1) {
+        updateHud();
+        hudClock = 0;
+      }
       combat.exitMessageClock = Math.max(0, combat.exitMessageClock - deltaTime);
       updatePlayer(deltaTime);
       if (!combat.defeated && !TEST_MODE) {
@@ -2185,7 +2206,6 @@
           combat.spawnClock = 0;
         }
       }
-      updateAIPanel();
     }
     combat.muzzleFlash = Math.max(0, combat.muzzleFlash - deltaTime);
     combat.damageFlash = Math.max(0, combat.damageFlash - deltaTime);
