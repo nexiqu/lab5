@@ -13,6 +13,7 @@
   const startButton = $("start-button");
   const canvas = $("game-canvas");
   const difficultySelect = $("difficulty-select");
+  const difficultyDescription = $("difficulty-description");
   const soundToggle = $("sound-toggle");
   const mouseLookButton = $("mouse-look-button");
   const pauseButton = $("pause-button");
@@ -163,6 +164,14 @@
     enemy.visionRange = config.visionRange;
     enemy.speedMultiplier = config.speedMultiplier;
     if (difficultyCurrent) difficultyCurrent.textContent = config.label;
+    if (difficultyDescription) {
+      const descriptions = {
+        cadete: "Menos presión, más tiempo para aprender los patrones del oponente.",
+        operativo: "Combate equilibrado para aprender los patrones del oponente.",
+        pesadilla: "Enemigo resistente, agresivo y con detección de mayor alcance."
+      };
+      difficultyDescription.textContent = descriptions[currentDifficulty];
+    }
     return config;
   }
 
@@ -1411,6 +1420,7 @@
     if (!TEST_MODE) {
       resizeCanvas();
       previousFrameTime = performance.now();
+      drawMiniMap();
       animationFrame = window.requestAnimationFrame(gameLoop);
     }
   }
@@ -1445,6 +1455,7 @@
   function handleKeyDown(event) {
     const key = event.key.toLowerCase();
 
+    if (key === "m" && !event.repeat) { toggleSound(); return; }
     if (key === "p" && gameState.screen === "playing" && !event.repeat) {
       togglePause();
       return;
@@ -1491,6 +1502,7 @@
 
   startButton.addEventListener("click", startGame);
   soundToggle?.addEventListener("click", toggleSound);
+  difficultySelect?.addEventListener("change", () => applyDifficulty(difficultySelect.value));
   mouseLookButton?.addEventListener("click", requestMouseLook);
   pauseButton?.addEventListener("click", () => togglePause());
   resumeButton?.addEventListener("click", () => togglePause(false));
