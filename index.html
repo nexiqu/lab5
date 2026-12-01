@@ -16,7 +16,7 @@
         <span class="wordmark-mark" aria-hidden="true">DP</span>
         <span>DEMON<span class="wordmark-accent"> PROTOCOL</span></span>
       </a>
-      <span class="build-label"><span class="status-dot"></span> PROTOTIPO · BUILD 008</span>
+      <span class="build-label"><span class="status-dot"></span> PROTOTIPO · BUILD 009</span>
     </header>
 
     <section class="intro" aria-labelledby="page-title">
@@ -29,7 +29,7 @@
       <div class="frame-bar">
         <div class="frame-lights" aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="frame-title">ARENA_00 // TRAINING SIMULATION</span>
-        <span class="frame-version">v0.8.0</span>
+        <span class="frame-version">v0.9.0</span>
       </div>
 
       <div id="menu-screen" class="menu-screen">
@@ -55,7 +55,7 @@
             <span class="button-icon" aria-hidden="true">▶</span>
             ENTRAR A LA ARENA
           </button>
-          <p class="menu-footnote">BUILD 008 · EXPERIENCIA EXPANDIDA</p>
+          <p class="menu-footnote">BUILD 009 · CONTROL TOTAL</p>
         </div>
         <div class="menu-crosshair" aria-hidden="true"></div>
       </div>
@@ -95,13 +95,26 @@
           </div>
         </div>
 
+        <div id="touch-controls" class="touch-controls" aria-label="Controles táctiles">
+          <div class="touch-pad">
+            <button type="button" data-key="w" aria-label="Avanzar">▲</button>
+            <div><button type="button" data-key="a" aria-label="Desplazarse a la izquierda">◀</button><button type="button" data-key="s" aria-label="Retroceder">▼</button><button type="button" data-key="d" aria-label="Desplazarse a la derecha">▶</button></div>
+          </div>
+          <div class="touch-actions">
+            <button type="button" data-key="arrowleft" aria-label="Girar a la izquierda">↶</button>
+            <button type="button" data-action="shoot" aria-label="Disparar">DISPARAR</button>
+            <button type="button" data-key="arrowright" aria-label="Girar a la derecha">↷</button>
+            <button type="button" data-action="reload">RECARGAR</button>
+          </div>
+        </div>
         <div class="controls-hint" aria-label="Controles del juego">
-          <span><kbd>W</kbd><kbd>S</kbd> MOVER</span>
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER</span>
           <span><kbd>A</kbd><kbd>D</kbd> DESPLAZAR</span>
           <span><kbd>←</kbd><kbd>→</kbd> GIRAR</span>
           <span><kbd>SPACE</kbd> DISPARAR</span>
           <span><kbd>R</kbd> RECARGAR</span>
           <span><kbd>P</kbd> PAUSA</span>
+          <span><kbd>M</kbd> SONIDO</span>
           <span><kbd>ESC</kbd> MENÚ</span>
           <button id="mouse-look-button" class="utility-button" type="button" aria-pressed="false">CAPTURAR RATÓN</button>
           <button id="sound-toggle" class="utility-button" type="button" aria-pressed="false">SONIDO: DESACTIVADO</button>
@@ -116,6 +129,7 @@
             </div>
             <span id="ai-mode" class="ai-mode"><i></i> ACTIVO</span>
           </div>
+          <div class="ai-difficulty"><span>DIFICULTAD</span><strong id="difficulty-current">OPERATIVO</strong></div>
           <div class="ai-input-label">ENTRADA · VARIABLES QUE EVALÚA EL OPONENTE</div>
           <div class="ai-stats">
             <div class="ai-stat"><span>DISTANCIA JUGADOR-ENEMIGO</span><strong id="ai-distance">—</strong></div>
