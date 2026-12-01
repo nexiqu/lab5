@@ -64,7 +64,7 @@ check("Enemy sprites use a single depth-clipped draw", game.includes("function d
 check("Camera projection is cached per frame", game.includes("function prepareProjectionFrame") &&
   game.includes("prepareProjectionFrame(width, height);") && game.includes("const camera = projectionFrame;"));
 check("Render resolution is bounded for performance", game.includes("Math.min(window.devicePixelRatio || 1, 1.5)") &&
-  game.includes("Math.min(520, Math.ceil(width / 1.85))"));
+  game.includes("Math.min(720, Math.ceil(width / 1.35))"));
 check("HUD writes and unused AI calculations are throttled", game.includes("hudClock >= .1") &&
   game.includes("if (!aiMode && !aiAction"));
 check("High-resolution wall materials are used", game.includes("texture.width = 256") && game.includes("texture.height = 256") && game.includes("texture, textureX, 0, 1, 256"));
