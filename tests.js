@@ -239,7 +239,7 @@
       const allNearBoss = state.reinforcements.length === 2 && state.reinforcements.every((foe) =>
         Math.hypot(foe.x - state.enemy.x, foe.y - state.enemy.y) <= 5.5
       );
-      check("28. Todos los villanos aparecen alrededor del jefe", state.enemies.totalSpawned === 2 && allNearBoss,
+      check("29. Todos los villanos aparecen alrededor del jefe", state.enemies.totalSpawned === 2 && allNearBoss,
         "Incluso cuando genera varios seguidos, el jefe sólo puede invocar villanos en su zona cercana.");
       api.configureScenario();
       state = api.getState();
