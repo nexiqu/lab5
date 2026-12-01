@@ -71,7 +71,7 @@ Los villanos persiguen al jugador hasta tener línea de visión y entonces le la
 | **Operativo** | 6 HP | 2,45 s | 10 s |
 | **Pesadilla** | 8 HP | 2,1 s | 7 s |
 
-## Cómo se comporta el jefe y sus refuerzos
+## Cómo se comporta el jefe y los refuerzos
 
 | Dificultad | Salud del jefe | Salud del villano | Daño por objeto | Lanzamiento cada | Nuevo villano cada |
 |---|---:|---:|---:|---:|---:|
@@ -79,7 +79,7 @@ Los villanos persiguen al jugador hasta tener línea de visión y entonces le la
 | **Operativo** | 260 HP | 34 HP | 6 HP | 2,45 s | 10 s |
 | **Pesadilla** | 360 HP | 40 HP | 8 HP | 2,1 s | 7 s |
 
-El jefe no ataca directamente. Su regla principal es **HUIR**: calcula rutas por las zonas transitables y se mantiene alejado del jugador mientras su reloj de generación crea nuevos villanos. Los villanos aparecen preferentemente cerca del jefe y respetan el límite de hostiles simultáneos.
+El jefe no ataca directamente. Su regla principal es **HUIR**: calcula rutas por las zonas transitables y se mantiene alejado del jugador mientras su reloj de generación crea nuevos villanos. Los refuerzos aparecen preferentemente cerca del jefe y respetan el límite de hostiles simultáneos.
 
 Los villanos persiguen al jugador cuando no tienen línea de visión. Cuando lo tienen dentro de su alcance de 7,2 m, dejan de acercarse y le lanzan objetos. Los objetos son visibles, avanzan por el mapa, se detienen al chocar con paredes y hacen daño al impactar.
 
