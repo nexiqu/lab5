@@ -53,12 +53,12 @@
   <div id="test-fixture" aria-hidden="true">
     <div id="menu-screen"><button id="start-button" type="button">Start</button></div>
     <div id="game-screen" hidden>
-      <canvas id="game-canvas"></canvas>
+      <canvas id="game-canvas"></canvas><canvas id="mini-map" width="192" height="192"></canvas>
       <span id="player-x"></span><span id="player-y"></span><span id="player-angle"></span>
       <span id="health-value"></span><span id="ammo-value"></span><span id="reserve-value"></span>
       <span id="targets-value"></span><span id="reload-state"></span>
       <div id="health-meter"></div><div id="ai-health-meter"></div>
-      <span id="ai-mode"></span><span id="ai-action"></span><span id="ai-distance"></span><span id="ai-visibility"></span><span id="player-reload-input"></span>
+      <select id="difficulty-select"><option value="operativo" selected>Operativo</option></select><button id="sound-toggle"></button><button id="mouse-look-button"></button><button id="pause-button"></button><button id="resume-button"></button><button id="pause-menu-button"></button><div id="pause-overlay" hidden></div><span id="time-value"></span><span id="score-value"></span><span id="ai-mode"></span><span id="ai-action"></span><span id="ai-distance"></span><span id="ai-visibility"></span><span id="player-reload-input"></span>
       <span id="ai-health"></span><p id="ai-reason"></p><ol id="ai-log"></ol>
       <p id="combat-toast"></p>
       <div id="game-over" hidden><strong id="game-over-title"></strong><span id="game-over-caption"></span></div>
