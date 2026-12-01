@@ -8,7 +8,7 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**BUILD 014: pantalla dedicada al juego, cargador de 8 disparos con reserva infinita y apariciones de enemigos fuera del cono frontal.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de veintiuna pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**BUILD 015: jefe con proyectiles infernales a distancia, refuerzos más espaciados y sin nuevas apariciones después de derrotarlo. Conserva la pantalla dedicada al juego, munición infinita y apariciones fuera del cono frontal.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de veinticinco pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
 > **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 21 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
 
@@ -32,7 +32,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 - Puntuación por bajas, recuperación de llave y extracción; récord persistente local y cronómetro de sesión.
 - Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
-- Suite ampliada a veintiún escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
+- Suite ampliada a veinticinco escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
 
 ## Objetivo de la incursión
 
@@ -40,15 +40,15 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 2. **Sobrevive a los refuerzos.** Los demonios persiguen al jugador por rutas transitables. El sistema genera nuevos enemigos cada cierto intervalo; eliminar uno da 100 puntos, pero no activa la victoria.
 3. **Regresa a la puerta de extracción** del sector superior derecho. La puerta permanece bloqueada hasta recoger la llave. Acercarse con la llave activa la extracción y completa el nivel.
 
-La llave suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R; la reserva no se agota. Hay tres dificultades, con intervalos y límites de enemigos simultáneos diferentes.
+La llave suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R. El jefe dispara esferas infernales que recorren el escenario y dañan al jugador al impactar. Si el jefe muere, no aparecen refuerzos nuevos; los que ya estaban activos permanecen.
 
 | Dificultad | Refuerzo cada | Máximo simultáneo | Salud inicial de refuerzo | Daño por contacto |
 |---|---:|---:|---:|---:|
-| **Cadete** | 11 s | 2 | 28 HP | 4 HP |
-| **Operativo** | 7,5 s | 3 | 34 HP | 6 HP |
-| **Pesadilla** | 5 s | 4 | 40 HP | 8 HP |
+| **Cadete** | 14 s | 2 | 28 HP | 4 HP |
+| **Operativo** | 10 s | 3 | 34 HP | 6 HP |
+| **Pesadilla** | 7 s | 4 | 40 HP | 8 HP |
 
-Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Tras eliminar a un hostil, el siguiente refuerzo puede llegar antes para mantener la presión. El minimapa distingue al demonio principal, refuerzos, llave y puerta.
+Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Cada vez que eliminas uno, el reloj vuelve a cero y empieza a contar el intervalo completo antes de que pueda aparecer otro. El minimapa distingue al demonio principal, refuerzos, llave y puerta.
 
 ## Las cuatro partes de la pantalla
 
@@ -58,6 +58,16 @@ Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Tr
 | **Sugerencia** | La acción que el oponente elige: PATRULLAR, PERSEGUIR, ATACAR o RETIRARSE. |
 | **Por qué** | Una explicación textual de la condición que activó esa acción; el panel también guarda un historial reciente. |
 | **Límite y quién decide** | El oponente sólo evalúa las variables programadas. El jugador decide cómo responder: moverse, atacar, recargar, ignorar la sugerencia o salir de la arena. |
+
+## El jefe y sus ataques
+
+El jefe ataca a distancia cuando tiene línea de visión: lanza esferas infernales hacia la posición del jugador. Los proyectiles avanzan por el escenario, se detienen al chocar con una pared e infligen el daño de la dificultad al alcanzar al jugador.
+
+| Dificultad | Daño por esfera | Intervalo del disparo | Refuerzo cada |
+|---|---:|---:|---:|
+| **Cadete** | 5 HP | 2,8 s | 14 s |
+| **Operativo** | 8 HP | 2,45 s | 10 s |
+| **Pesadilla** | 12 HP | 2,1 s | 7 s |
 
 ## Cómo decide el oponente
 
@@ -94,7 +104,7 @@ En la segunda prueba se mantiene la distancia, la salud del oponente y la línea
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 21 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 25 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
 
 1. Entrada, sugerencia y variables visibles.
 2. Patrullaje fuera del radio de detección.
@@ -117,7 +127,7 @@ Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página princ
 
 El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «CARGADOR VACÍO: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
-El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal. Los demonios pueden seguir apareciendo durante toda la incursión hasta que se complete la extracción o el jugador quede fuera de combate. Los controles de audio requieren una acción del usuario y se mantienen apagados por defecto. El control de ratón necesita un navegador que admita Pointer Lock y se activa explícitamente con el botón. El juego puede abrirse directamente como archivo, pero la instalación y el modo sin conexión del service worker requieren HTTPS o localhost y una primera carga completa.
+El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal. Los refuerzos sólo aparecen mientras el jefe principal siga vivo. Al derrotarlo, no se generan enemigos nuevos; los que ya estaban activos continúan en combate. Los controles de audio requieren una acción del usuario y se mantienen apagados por defecto. El control de ratón necesita un navegador que admita Pointer Lock y se activa explícitamente con el botón. El juego puede abrirse directamente como archivo, pero la instalación y el modo sin conexión del service worker requieren HTTPS o localhost y una primera carga completa.
 
 ## Caso obligatorio del filtro de spam (clases 23 y 24)
 
