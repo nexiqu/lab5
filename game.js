@@ -22,6 +22,15 @@
   const reloadState = $("reload-state");
   const combatToast = $("combat-toast");
   const gameOver = $("game-over");
+  const gameOverTitle = $("game-over-title");
+  const gameOverCaption = $("game-over-caption");
+  const aiMode = $("ai-mode");
+  const aiAction = $("ai-action");
+  const aiDistance = $("ai-distance");
+  const aiHealthValue = $("ai-health");
+  const aiHealthMeter = $("ai-health-meter");
+  const aiReason = $("ai-reason");
+  const aiLog = $("ai-log");
 
   if (![menuScreen, gameScreen, startButton, canvas].every(Boolean)) {
     console.error("DEMON PROTOCOL: faltan elementos necesarios de la interfaz.");
@@ -63,7 +72,7 @@
   const MAX_HEALTH = 100;
 
   const INITIAL_TARGETS = [
-    { x: 7.5, y: 1.5, health: 3, maxHealth: 3, active: true },
+    { x: 13.5, y: 1.5, health: 3, maxHealth: 3, active: true },
     { x: 5.5, y: 5.5, health: 3, maxHealth: 3, active: true },
     { x: 12.5, y: 13.5, health: 3, maxHealth: 3, active: true }
   ];
@@ -83,11 +92,28 @@
     muzzleFlash: 0,
     hazardDamageClock: 0,
     defeated: false,
+    victory: false,
     destroyedTargets: 0,
     messageTimer: 0
   };
 
   let targets = cloneTargets();
+
+  const enemy = {
+    x: 10.5, y: 1.5, health: 60, maxHealth: 60, active: true,
+    mode: "patrol", angle: Math.PI, visionRange: 11, attackRange: 3.15,
+    attackCooldown: 0, defenseCooldown: 0, defenseTimer: 0,
+    defenseGoal: null, pathTimer: 0, pathStep: null, patrolIndex: 0,
+    decision: "PATRULLANDO",
+    reason: "El enemigo vigila el pasillo y espera detectar al jugador."
+  };
+  const aiHistory = ["El enemigo está esperando al jugador."];
+  let renderedHistory = "";
+  const PATROL_POINTS = [
+    { x: 10.5, y: 1.5 }, { x: 13.5, y: 1.5 },
+    { x: 13.5, y: 3.5 }, { x: 10.5, y: 3.5 }
+  ];
+
   const pressedKeys = new Set();
   let animationFrame = null;
   let previousFrameTime = 0;
@@ -261,6 +287,34 @@
 
   const targetSprite = createTargetSprite();
 
+  function createDemonSprite() {
+    const sprite = document.createElement("canvas");
+    sprite.width = 80; sprite.height = 96;
+    const g = sprite.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = "rgba(0,0,0,.48)";
+    g.beginPath(); g.ellipse(40,89,27,5,0,0,Math.PI*2); g.fill();
+    g.fillStyle = "#4a2029"; g.fillRect(16,18,10,23); g.fillRect(54,18,10,23);
+    g.fillStyle = "#b64a3e";
+    g.beginPath(); g.moveTo(18,27); g.lineTo(7,2); g.lineTo(31,18); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(62,27); g.lineTo(73,2); g.lineTo(49,18); g.closePath(); g.fill();
+    g.fillStyle = "#6f2831"; g.fillRect(19,23,42,28);
+    g.fillStyle = "#a63d39"; g.fillRect(24,19,32,27);
+    g.fillStyle = "#d15a43"; g.fillRect(29,24,22,12);
+    g.fillStyle = "#ffbd54"; g.fillRect(27,29,8,4); g.fillRect(45,29,8,4);
+    g.fillStyle = "#30171e"; g.fillRect(35,37,10,4);
+    g.fillStyle = "#70252d"; g.fillRect(13,48,54,27);
+    g.fillStyle = "#a33b35"; g.fillRect(20,46,40,29);
+    g.fillStyle = "#d05a43"; g.fillRect(30,51,20,14);
+    g.fillStyle = "#3e2028"; g.fillRect(5,49,13,27); g.fillRect(62,49,13,27);
+    g.fillStyle = "#9d3835"; g.fillRect(9,70,14,8); g.fillRect(57,70,14,8);
+    g.fillStyle = "#26212a"; g.fillRect(24,72,12,16); g.fillRect(44,72,12,16);
+    g.fillStyle = "#d5b08d"; g.fillRect(23,84,15,5); g.fillRect(42,84,15,5);
+    g.fillStyle = "rgba(255,92,61,.25)"; g.fillRect(34,49,12,21);
+    return sprite;
+  }
+  const demonSprite = createDemonSprite();
+
   function projectObject(x, y) {
     const dirX = Math.cos(player.angle);
     const dirY = Math.sin(player.angle);
@@ -338,6 +392,46 @@
         context.fillStyle = "#ef594a";
         context.fillRect(barX, barY, barWidth * (target.health / target.maxHealth), 4);
       }
+    }
+  }
+
+  function renderEnemy(width, height) {
+    if (!enemy.active) return;
+    const projection = projectObject(enemy.x, enemy.y);
+    if (projection.depth <= 0.15) return;
+    const spriteHeight = Math.min(height * 1.55, projection.screenHeight * 1.12);
+    const spriteWidth = spriteHeight * (demonSprite.width / demonSprite.height);
+    const left = projection.screenX - spriteWidth / 2;
+    const top = height / 2 - spriteHeight / 2;
+    const right = left + spriteWidth;
+    const startColumn = Math.max(0, Math.floor(left / width * rayCount));
+    const endColumn = Math.min(rayCount - 1, Math.floor(right / width * rayCount));
+
+    for (let column = startColumn; column <= endColumn; column += 1) {
+      if (projection.depth >= zBuffer[column]) continue;
+      const screenLeft = column / rayCount * width;
+      const screenRight = (column + 1) / rayCount * width;
+      const sliceLeft = Math.max(screenLeft, left);
+      const sliceRight = Math.min(screenRight, right);
+      if (sliceRight <= sliceLeft) continue;
+      const sourceLeft = (sliceLeft - left) / spriteWidth * demonSprite.width;
+      const sourceWidth = (sliceRight - sliceLeft) / spriteWidth * demonSprite.width;
+      context.drawImage(demonSprite, sourceLeft, 0, Math.max(1, sourceWidth), demonSprite.height,
+        sliceLeft, top, sliceRight - sliceLeft + 1, spriteHeight);
+    }
+
+    if (projection.screenX > 0 && projection.screenX < width && hasLineOfSight(enemy.x, enemy.y)) {
+      const barWidth = Math.min(76, spriteWidth * 0.9);
+      const barX = projection.screenX - barWidth / 2;
+      const barY = top - 11;
+      context.fillStyle = "rgba(5,7,10,.88)";
+      context.fillRect(barX, barY, barWidth, 5);
+      context.fillStyle = "#f04b3e";
+      context.fillRect(barX, barY, barWidth * (enemy.health / enemy.maxHealth), 5);
+      context.fillStyle = "#f3d7d0";
+      context.font = "8px Consolas, monospace";
+      context.textAlign = "center";
+      context.fillText("DEMON", projection.screenX, barY - 4);
     }
   }
 
@@ -460,6 +554,7 @@
 
     renderHazards(width, height);
     renderTargets(width, height);
+    renderEnemy(width, height);
     drawWeapon(width, height);
     if (combat.defeated) drawDefeatOverlay(width, height);
     if (combat.muzzleFlash > 0) {
@@ -485,6 +580,174 @@
     combat.messageTimer = duration;
   }
 
+  function recordEnemyDecision(action, reason) {
+    if (enemy.decision === action && enemy.reason === reason) return;
+    enemy.decision = action;
+    enemy.reason = reason;
+    aiHistory.unshift(action + " — " + reason);
+    if (aiHistory.length > 4) aiHistory.length = 4;
+    updateAIPanel();
+  }
+
+  function updateAIPanel() {
+    const distance = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+    if (aiMode) {
+      aiMode.classList.toggle("is-destroyed", !enemy.active);
+      aiMode.innerHTML = enemy.active ? "<i></i> ACTIVO" : "<i></i> DERROTADO";
+    }
+    if (aiAction) aiAction.textContent = enemy.active ? enemy.decision : "DERROTADO";
+    if (aiDistance) aiDistance.textContent = distance.toFixed(1) + " M";
+    if (aiHealthValue) aiHealthValue.textContent = Math.ceil(enemy.health) + " / " + enemy.maxHealth;
+    if (aiHealthMeter) aiHealthMeter.style.width = Math.max(0, enemy.health / enemy.maxHealth * 100) + "%";
+    if (aiReason) aiReason.textContent = enemy.active ? enemy.reason : "El oponente ya no puede continuar la simulación.";
+    const historyKey = aiHistory.join("|");
+    if (aiLog && historyKey !== renderedHistory) {
+      aiLog.replaceChildren();
+      aiHistory.forEach((entry) => {
+        const item = document.createElement("li");
+        item.textContent = entry;
+        aiLog.appendChild(item);
+      });
+      renderedHistory = historyKey;
+    }
+  }
+
+  function findPathStep(fromX, fromY, toX, toY) {
+    const startX = Math.floor(fromX), startY = Math.floor(fromY);
+    const goalX = Math.floor(toX), goalY = Math.floor(toY);
+    const key = (x, y) => x + "," + y;
+    const startKey = key(startX, startY), goalKey = key(goalX, goalY);
+    if (startKey === goalKey) return { x: toX, y: toY };
+    const queue = [{ x: startX, y: startY }];
+    const parent = new Map([[startKey, null]]);
+    const directions = [[1,0],[-1,0],[0,1],[0,-1]];
+    let cursor = 0;
+    while (cursor < queue.length) {
+      const current = queue[cursor++];
+      const currentKey = key(current.x, current.y);
+      if (currentKey === goalKey) break;
+      for (const [dx,dy] of directions) {
+        const nx = current.x + dx, ny = current.y + dy;
+        const nextKey = key(nx,ny);
+        if (parent.has(nextKey) || getCell(nx + .5,ny + .5) !== "0") continue;
+        parent.set(nextKey,currentKey);
+        queue.push({x:nx,y:ny});
+      }
+    }
+    if (!parent.has(goalKey)) return null;
+    let stepKey = goalKey, previous = parent.get(stepKey);
+    while (previous && previous !== startKey) {
+      stepKey = previous;
+      previous = parent.get(stepKey);
+    }
+    const [sx,sy] = stepKey.split(",").map(Number);
+    return {x:sx+.5,y:sy+.5};
+  }
+
+  function findRetreatGoal() {
+    const startX = Math.floor(enemy.x), startY = Math.floor(enemy.y);
+    const key = (x,y) => x + "," + y;
+    const startKey = key(startX,startY);
+    const queue = [{x:startX,y:startY,depth:0}];
+    const visited = new Set([startKey]);
+    const directions = [[1,0],[-1,0],[0,1],[0,-1]];
+    let cursor = 0, best = {x:startX,y:startY}, bestScore = -Infinity;
+    while (cursor < queue.length) {
+      const current = queue[cursor++];
+      const away = Math.hypot(current.x+.5-player.x,current.y+.5-player.y);
+      const score = away - current.depth * .035;
+      if (current.depth > 0 && score > bestScore) {
+        bestScore = score; best = {x:current.x,y:current.y};
+      }
+      for (const [dx,dy] of directions) {
+        const nx=current.x+dx, ny=current.y+dy, nextKey=key(nx,ny);
+        if (visited.has(nextKey) || getCell(nx+.5,ny+.5) !== "0") continue;
+        visited.add(nextKey);
+        queue.push({x:nx,y:ny,depth:current.depth+1});
+      }
+    }
+    return {x:best.x+.5,y:best.y+.5};
+  }
+
+  function moveEnemyToward(goal, deltaTime, speed) {
+    if (!goal) return;
+    const dx=goal.x-enemy.x, dy=goal.y-enemy.y;
+    const distance=Math.hypot(dx,dy);
+    if (distance < .045) return;
+    const step=Math.min(speed*deltaTime,distance);
+    const mx=dx/distance*step, my=dy/distance*step;
+    if (canOccupy(enemy.x+mx,enemy.y)) enemy.x+=mx;
+    if (canOccupy(enemy.x,enemy.y+my)) enemy.y+=my;
+    enemy.angle=Math.atan2(player.y-enemy.y,player.x-enemy.x);
+  }
+
+  function updateEnemy(deltaTime) {
+    if (!enemy.active || combat.defeated) return;
+    enemy.attackCooldown=Math.max(0,enemy.attackCooldown-deltaTime);
+    enemy.defenseCooldown=Math.max(0,enemy.defenseCooldown-deltaTime);
+    enemy.pathTimer-=deltaTime;
+    const dx=player.x-enemy.x, dy=player.y-enemy.y;
+    const distance=Math.hypot(dx,dy);
+    const seesPlayer=distance<=enemy.visionRange && hasLineOfSight(enemy.x,enemy.y);
+
+    if (enemy.defenseTimer > 0) {
+      enemy.defenseTimer=Math.max(0,enemy.defenseTimer-deltaTime);
+      if (enemy.pathTimer<=0 || !enemy.pathStep) {
+        enemy.pathStep=enemy.defenseGoal ? findPathStep(enemy.x,enemy.y,enemy.defenseGoal.x,enemy.defenseGoal.y) : null;
+        enemy.pathTimer=.38;
+      }
+      moveEnemyToward(enemy.pathStep || enemy.defenseGoal,deltaTime,1.8);
+      if (enemy.defenseTimer===0) { enemy.defenseGoal=null; enemy.pathStep=null; enemy.pathTimer=0; }
+      return;
+    }
+
+    if (enemy.health<=24 && seesPlayer && enemy.defenseCooldown<=0) {
+      enemy.defenseTimer=2.35; enemy.defenseCooldown=8;
+      enemy.defenseGoal=findRetreatGoal(); enemy.pathStep=null; enemy.pathTimer=0;
+      recordEnemyDecision("RETIRARSE","Mi salud está por debajo del 40%; busco distancia para protegerme.");
+      setMessage("EL OPONENTE ESTÁ RETROCEDIENDO",1.3);
+      return;
+    }
+
+    if (seesPlayer && distance<=enemy.attackRange) {
+      const reason=combat.reloading
+        ? "El jugador está recargando y se encuentra dentro de mi alcance."
+        : "El jugador está dentro del rango de ataque y tengo línea de visión.";
+      recordEnemyDecision("ATACAR",reason);
+      if (enemy.attackCooldown<=0) {
+        enemy.attackCooldown=1.3;
+        player.health=Math.max(0,player.health-8);
+        setMessage("EL DEMONIO ATACA: -8 HP",1.15);
+        updateHud();
+        if (player.health<=0) { finishRun(); return; }
+      }
+      enemy.pathStep=null;
+      return;
+    }
+
+    if (seesPlayer) {
+      recordEnemyDecision("PERSEGUIR","Detecté al jugador a "+distance.toFixed(1)+" m; intento acercarme por una ruta libre.");
+      if (enemy.pathTimer<=0 || !enemy.pathStep) {
+        enemy.pathStep=findPathStep(enemy.x,enemy.y,player.x,player.y);
+        enemy.pathTimer=.35;
+      }
+      moveEnemyToward(enemy.pathStep || player,deltaTime,1.55);
+      return;
+    }
+
+    recordEnemyDecision("PATRULLAR","No tengo línea de visión del jugador; vuelvo a recorrer mi zona.");
+    const patrolGoal=PATROL_POINTS[enemy.patrolIndex];
+    if (Math.hypot(patrolGoal.x-enemy.x,patrolGoal.y-enemy.y)<.25) {
+      enemy.patrolIndex=(enemy.patrolIndex+1)%PATROL_POINTS.length;
+      enemy.pathStep=null; enemy.pathTimer=0;
+    }
+    if (enemy.pathTimer<=0 || !enemy.pathStep) {
+      enemy.pathStep=findPathStep(enemy.x,enemy.y,patrolGoal.x,patrolGoal.y);
+      enemy.pathTimer=.6;
+    }
+    moveEnemyToward(enemy.pathStep || patrolGoal,deltaTime,.9);
+  }
+
   function updateHud() {
     if (xReadout) xReadout.textContent = player.x.toFixed(1);
     if (yReadout) yReadout.textContent = player.y.toFixed(1);
@@ -504,6 +767,7 @@
         ? "linear-gradient(90deg,#8f2225,#ff554e)"
         : "linear-gradient(90deg,#c83c32,#ff776a)";
     }
+    updateAIPanel();
   }
 
   function updatePlayer(deltaTime) {
@@ -524,8 +788,10 @@
     const stepX = moveX * speed * deltaTime;
     const stepY = moveY * speed * deltaTime;
 
-    if (canOccupy(player.x + stepX, player.y)) player.x += stepX;
-    if (canOccupy(player.x, player.y + stepY)) player.y += stepY;
+    if (canOccupy(player.x + stepX, player.y) &&
+        (!enemy.active || Math.hypot(player.x + stepX - enemy.x, player.y - enemy.y) > 0.52)) player.x += stepX;
+    if (canOccupy(player.x, player.y + stepY) &&
+        (!enemy.active || Math.hypot(player.x - enemy.x, player.y + stepY - enemy.y) > 0.52)) player.y += stepY;
 
     updateHazardDamage(deltaTime);
     updateHud();
@@ -551,27 +817,18 @@
 
   function findTargetAtCrosshair() {
     const centerDistance = castRay(Math.cos(player.angle), Math.sin(player.angle)).distance;
-    let nearest = null;
-    let nearestDistance = Infinity;
-
-    for (const target of targets) {
-      if (!target.active) continue;
-
-      const dx = target.x - player.x;
-      const dy = target.y - player.y;
-      const distance = Math.hypot(dx, dy);
-      const targetAngle = Math.atan2(dy, dx);
-      const angleDifference = Math.atan2(
-        Math.sin(targetAngle - player.angle),
-        Math.cos(targetAngle - player.angle)
-      );
-      const aimTolerance = Math.atan2(0.34, distance);
-
-      if (Math.abs(angleDifference) <= aimTolerance &&
-          distance < centerDistance + 0.05 &&
-          distance < nearestDistance) {
-        nearest = target;
-        nearestDistance = distance;
+    let nearest = null, nearestDistance = Infinity;
+    const candidates = targets.filter((target) => target.active).map((entity) => ({type:"target",entity}));
+    if (enemy.active) candidates.push({type:"enemy",entity:enemy});
+    for (const candidate of candidates) {
+      const target = candidate.entity;
+      const dx=target.x-player.x, dy=target.y-player.y, distance=Math.hypot(dx,dy);
+      const targetAngle=Math.atan2(dy,dx);
+      const angleDifference=Math.atan2(Math.sin(targetAngle-player.angle),Math.cos(targetAngle-player.angle));
+      const aimTolerance=Math.atan2(candidate.type==="enemy"?.43:.34,distance);
+      if (Math.abs(angleDifference)<=aimTolerance && distance<centerDistance+.05 &&
+          distance<nearestDistance && hasLineOfSight(target.x,target.y)) {
+        nearest=candidate; nearestDistance=distance;
       }
     }
     return nearest;
@@ -593,19 +850,23 @@
     combat.muzzleFlash = 0.12;
     const target = findTargetAtCrosshair();
 
-    if (target) {
-      target.health = Math.max(0, target.health - 1);
-      if (target.health === 0) {
-        target.active = false;
-        combat.destroyedTargets += 1;
-        setMessage("OBJETIVO DESTRUIDO");
+    if (target && target.type==="enemy") {
+      enemy.health=Math.max(0,enemy.health-10);
+      if (enemy.health===0) {
+        enemy.active=false;
+        recordEnemyDecision("DERROTADO","La salud del oponente llegó a cero.");
+        setMessage("OPONENTE ELIMINADO");
+        finishVictory();
       } else {
-        setMessage("IMPACTO CONFIRMADO · OBJETIVO " + target.health + " HP");
+        setMessage("IMPACTO EN EL OPONENTE · "+enemy.health+" HP");
+        if (enemy.health<=24) recordEnemyDecision("HERIDO","Mi salud es baja; puedo intentar retirarme si detecto al jugador.");
       }
-    } else {
-      setMessage("DISPARO SIN IMPACTO");
-    }
-
+    } else if (target && target.type==="target") {
+      target.entity.health=Math.max(0,target.entity.health-1);
+      if (target.entity.health===0) {
+        target.entity.active=false; combat.destroyedTargets+=1; setMessage("OBJETIVO DE PRÁCTICA DESTRUIDO");
+      } else setMessage("IMPACTO CONFIRMADO · OBJETIVO "+target.entity.health+" HP");
+    } else setMessage("DISPARO SIN IMPACTO");
     updateHud();
   }
 
@@ -637,12 +898,19 @@
   }
 
   function finishRun() {
-    combat.defeated = true;
-    player.health = 0;
-    pressedKeys.clear();
-    if (gameOver) gameOver.hidden = false;
-    setMessage("JUGADOR FUERA DE COMBATE");
-    updateHud();
+    combat.defeated=true; combat.victory=false; player.health=0; pressedKeys.clear();
+    if (gameOverTitle) gameOverTitle.textContent="JUGADOR FUERA DE COMBATE";
+    if (gameOverCaption) gameOverCaption.textContent="Presiona Enter para intentar de nuevo.";
+    if (gameOver) gameOver.hidden=false;
+    setMessage("JUGADOR FUERA DE COMBATE"); updateHud();
+  }
+
+  function finishVictory() {
+    combat.defeated=true; combat.victory=true; pressedKeys.clear();
+    if (gameOverTitle) gameOverTitle.textContent="ARENA COMPLETADA";
+    if (gameOverCaption) gameOverCaption.textContent="El oponente fue derrotado. Presiona Enter para jugar otra vez.";
+    if (gameOver) gameOver.hidden=false;
+    setMessage("VICTORIA: OPONENTE DERROTADO"); updateHud();
   }
 
   function resetRun() {
@@ -656,13 +924,23 @@
     combat.muzzleFlash = 0;
     combat.hazardDamageClock = 0;
     combat.defeated = false;
+    combat.victory = false;
     combat.destroyedTargets = 0;
+    enemy.x=10.5; enemy.y=1.5; enemy.health=enemy.maxHealth; enemy.active=true;
+    enemy.mode="patrol"; enemy.angle=Math.PI; enemy.attackCooldown=0; enemy.defenseCooldown=0;
+    enemy.defenseTimer=0; enemy.defenseGoal=null; enemy.pathTimer=0; enemy.pathStep=null;
+    enemy.patrolIndex=0; enemy.decision="PATRULLANDO";
+    enemy.reason="El enemigo vigila el pasillo y espera detectar al jugador.";
+    aiHistory.splice(0,aiHistory.length,"La simulación se reinició; el enemigo vuelve a patrullar.");
+    renderedHistory="";
     if (combat.reloadTimer !== null) {
       window.clearTimeout(combat.reloadTimer);
       combat.reloadTimer = null;
     }
     targets = cloneTargets();
     if (gameOver) gameOver.hidden = true;
+    if (gameOverTitle) gameOverTitle.textContent="JUGADOR FUERA DE COMBATE";
+    if (gameOverCaption) gameOverCaption.textContent="Presiona Enter para reiniciar la práctica.";
     setMessage("SIMULACIÓN REINICIADA");
     updateHud();
   }
@@ -697,7 +975,10 @@
     const deltaTime = Math.min((timestamp - previousFrameTime) / 1000 || 0, 0.05);
     previousFrameTime = timestamp;
 
-    if (!combat.defeated) updatePlayer(deltaTime);
+    if (!combat.defeated) {
+      updatePlayer(deltaTime);
+      updateEnemy(deltaTime);
+    }
     combat.muzzleFlash = Math.max(0, combat.muzzleFlash - deltaTime);
     combat.messageTimer = Math.max(0, combat.messageTimer - deltaTime);
     renderScene();
@@ -763,7 +1044,12 @@
         reserve: combat.reserve,
         reloading: combat.reloading,
         destroyedTargets: combat.destroyedTargets,
-        defeated: combat.defeated
+        defeated: combat.defeated,
+        victory: combat.victory
+      },
+      enemy: {
+        x: enemy.x, y: enemy.y, health: enemy.health, active: enemy.active,
+        decision: enemy.decision, reason: enemy.reason
       },
       targets: targets.map(({ x, y, health, active }) => ({ x, y, health, active }))
     }),
@@ -771,6 +1057,10 @@
     returnToMenu,
     shoot,
     reload: reloadWeapon,
-    reset: resetRun
+    reset: resetRun,
+    inspectEnemy: () => ({
+      distance: Math.hypot(enemy.x-player.x,enemy.y-player.y),
+      health: enemy.health, active: enemy.active, decision: enemy.decision, reason: enemy.reason
+    })
   });
 })();
