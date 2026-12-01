@@ -824,14 +824,15 @@
 
   function updateAIPanel() {
     const distance = Math.hypot(enemy.x - player.x, enemy.y - player.y);
-    const seesPlayer = distance <= enemy.visionRange && hasLineOfSight(enemy.x, enemy.y);
+    const hasSight = hasLineOfSight(enemy.x, enemy.y);
+    const seesPlayer = distance <= enemy.visionRange && hasSight;
     if (aiMode) {
       aiMode.classList.toggle("is-destroyed", !enemy.active);
       aiMode.innerHTML = enemy.active ? "<i></i> ACTIVO" : "<i></i> DERROTADO";
     }
     if (aiAction) aiAction.textContent = enemy.active ? enemy.decision : "DERROTADO";
     if (aiDistance) aiDistance.textContent = distance.toFixed(1) + " M";
-    if (aiVisibility) aiVisibility.textContent = seesPlayer ? "SÍ · VISIBLE" : "NO · SIN DETECCIÓN";
+    if (aiVisibility) aiVisibility.textContent = hasLineOfSight(enemy.x, enemy.y) ? "DESPEJADA" : "BLOQUEADA";
     if (playerReloadInput) playerReloadInput.textContent = combat.reloading ? "SÍ · RECARGANDO" : "NO";
     if (aiHealthValue) aiHealthValue.textContent = Math.ceil(enemy.health) + " / " + enemy.maxHealth;
     if (aiHealthMeter) aiHealthMeter.style.width = Math.max(0, enemy.health / enemy.maxHealth * 100) + "%";
@@ -977,7 +978,7 @@
     }
 
     enemy.mode="patrol";
-    recordEnemyDecision("PATRULLAR","No tengo línea de visión del jugador; vuelvo a recorrer mi zona.");
+    recordEnemyDecision("PATRULLAR","No detecto al jugador: está fuera del radio de 8,5 m o un obstáculo bloquea la visión; sigo patrullando.");
     const patrolGoal=PATROL_POINTS[enemy.patrolIndex];
     if (Math.hypot(patrolGoal.x-enemy.x,patrolGoal.y-enemy.y)<.25) {
       enemy.patrolIndex=(enemy.patrolIndex+1)%PATROL_POINTS.length;
