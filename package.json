@@ -1,0 +1,14 @@
+{
+  "name": "demon-protocol",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Retro FPS prototype with a rule-based tactical opponent.",
+  "scripts": {
+    "check:syntax": "node --check game.js && node --check tests.js && node --check scripts/validate.js",
+    "check:project": "node scripts/validate.js",
+    "test": "npm run check:syntax && npm run check:project"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
