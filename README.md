@@ -73,22 +73,23 @@ Los villanos persiguen al jugador hasta tener línea de visión y entonces le la
 
 ## Cómo se comporta el jefe y sus refuerzos
 
-| Dificultad | Salud enemiga | Daño por ataque | Intervalo de ataque | Detección | Velocidad |
+| Dificultad | Salud del jefe | Salud del villano | Daño por objeto | Lanzamiento cada | Nuevo villano cada |
 |---|---:|---:|---:|---:|---:|
-| **Cadete** | 180 HP | 5 HP | 1,55 s | 7,2 m | 0,88× |
-| **Operativo** | 260 HP | 8 HP | 1,30 s | 8,5 m | 1,00× |
-| **Pesadilla** | 360 HP | 12 HP | 1,05 s | 10,0 m | 1,16× |
+| **Cadete** | 180 HP | 28 HP | 4 HP | 2,8 s | 14 s |
+| **Operativo** | 260 HP | 34 HP | 6 HP | 2,45 s | 10 s |
+| **Pesadilla** | 360 HP | 40 HP | 8 HP | 2,1 s | 7 s |
 
-El jefe evalúa la ruta disponible y la posición del jugador para alejarse continuamente. Los refuerzos evalúan distancia y línea de visión para perseguir o lanzar objetos.
+El jefe no ataca directamente. Su regla principal es **HUIR**: calcula rutas por las zonas transitables y se mantiene alejado del jugador mientras su reloj de generación crea nuevos villanos. Los villanos aparecen preferentemente cerca del jefe y respetan el límite de hostiles simultáneos.
 
-| Condición | Sugerencia | Explicación |
+Los villanos persiguen al jugador cuando no tienen línea de visión. Cuando lo tienen dentro de su alcance de 7,2 m, dejan de acercarse y le lanzan objetos. Los objetos son visibles, avanzan por el mapa, se detienen al chocar con paredes y hacen daño al impactar.
+
+| Condición | Acción | Explicación |
 |---|---|---|
-| El jugador está fuera del radio de detección de 8,5 m o no está visible | **PATRULLAR** | No detecta al jugador y vuelve a recorrer su zona. |
-| Lo detecta, está a más de 3,15 m y no está recargando | **PERSEGUIR** | Calcula una ruta por celdas transitables para acercarse. |
-| Está a 3,15 m o menos y ve al jugador | **ATACAR** | En Operativo causa 8 HP cada 1,3 s; el daño y el intervalo varían según la dificultad. |
-| El jugador está recargando y se encuentra a 4,15 m o menos | **ATACAR** | El alcance de ataque aumenta durante la recarga. |
-| Su salud es igual o inferior al 40% de su máximo y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
-| La salud del hostil llega a cero | **ELIMINADO** | Suma 100 puntos; la misión continúa y pueden aparecer más refuerzos. |
+| El jefe sigue activo | **HUIR** | Evita el combate directo y busca aumentar la distancia con el jugador. |
+| El jefe sigue activo y hay espacio bajo el límite de hostiles | **GENERAR VILLANO** | Aparece un nuevo refuerzo después del intervalo de la dificultad. |
+| Un villano no tiene línea de visión o está fuera de alcance | **PERSEGUIR** | Calcula una ruta por celdas transitables para acercarse. |
+| Un villano ve al jugador dentro de 7,2 m | **LANZAR OBJETO** | Ataca a distancia con daño y cadencia definidos por la dificultad. |
+| La salud del jefe llega a cero | **GENERACIÓN DETENIDA** | No aparecen más villanos; los que ya estaban activos siguen atacando. |
 
 Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 8 disparos con reserva infinita; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
 
