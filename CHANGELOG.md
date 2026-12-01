@@ -1,5 +1,15 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.6.0 — BUILD 016
+
+### Rendimiento
+- Los sprites de demonios y objetivos se dibujan con una sola llamada, conservando la oclusión con paredes mediante una máscara de recorte basada en el z-buffer.
+- Se elimina el filtro gráfico costoso durante el destello de impacto y se limita el tamaño de los sprites cercanos.
+- La cámara/proyección se calcula una vez por fotograma y se reutiliza en partículas, demonios, objetivos y proyectiles.
+- Se reduce la cantidad de rayos y se limita la resolución interna a 1,5× DPR para evitar renderizar píxeles innecesarios.
+- El HUD se actualiza a 10 Hz y la página principal omite los cálculos del panel de IA que no está presente.
+- La selección del objetivo al disparar evita cálculos angulares innecesarios.
+
 ## 1.5.0 — BUILD 015
 
 ### Jefe y combate
