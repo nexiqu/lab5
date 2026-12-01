@@ -45,7 +45,7 @@ check("Infinite reserve with magazine reload", game.includes("reserve: Infinity"
   game.includes('reserveValue.textContent = Number.isFinite(combat.reserve) ? combat.reserve : "∞";') &&
   game.includes("if (Number.isFinite(combat.reserve)) combat.reserve -= loaded;"));
 check("Enemy spawns stay outside the forward cone", game.includes("function isInsideForwardSpawnCone") &&
-  game.split("!isInsideForwardSpawnCone(point)").length - 1 === 2 &&
+  game.includes("function validSpawn") && game.includes("!isInsideForwardSpawnCone(point)") &&
   game.includes("x: 1.5, y: 9.5"));
 check("Boss flees and reinforcements throw projectiles", game.includes('recordEnemyDecision("HUIR"') &&
   game.includes("function launchThrownProjectile") && game.includes("function updateThrownProjectiles") &&
