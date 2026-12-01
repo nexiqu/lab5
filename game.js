@@ -52,6 +52,9 @@
   const aiHealthMeter = $("ai-health-meter");
   const aiReason = $("ai-reason");
   const aiLog = $("ai-log");
+  const playerAdviceTitle = $("player-advice-title");
+  const playerAdviceReason = $("player-advice-reason");
+  const playerAdvicePanel = playerAdviceTitle?.closest(".player-advice");
 
   if (![menuScreen, gameScreen, startButton, canvas].every(Boolean)) {
     console.error("DEMON PROTOCOL: faltan elementos necesarios de la interfaz.");
@@ -1854,7 +1857,52 @@
     updateAIPanel();
   }
 
+  function updatePlayerAdvice() {
+    if (!playerAdviceTitle || !playerAdviceReason) return;
+    const hostiles = activeEnemies().length;
+    let title = "PRESIONA AL JEFE";
+    let reason = "El jefe sigue activo. Busca una línea de tiro y dispara cuando esté a tu alcance.";
+    let level = "info";
+
+    if (player.health <= 30) {
+      title = "PRIORIZA SOBREVIVIR";
+      reason = "Tu salud es crítica. Muévete para evitar los ataques y busca espacio antes de continuar.";
+      level = "critical";
+    } else if (combat.keyCollected) {
+      title = "DIRÍGETE A LA SALIDA";
+      reason = "Ya tienes la llave. Alcanza la puerta de extracción para completar la misión.";
+      level = "success";
+    } else if (droppedKeyPosition && !combat.keyCollected) {
+      title = "RECOGE LA LLAVE";
+      reason = "El jefe cayó y dejó la llave en el suelo. Acércate a su ubicación para desbloquear la salida.";
+      level = "success";
+    } else if (combat.ammo === 0 && !combat.reloading) {
+      title = "RECARGA";
+      reason = "Tu cargador está vacío. Presiona R o usa el botón RECARGAR antes de volver a disparar.";
+      level = "warning";
+    } else if (combat.ammo <= 2 && !combat.reloading) {
+      title = "ADMINISTRA TU MUNICIÓN";
+      reason = "Te quedan pocas balas en el cargador. Recarga en un momento seguro.";
+      level = "warning";
+    } else if (hostiles >= 3) {
+      title = "EVITA QUEDAR RODEADO";
+      reason = "Hay varios hostiles activos. Mantente en movimiento y evita quedarte entre ellos.";
+      level = "warning";
+    } else if (!enemy.active && hostiles > 0) {
+      title = "ELIMINA LOS REFUERZOS";
+      reason = "El jefe fue derrotado, pero los enemigos que ya invocó siguen activos.";
+    } else if (enemy.active && !hasLineOfSight(enemy.x, enemy.y)) {
+      title = "BUSCA LÍNEA DE TIRO";
+      reason = "Un obstáculo bloquea la visión del jefe. Cambia de posición para poder apuntar.";
+    }
+
+    playerAdviceTitle.textContent = title;
+    playerAdviceReason.textContent = reason;
+    if (playerAdvicePanel) playerAdvicePanel.dataset.level = level;
+  }
+
   function updateAIPanel() {
+    updatePlayerAdvice();
     if (!aiMode && !aiAction && !aiDistance && !aiVisibility && !playerReloadInput &&
         !aiHealthValue && !aiHealthMeter && !aiReason && !aiLog) return;
     const distance = Math.hypot(enemy.x - player.x, enemy.y - player.y);
