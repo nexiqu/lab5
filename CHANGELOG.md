@@ -1,5 +1,15 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.3.0 — BUILD 013
+
+### Gráficos y atmósfera
+- Texturas industriales 128×128 con cuatro variantes: paneles de energía, advertencias, rejillas de ventilación y módulos de control.
+- Iluminación ambiental en techo y suelo, vigas, losas, sombreado por distancia y viñeta cinematográfica.
+- Partículas de polvo, resplandor de zonas peligrosas, llave y puerta de extracción con iluminación animada.
+- Sprite del demonio aumentado a 128×160 con armadura, espinas, costillas, garras y núcleo luminoso.
+- Mira holográfica y detalles mecanizados del arma; minimapa, HUD y paneles con nuevo acabado metálico.
+- Caché PWA actualizada a v4.
+
 ## 1.2.0 — BUILD 012
 
 ### Jefe y condición de victoria
