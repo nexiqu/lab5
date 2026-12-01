@@ -285,3 +285,16 @@ kbd { display: inline-grid; min-width: 17px; height: 17px; place-items: center; 
   .touch-controls button { min-width:36px; min-height:34px; }
   .touch-actions button { min-width:58px; font-size:8px; }
 }
+
+
+/* BUILD 010 — PWA, estado de conexión y récord persistente. */
+.topbar-meta { display:flex; align-items:center; gap:14px; }
+.connection-status { color:#8dce91; font:8px Consolas,monospace; letter-spacing:.12em; }
+.connection-status::before { content:""; display:inline-block; width:6px; height:6px; margin-right:6px; border-radius:50%; background:#8dce91; box-shadow:0 0 8px rgba(141,206,145,.45); }
+.connection-status.is-offline { color:#e2b66f; }
+.connection-status.is-offline::before { background:#e2b66f; box-shadow:0 0 8px rgba(226,182,111,.35); }
+.hud-extra:last-child .hud-value { color:#e2c98c; }
+@media (max-width:560px) {
+  .topbar-meta { align-items:flex-end; flex-direction:column; gap:5px; }
+  .connection-status { font-size:7px; }
+}
