@@ -2,245 +2,108 @@
 
 **Laboratorio 5 — Proyecto 3 | Oponente de juego controlado por reglas**
 
-DEMON PROTOCOL es la propuesta de un mini *first-person shooter* (FPS) retro, inspirado en los shooters clásicos de los años noventa. El jugador debe sobrevivir en una arena mientras se enfrenta a un enemigo controlado por la aplicación.
+DEMON PROTOCOL es un prototipo de *first-person shooter* (FPS) retro para navegador. El jugador recorre una arena y se enfrenta a un oponente que observa variables de la partida, elige una acción mediante reglas explícitas y muestra por qué la eligió.
 
-El objetivo académico no es recrear DOOM completo, sino construir una experiencia pequeña en la que se pueda observar, probar y explicar cómo un oponente toma decisiones mediante reglas.
+El objetivo académico es hacer visible y comprobable una decisión automática, no recrear DOOM completo. La simulación utiliza datos inventados, no necesita APIs, claves ni servicios de pago y no interviene en decisiones reales de salud, trabajo, dinero o castigos.
 
-> **Estado del proyecto:** Partes 1 a 6 implementadas en el repositorio. La Parte 6 incorpora una suite de pruebas reproducibles en `tests.html` y `tests.js`; el modo de escenarios controlados sólo se activa en esa página y no altera la experiencia normal del juego.
+## Estado de entrega
 
-## Estado actual: Partes 1 a 6
+**Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, oponente basado en reglas, mejoras visuales, una suite de nueve pruebas y una interfaz que separa las cuatro partes solicitadas en la pantalla: entrada, sugerencia, explicación y límite/decisión humana.
 
-### Parte 1 — estructura inicial
+> **Validación:** las nueve pruebas aprobaron en una ejecución del motor y la suite dentro de un entorno DOM/Canvas simulado. Esto no sustituye la comprobación visual en un navegador ni las capturas reales que deben añadirse a la tarjeta oficial del Laboratorio 5.
 
-- `index.html`: estructura de la página, menú inicial, área de juego, HUD y estado de desarrollo.
-- `style.css`: identidad visual retro y diseño adaptable.
-- `game.js`: estado del prototipo y navegación entre el menú y la pantalla de juego.
+## Las cuatro partes de la pantalla
 
-### Parte 2 — perspectiva FPS y movimiento
+| Parte | Qué muestra DEMON PROTOCOL |
+|---|---|
+| **Entrada** | Distancia entre jugador y enemigo, salud del oponente, línea de visión y estado de recarga del jugador. |
+| **Sugerencia** | La acción que el oponente elige: PATRULLAR, PERSEGUIR, ATACAR o RETIRARSE. |
+| **Por qué** | Una explicación textual de la condición que activó esa acción; el panel también guarda un historial reciente. |
+| **Límite y quién decide** | El oponente sólo evalúa las variables programadas. El jugador decide cómo responder: moverse, atacar, recargar, ignorar la sugerencia o salir de la arena. |
 
-La arena utiliza **raycasting 2.5D** para proyectar paredes en perspectiva. Incluye mapa de celdas, movimiento hacia delante y atrás, desplazamiento lateral, giro de cámara y colisiones con paredes.
+## Cómo decide el oponente
 
-### Parte 3 — sistema de combate
+El oponente revisa la distancia, la línea de visión, su propia salud y si el jugador está recargando. Las reglas principales son:
 
-Se incorporó un sistema básico de combate de práctica:
+| Condición | Sugerencia | Explicación |
+|---|---|---|
+| El jugador está fuera del radio de detección de 8,5 m o no está visible | **PATRULLAR** | No detecta al jugador y vuelve a recorrer su zona. |
+| Lo detecta, está a más de 3,15 m y no está recargando | **PERSEGUIR** | Calcula una ruta por celdas transitables para acercarse. |
+| Está a 3,15 m o menos y ve al jugador | **ATACAR** | Intenta causar 8 HP de daño cada 1,3 s. |
+| El jugador está recargando y se encuentra a 4,15 m o menos | **ATACAR** | El alcance de ataque aumenta durante la recarga. |
+| Tiene 24 HP o menos y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
+| La salud del oponente llega a cero | **DERROTADO** | La partida finaliza con una pantalla de victoria. |
 
-- **Disparo hitscan:** la acción de disparar comprueba si el centro de la mira apunta a un objetivo visible y dentro de la línea de visión.
-- **Objetivos estáticos:** hay tres objetivos de entrenamiento; cada uno soporta tres impactos antes de desaparecer.
-- **Arma y efecto de disparo:** se dibuja un arma provisional en pantalla y un destello al disparar.
-- **Munición:** cargador de 8 disparos y reserva inicial de 32.
-- **Recarga:** presiona R; la recarga tarda aproximadamente 1,05 segundos.
-- **Salud del jugador:** comienza con 100 HP.
-- **Zonas peligrosas:** dos áreas marcadas en rojo causan daño mientras el jugador permanezca sobre ellas.
-- **Derrota y reinicio:** al llegar a 0 HP, la simulación termina; presiona Enter para reiniciar.
+Cada disparo acertado del jugador resta 10 HP al enemigo. El jugador comienza con 100 HP y un cargador de 8 disparos, con 32 de reserva. La recarga dura 1,05 s.
 
-**Controles**
+## Tres pruebas guardadas
+
+Estas entradas se pueden repetir para comprobar la decisión esperada:
+
+| Prueba | Entrada | Sugerencia esperada |
+|---|---|---|
+| **1. Detección** | Distancia 9,0 m; fuera del radio de 8,5 m; enemigo con 60 HP; jugador no recargando. | **PATRULLAR** |
+| **2. Cambio de una condición** | Distancia 3,8 m; línea de visión sí; enemigo con 60 HP. Primero jugador no recargando; después se cambia únicamente a recargando. | **PERSEGUIR** sin recarga; **ATACAR** con recarga. |
+| **3. Salud baja** | Distancia 2,0 m; línea de visión sí; enemigo con 24 HP; jugador no recargando. | **RETIRARSE** |
+
+En la segunda prueba se mantiene la distancia, la salud del oponente y la línea de visión. La única condición que cambia es el estado de recarga del jugador. El alcance de ataque pasa de 3,15 m a 4,15 m, por lo que a 3,8 m la sugerencia cambia de PERSEGUIR a ATACAR.
+
+## Suite de pruebas
+
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 9 PRUEBAS**.
+
+1. Entrada y variables visibles en el panel.
+2. Patrullaje fuera del radio de detección.
+3. Persecución cuando detecta al jugador.
+4. Cambio de una sola condición (recarga).
+5. Retirada con salud crítica.
+6. Rechazo de disparo sin munición.
+7. Disparo válido: consume una bala y resta 10 HP.
+8. Repetición del mismo escenario: conserva decisión y explicación.
+9. Recarga: completa el cargador y descuenta la reserva correspondiente.
+
+El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «SIN MUNICIÓN: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
+
+El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal.
+
+## Caso obligatorio del filtro de spam (clases 23 y 24)
+
+El mensaje es **«¡Oferta urgente! Últimos boletos»**. El filtro cuenta estas señales: «¡!» como una señal conjunta, «oferta» como otra y «urgente» como otra. En total hay **3 señales**. Como la regla entrenada es «spam si tiene 3 señales o más», el modelo predice **SPAM**.
+
+No se puede confiar por completo en esa predicción aunque el modelo supere a la línea base: en la prueba de la Clase 24 se equivocó en 3 de 10 mensajes, frente a 5 errores de la línea base «nunca es spam». Eso significa que todavía cometió errores en el 30 % de esa muestra. Además, el conteo de palabras y signos no entiende el contexto: este mensaje anuncia un festival al que la persona sí quiere ir. El filtro puede producir un falso positivo y ocultar un aviso legítimo. Ganarle a la línea base no garantiza que una predicción individual sea correcta ni demuestra cómo funcionará con todos los mensajes futuros.
+
+## Personas afectadas y límites
+
+La persona afectada directamente es quien juega. Si el oponente interpreta mal la situación, puede atacar o retirarse en un momento poco útil y hacer que la partida parezca injusta o frustrante. El jugador conserva el control de sus movimientos, disparos, recarga y salida de la arena.
+
+El sistema no comprende intenciones, no conoce el contexto fuera de las variables que recibe y no aprende de las partidas. Sólo ejecuta reglas programadas. Antes de confiar más en su comportamiento habría que probar muchos más casos: límites exactos de distancia, obstáculos que bloquean la visión, combinaciones de salud y recarga, tiempos de ataque, reinicios y diferentes tamaños de pantalla. También se debe volver a ejecutar la suite en el navegador elegido para la entrega.
+
+## Controles
 
 | Tecla / acción | Función |
 |---|---|
 | W / S | Avanzar / retroceder |
 | A / D | Desplazarse lateralmente |
-| Flecha izquierda / derecha | Girar la cámara |
+| Flechas izquierda / derecha | Girar la cámara |
 | Shift | Caminar más rápido |
-| Espacio o clic izquierdo sobre la arena | Disparar |
+| Espacio o clic izquierdo | Disparar |
 | R | Recargar |
 | Esc | Volver al menú |
-| Enter (tras la derrota) | Reiniciar la práctica |
+| Enter después de terminar | Reiniciar la simulación |
 
-**Cómo probar:** abre `index.html` en un navegador, entra a la arena, acércate a un objetivo y alinea la mira en el centro antes de disparar. Dispara tres veces para destruirlo. Usa R para recargar. Camina sobre una zona roja para comprobar la pérdida de salud. Al llegar a 0 HP puedes reiniciar con Enter.
+## Archivos
 
-**Límite de la Parte 3:** sus objetivos de práctica siguen siendo estáticos. La conducta dinámica del oponente se incorpora en la Parte 4.
+- `index.html`: interfaz del juego y panel de decisión.
+- `style.css`: interfaz adaptable y estilo visual retro.
+- `game.js`: raycasting, movimiento, combate y reglas del oponente.
+- `tests.html` y `tests.js`: entorno y batería de pruebas reproducibles.
+- `LAB5-CARD-GUIDE.md`: respuestas redactadas para trasladar a la tarjeta oficial.
 
+## Preparación de la tarjeta oficial
 
+La tarjeta del Laboratorio 5 se completa en el [editor oficial de la tarjeta](https://cursos-202610-estudiantes.pavel-alba.chatgpt.site/cursos/cmp1001/recorrido/recursos/lab5/tarjeta-laboratorio-5.html). Debe incluir las dos capturas tomadas en el navegador: (1) entrada válida con sugerencia, explicación, límite y quién decide; (2) comparación donde cambia una sola condición. También debe incluir la entrada inválida, la repetición de una prueba guardada, la respuesta del filtro de spam y las personas afectadas.
 
-### Parte 4 — oponente controlado por reglas
-
-Se añadió un demonio que actúa como oponente del jugador. No utiliza servicios externos ni una API: sus acciones se seleccionan mediante condiciones programadas y observables. Al iniciar está fuera de su radio de detección (8,5 m), por lo que comienza patrullando; al acercarte y entrar en su campo de visión, te detecta.
-
-**Información que utiliza**
-- Distancia entre jugador y enemigo.
-- Línea de visión calculada usando el mapa.
-- Salud actual del enemigo.
-- Estado de recarga del jugador.
-- Distancia de ataque y tiempos de espera entre ataques.
-
-**Acciones y reglas**
-
-| Situación observada | Acción | Explicación |
-|---|---|---|
-| No detecta al jugador | Patrullar | No tiene línea de visión; continúa recorriendo su zona. |
-| Detecta al jugador, pero está lejos | Perseguir | Calcula una ruta por celdas libres para acercarse. |
-| Jugador a 3,15 m o menos y visible | Atacar | Intenta causar 8 HP de daño; el ataque tiene un intervalo de 1,3 s. Si el jugador está recargando, el alcance de ataque aumenta a 4,15 m. |
-| Salud del enemigo igual o inferior a 24 HP y jugador visible | Retirarse | Busca una celda transitable más alejada del jugador y retrocede durante un periodo limitado. |
-| Salud del enemigo llega a cero | Derrotado | La simulación termina con una pantalla de victoria. |
-
-**Panel táctico:** el panel «Análisis del oponente» muestra estado, distancia, salud, explicación de la decisión y un historial reciente.
-
-**Cómo probar la Parte 4**
-1. Entra a la arena y observa el panel. El enemigo comienza patrullando.
-2. Avanza hacia el enemigo: al entrar en su radio de detección de 8,5 m y mantener línea de visión debe cambiar de «PATRULLAR» a «PERSEGUIR».
-3. Espera a que se acerque: a 3,15 m o menos y con línea de visión debe cambiar a «ATACAR» y reducir la salud del jugador en 8 HP por ataque. Si recargas dentro de 4,15 m, puede aprovechar ese momento para atacar.
-4. Dispara al enemigo cuando esté en la mira: cada impacto resta 10 HP. Al quedar con 24 HP o menos, si detecta al jugador, debe retirarse.
-5. Reduce su salud a cero para completar la arena. Enter reinicia la simulación.
-
-**Pruebas manuales reproducibles para el laboratorio**
-- **Prueba válida:** enemigo visible, a más de 4,15 m y con salud superior a 24 HP → «PERSEGUIR».
-- **Cambio de una condición:** mantén la distancia (por ejemplo, 3,8 m), salud y línea de visión; cambia únicamente el estado de recarga del jugador de no recargando a recargando → la decisión cambia de «PERSEGUIR» a «ATACAR».
-- **Otra condición:** reduce la salud del enemigo a 24 HP o menos, manteniendo al jugador visible → «RETIRARSE».
-- **Repetición:** reinicia la simulación y repite el escenario inicial; debe volver a patrullar y después perseguir al detectar al jugador.
-
-Los escenarios anteriores describen el comportamiento esperado; las capturas y los resultados finales deben obtenerse ejecutando el juego y documentarse en la tarjeta del laboratorio.
-
-
-
-### Parte 5 — mejoras visuales y animación
-
-Esta etapa mejora la presentación sin cambiar las reglas de decisión del enemigo.
-
-- **Paredes industriales:** texturas procedurales de paneles metálicos, pernos, nervaduras y luces; se proyectan por columnas usando el raycasting.
-- **Suelo:** juntas y líneas en perspectiva para reforzar la profundidad de la arena.
-- **Demonio animado:** sprites dibujados por código con poses de reposo, desplazamiento y ataque; el ciclo cambia según el comportamiento actual.
-- **Daño al enemigo:** destello visual cuando recibe un impacto y barra de salud más visible.
-- **Arma en primera persona:** modelo geométrico más detallado, con manos, cañón, mira, cargador, marcas de desgaste y destello de disparo.
-- **Movimiento del arma:** balanceo al caminar, retroceso al disparar y giro durante la recarga.
-- **Daño al jugador:** breve viñeta roja en los bordes de la pantalla al recibir daño.
-- **Interfaz:** nuevos acabados del HUD y del panel táctico, y avance visual del proyecto a la Parte 5.
-
-**Cómo probar:** abre el juego en el navegador y entra a la arena. Gira y camina para observar el relieve de las paredes y el movimiento del arma. Acércate al demonio para ver sus distintas poses; dispara para comprobar el destello y la reacción al impacto; deja que ataque para observar la viñeta roja. Recarga con R para ver la animación del arma.
-
-Los recursos visuales de esta etapa se generan mediante Canvas y CSS; no requieren descargar imágenes ni conectarse a servicios externos.
-
-### Parte 6 — evaluación y pruebas reproducibles
-
-Se incorporó una página independiente para probar el comportamiento del oponente sin depender de movimientos manuales ni de esperar a que la partida llegue a una situación concreta.
-
-**Archivos**
-- `tests.html`: interfaz de la batería de pruebas.
-- `tests.js`: ejecuta los casos, compara los resultados esperados y muestra el detalle de cada prueba.
-- `game.js`: expone métodos de configuración determinista únicamente cuando se carga desde `tests.html` (modo de prueba). La página principal no habilita esos métodos y conserva el comportamiento normal.
-
-**Pruebas incluidas**
-1. El enemigo patrulla cuando el jugador está fuera del radio de detección.
-2. El enemigo persigue cuando detecta al jugador, pero aún no puede atacar.
-3. Se modifica una sola condición —la recarga del jugador— manteniendo la distancia en 3,8 m: la decisión debe pasar de perseguir a atacar.
-4. El enemigo se retira cuando su salud llega a 24 HP y ve al jugador.
-5. El disparo sin munición se rechaza y no reduce el cargador.
-6. Un disparo válido consume una bala y resta 10 HP al enemigo.
-7. La repetición del mismo escenario genera la misma decisión y explicación.
-8. La recarga restaura el cargador y descuenta la reserva correspondiente.
-
-**Cómo ejecutar**
-1. Abre `tests.html` en un navegador moderno (también está enlazado desde el pie de la página principal).
-2. Presiona **EJECUTAR LAS 8 PRUEBAS**.
-3. Revisa el resultado individual de cada caso y el resumen final.
-4. Para la entrega, toma una captura de la página con el resumen de resultados y otra del juego mostrando el panel táctico.
-
-La suite prepara escenarios con coordenadas y valores explícitos, pero no sustituye la inspección visual del videojuego en el navegador. En una ejecución del motor y de `tests.js` dentro de un entorno DOM/Canvas simulado, los **8 de 8 casos aprobaron**. Esta comprobación no equivale a una inspección visual real; las pruebas deben volver a ejecutarse en el navegador usado para la entrega y acompañarse de capturas.
-
-## Objetivo
-
-Crear un juego de navegador en el que el enemigo evalúe el estado de la partida y seleccione una acción. La aplicación debe explicar qué condición produjo cada decisión para que el comportamiento pueda comprobarse con pruebas reproducibles.
-
-## Idea de juego
-
-- Vista en primera persona, con estética retro de ciencia ficción.
-- Una arena pequeña y un enemigo controlado por la aplicación.
-- El jugador puede moverse y disparar.
-- El jugador y el enemigo tienen puntos de vida.
-- El arma tiene munición limitada.
-- El enemigo puede **atacar**, **acercarse** o **defenderse**.
-- Un panel de análisis muestra la decisión del enemigo y la razón que la activó.
-
-## ¿Cómo decide el enemigo?
-
-La primera versión utilizará un sistema de reglas explícitas, no una API ni un servicio externo. En cada ciclo de decisión, el enemigo revisará variables del juego, como:
-
-- Distancia y línea de visión entre jugador y enemigo.
-- Puntos de vida del enemigo.
-- Estado de recarga del jugador.
-- Estado de la partida y temporizadores de ataque o retirada.
-
-### Reglas iniciales propuestas
-
-| Condición observada | Acción del enemigo | Explicación que verá el jugador |
-|---|---|---|
-| El jugador está dentro del rango de ataque | Atacar | «El jugador está dentro del rango de ataque». |
-| El jugador está fuera del rango de ataque, pero visible | Perseguir | «Detecté al jugador; calculo una ruta libre para acercarme». |
-| El enemigo tiene 24 HP o menos y ve al jugador | Retirarse | «Mi salud es baja; busco distancia para protegerme». |
-| El jugador está recargando y el enemigo puede atacar | Atacar | «El jugador está recargando y no puede disparar en este momento». |
-
-Las reglas tendrán un orden de prioridad definido para resolver situaciones en las que más de una condición sea verdadera. Los valores exactos (por ejemplo, el rango de ataque y el umbral de poca vida) se fijarán en el código y se documentarán para poder probarlos.
-
-## Entradas y validación
-
-**Entradas válidas previstas**
-- Movimiento permitido dentro de la arena.
-- Disparo cuando el jugador tiene munición.
-- Recarga cuando corresponda.
-
-**Entradas inválidas previstas**
-- Disparar cuando no queda munición.
-- Ejecutar una acción no reconocida o no permitida.
-- Intentar una acción incompatible con el estado actual del juego.
-
-Ante una entrada inválida, el juego mostrará un aviso claro, no aplicará una acción imposible y conservará un estado consistente.
-
-## Plan de pruebas del Laboratorio 5
-
-La suite automatizada disponible en `tests.html` prepara los escenarios de forma determinista y muestra el resultado de cada comprobación. Además, antes de entregar se recomienda repetir las pruebas desde un navegador y conservar capturas de los resultados.
-
-| Prueba | Entrada / situación | Resultado esperado |
-|---|---|---|
-| 1. Entrada válida | Jugador dentro del rango y enemigo con vida suficiente | El enemigo ataca y explica que el jugador está dentro del rango. |
-| 2. Cambiar una condición | Mantener al jugador a 3,8 m y activar únicamente el estado de recarga | La decisión cambia de perseguir a atacar porque el alcance se amplía mientras el jugador recarga. |
-| 3. Entrada inválida | Intentar disparar sin munición | El juego muestra un aviso y no ejecuta el disparo. |
-| 4. Repetición | Restaurar exactamente el escenario de la prueba 1 | El enemigo vuelve a atacar por la misma regla. |
-
-Para la comparación de la prueba 2 se modificará **una sola condición**: el estado de recarga del jugador. La distancia (3,8 m), la salud del enemigo y la línea de visión se mantienen iguales; sólo cambia `reloading` de `false` a `true`.
-
-## Relación con los requisitos del laboratorio
-
-| Requisito | Cómo se abordará |
-|---|---|
-| Aplicación que decide | Oponente de juego controlado por reglas. |
-| Entrada válida | Acciones permitidas del jugador en la arena. |
-| Decisión y explicación | Acción elegida por el enemigo y condición que la activó. |
-| Cambio de una condición | Cambiar únicamente el estado de recarga, manteniendo distancia, salud y línea de visión. |
-| Entrada inválida | Disparo sin munición u otra acción no permitida; mostrar aviso y no ejecutar. |
-| Repetición de una prueba | La suite restaura el mismo escenario y compara decisión y explicación. |
-| Personas afectadas | Un comportamiento incorrecto puede frustrar al jugador o hacer que el combate sea injusto. |
-| Qué falta comprobar | Ejecutar la suite en el navegador de entrega, inspeccionar la experiencia visual y guardar las capturas solicitadas. |
-
-**Importante:** el caso del filtro de spam de las clases 23 y 24 también debe responderse en la tarjeta del Laboratorio 5. Es una parte obligatoria del laboratorio, aunque el proyecto sea un videojuego.
-
-## Alcance de la primera versión
-
-Para mantener el proyecto realizable, la primera versión se limitará a:
-
-1. Una arena.
-2. Un jugador.
-3. Un oponente controlado por reglas.
-4. Cuatro comportamientos: patrullar, perseguir, atacar y retirarse.
-5. Indicadores de vida y munición.
-6. Panel de explicación de decisiones.
-7. Validación de entradas.
-8. Escenarios de prueba reproducibles.
-
-## Tecnologías previstas
-
-- **HTML** para la estructura.
-- **CSS** para la interfaz y la estética retro.
-- **JavaScript** para el raycasting, el movimiento, las colisiones, el sistema de combate, los sprites procedurales y la lógica del oponente basada en reglas.
-- Ejecución local en un navegador, sin claves de API ni servicios de pago.
-
-## Impacto y límites
-
-El juego es una simulación de entretenimiento. El enemigo no comprende la situación como una persona: sigue las reglas programadas y sólo considera las variables que se hayan incluido. Por eso puede tomar decisiones repetitivas o inadecuadas cuando aparece una situación no contemplada.
-
-Antes de confiar en el comportamiento del oponente, habrá que probar diferentes distancias, niveles de vida, estados del jugador y combinaciones de condiciones, además de comprobar que las entradas inválidas no alteren la partida.
-
-## Autoría y entregables
-
-Este repositorio corresponde al proyecto del Laboratorio 5. La tarjeta PDF de entrega deberá incluir las capturas solicitadas, las explicaciones de las pruebas, el enlace a este repositorio público y el enlace al commit de la versión probada.
+**Entrega indicada por la consigna:** descargar un único PDF desde el editor oficial y subir únicamente ese PDF a la carpeta Laboratorio 5 de D2L. No subir el código, capturas sueltas ni un ZIP. El archivo `LAB5-CARD-GUIDE.md` es material de apoyo y no sustituye la tarjeta oficial.
 
 ---
 
