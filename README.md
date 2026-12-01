@@ -6,7 +6,7 @@ DEMON PROTOCOL es la propuesta de un mini *first-person shooter* (FPS) retro, in
 
 El objetivo académico no es recrear DOOM completo, sino construir una experiencia pequeña en la que se pueda observar, probar y explicar cómo un oponente toma decisiones mediante reglas.
 
-> **Estado del proyecto:** Partes 1, 2 y 3 implementadas en el repositorio. La Parte 3 añade disparo hitscan, objetivos estáticos de práctica, munición, recarga, salud del jugador y zonas ambientales peligrosas. El oponente que decide mediante reglas se desarrollará en la Parte 4.
+> **Estado del proyecto:** Partes 1, 2, 3 y 4 implementadas en el repositorio. La Parte 4 incorpora un oponente controlado por reglas: patrulla, detecta al jugador, lo persigue, ataca a corta distancia y se retira cuando su salud es baja. El panel táctico explica sus decisiones.
 
 ## Estado actual: Partes 1, 2 y 3
 
@@ -48,7 +48,47 @@ Se incorporó un sistema básico de combate de práctica:
 
 **Cómo probar:** abre `index.html` en un navegador, entra a la arena, acércate a un objetivo y alinea la mira en el centro antes de disparar. Dispara tres veces para destruirlo. Usa R para recargar. Camina sobre una zona roja para comprobar la pérdida de salud. Al llegar a 0 HP puedes reiniciar con Enter.
 
-**Límite importante:** los objetivos de esta parte son estáticos y no toman decisiones ni atacan al jugador. Las zonas peligrosas representan daño ambiental sencillo. El oponente que evalúa la situación y elige acciones mediante reglas corresponde a la Parte 4.
+**Límite de la Parte 3:** sus objetivos de práctica siguen siendo estáticos. La conducta dinámica del oponente se incorpora en la Parte 4.
+
+
+
+### Parte 4 — oponente controlado por reglas
+
+Se añadió un demonio que actúa como oponente del jugador. No utiliza servicios externos ni una API: sus acciones se seleccionan mediante condiciones programadas y observables.
+
+**Información que utiliza**
+- Distancia entre jugador y enemigo.
+- Línea de visión calculada usando el mapa.
+- Salud actual del enemigo.
+- Estado de recarga del jugador.
+- Distancia de ataque y tiempos de espera entre ataques.
+
+**Acciones y reglas**
+
+| Situación observada | Acción | Explicación |
+|---|---|---|
+| No detecta al jugador | Patrullar | No tiene línea de visión; continúa recorriendo su zona. |
+| Detecta al jugador, pero está lejos | Perseguir | Calcula una ruta por celdas libres para acercarse. |
+| Jugador dentro del alcance y visible | Atacar | Intenta causar 8 HP de daño; el ataque tiene un intervalo de 1,3 s. |
+| Salud del enemigo igual o inferior a 24 HP y jugador visible | Retirarse | Busca una celda transitable más alejada del jugador y retrocede durante un periodo limitado. |
+| Salud del enemigo llega a cero | Derrotado | La simulación termina con una pantalla de victoria. |
+
+**Panel táctico:** el panel «Análisis del oponente» muestra estado, distancia, salud, explicación de la decisión y un historial reciente.
+
+**Cómo probar la Parte 4**
+1. Entra a la arena y observa el panel. El enemigo comienza patrullando.
+2. Mantente en el pasillo visible: debe detectar al jugador y cambiar a «PERSEGUIR».
+3. Espera a que se acerque: a menos de 3,15 m y con línea de visión debe cambiar a «ATACAR» y reducir la salud del jugador en 8 HP por ataque.
+4. Dispara al enemigo cuando esté en la mira: cada impacto resta 10 HP. Al quedar con 24 HP o menos, si detecta al jugador, debe retirarse.
+5. Reduce su salud a cero para completar la arena. Enter reinicia la simulación.
+
+**Pruebas manuales reproducibles para el laboratorio**
+- **Prueba válida:** enemigo visible, a más de 3,15 m y con salud superior a 24 HP → «PERSEGUIR».
+- **Cambio de una condición:** mantén la distancia y salud, pero sitúa al jugador dentro de 3,15 m con línea de visión → «ATACAR».
+- **Otra condición:** reduce la salud del enemigo a 24 HP o menos, manteniendo al jugador visible → «RETIRARSE».
+- **Repetición:** reinicia la simulación y repite el escenario inicial; debe volver a patrullar y después perseguir al detectar al jugador.
+
+Los escenarios anteriores describen el comportamiento esperado; las capturas y los resultados finales deben obtenerse ejecutando el juego y documentarse en la tarjeta del laboratorio.
 
 ## Objetivo
 
@@ -68,18 +108,18 @@ Crear un juego de navegador en el que el enemigo evalúe el estado de la partida
 
 La primera versión utilizará un sistema de reglas explícitas, no una API ni un servicio externo. En cada ciclo de decisión, el enemigo revisará variables del juego, como:
 
-- Distancia entre el jugador y el enemigo.
+- Distancia y línea de visión entre jugador y enemigo.
 - Puntos de vida del enemigo.
-- Estado del jugador (por ejemplo, si está recargando).
-- Estado de la partida.
+- Estado de recarga del jugador.
+- Estado de la partida y temporizadores de ataque o retirada.
 
 ### Reglas iniciales propuestas
 
 | Condición observada | Acción del enemigo | Explicación que verá el jugador |
 |---|---|---|
 | El jugador está dentro del rango de ataque | Atacar | «El jugador está dentro del rango de ataque». |
-| El jugador está fuera del rango de ataque | Acercarse | «El jugador está demasiado lejos; voy a acercarme». |
-| El enemigo tiene poca vida | Defenderse | «Tengo poca vida; priorizo defenderme». |
+| El jugador está fuera del rango de ataque, pero visible | Perseguir | «Detecté al jugador; calculo una ruta libre para acercarme». |
+| El enemigo tiene 24 HP o menos y ve al jugador | Retirarse | «Mi salud es baja; busco distancia para protegerme». |
 | El jugador está recargando y el enemigo puede atacar | Atacar | «El jugador está recargando y no puede disparar en este momento». |
 
 Las reglas tendrán un orden de prioridad definido para resolver situaciones en las que más de una condición sea verdadera. Los valores exactos (por ejemplo, el rango de ataque y el umbral de poca vida) se fijarán en el código y se documentarán para poder probarlos.
@@ -132,8 +172,8 @@ Para mantener el proyecto realizable, la primera versión se limitará a:
 
 1. Una arena.
 2. Un jugador.
-3. Un tipo de enemigo.
-4. Tres acciones posibles del enemigo: atacar, acercarse y defenderse.
+3. Un oponente controlado por reglas.
+4. Cuatro comportamientos: patrullar, perseguir, atacar y retirarse.
 5. Indicadores de vida y munición.
 6. Panel de explicación de decisiones.
 7. Validación de entradas.
@@ -143,7 +183,7 @@ Para mantener el proyecto realizable, la primera versión se limitará a:
 
 - **HTML** para la estructura.
 - **CSS** para la interfaz y la estética retro.
-- **JavaScript** para el raycasting, el movimiento, las colisiones, el sistema de combate y la futura lógica del oponente.
+- **JavaScript** para el raycasting, el movimiento, las colisiones, el sistema de combate y la lógica del oponente basada en reglas.
 - Ejecución local en un navegador, sin claves de API ni servicios de pago.
 
 ## Impacto y límites
