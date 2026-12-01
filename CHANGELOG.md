@@ -1,5 +1,13 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.11.0 — BUILD 021
+
+### Sugerencias contextuales al jugador
+- Se añade un panel de sugerencias dentro de la partida, separado de la decisión automática del jefe.
+- Las recomendaciones se basan en salud, munición, cantidad de hostiles, llave y estado de la salida.
+- Cada sugerencia incluye una explicación breve y deja explícito que el jugador conserva la decisión final.
+- Se agregan dos pruebas deterministas para comprobar la sugerencia inicial y el cambio al agotarse la munición; la suite pasa de 30 a 32 escenarios.
+
 ## 1.10.0 — BUILD 020
 
 ### Renovación gráfica
