@@ -8,9 +8,9 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, tres niveles de dificultad, minimapa, pausa, control opcional por ratón, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA con caché offline y una suite de doce pruebas. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, tres niveles de dificultad, minimapa, pausa, control opcional por ratón, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA con caché offline y una suite de catorce pruebas. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
-> **Validación:** las once pruebas aprobaron en una ejecución del motor y la suite dentro de un entorno DOM/Canvas simulado. Esto no sustituye la comprobación visual en un navegador ni las capturas reales que deben añadirse a la tarjeta oficial del Laboratorio 5.
+> **Validación:** las doce pruebas aprobaron en una ejecución del motor y la suite dentro de un entorno DOM/Canvas simulado. Esto no sustituye la comprobación visual en un navegador ni las capturas reales que deben añadirse a la tarjeta oficial del Laboratorio 5.
 
 ### Parte 7 — integración y QA
 
@@ -31,7 +31,7 @@ La documentación y la guía de respuestas están en el repositorio. La versión
 - Puntuación por objetivos y por derrotar al oponente, récord persistente local y cronómetro de sesión.
 - Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
-- Suite ampliada a once pruebas, incluyendo cambios de dificultad.
+- Suite ampliada a catorce pruebas: lógica de IA, combate, validación, repetición, dificultad, victoria y récord local.
 
 ## Las cuatro partes de la pantalla
 
@@ -71,7 +71,7 @@ En la segunda prueba se mantiene la distancia, la salud del oponente y la línea
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 12 PRUEBAS**.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 14 PRUEBAS**. También puedes ejecutar `npm test` para validar sintaxis y coherencia estática antes de publicar.
 
 1. Entrada y variables visibles en el panel.
 2. Patrullaje fuera del radio de detección.
@@ -85,7 +85,7 @@ Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página princ
 
 El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «SIN MUNICIÓN: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
-El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal. Los controles de audio requieren una acción del usuario y se mantienen apagados por defecto. El control de ratón necesita un navegador que admita Pointer Lock y se activa explícitamente con el botón.
+El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal. Los controles de audio requieren una acción del usuario y se mantienen apagados por defecto. El control de ratón necesita un navegador que admita Pointer Lock y se activa explícitamente con el botón. El juego puede abrirse directamente como archivo, pero la instalación y el modo sin conexión del service worker requieren HTTPS o localhost y una primera carga completa.
 
 ## Caso obligatorio del filtro de spam (clases 23 y 24)
 
