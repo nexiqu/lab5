@@ -6,9 +6,9 @@ DEMON PROTOCOL es la propuesta de un mini *first-person shooter* (FPS) retro, in
 
 El objetivo académico no es recrear DOOM completo, sino construir una experiencia pequeña en la que se pueda observar, probar y explicar cómo un oponente toma decisiones mediante reglas.
 
-> **Estado del proyecto:** Partes 1 y 2 implementadas en el repositorio. La Parte 2 incorpora un escenario 2.5D por raycasting, movimiento en primera persona, giro de cámara y colisiones con paredes. El combate y el oponente todavía no están implementados.
+> **Estado del proyecto:** Partes 1, 2 y 3 implementadas en el repositorio. La Parte 3 añade disparo hitscan, objetivos estáticos de práctica, munición, recarga, salud del jugador y zonas ambientales peligrosas. El oponente que decide mediante reglas se desarrollará en la Parte 4.
 
-## Estado actual: Parte 1 y Parte 2
+## Estado actual: Partes 1, 2 y 3
 
 ### Parte 1 — estructura inicial
 
@@ -18,32 +18,37 @@ El objetivo académico no es recrear DOOM completo, sino construir una experienc
 
 ### Parte 2 — perspectiva FPS y movimiento
 
-La arena ahora utiliza **raycasting 2.5D** para proyectar las paredes del mapa en perspectiva desde la posición y dirección del jugador. Esta técnica crea una vista similar a los shooters clásicos sin requerir un motor 3D completo.
+La arena utiliza **raycasting 2.5D** para proyectar paredes en perspectiva. Incluye mapa de celdas, movimiento hacia delante y atrás, desplazamiento lateral, giro de cámara y colisiones con paredes.
 
-Incluye:
+### Parte 3 — sistema de combate
 
-- Mapa de celdas con paredes y pasillos.
-- Proyección de paredes mediante raycasting.
-- Suelo y techo con líneas de perspectiva.
-- Movimiento hacia delante y atrás.
-- Desplazamiento lateral.
-- Giro de cámara.
-- Colisiones para impedir que el jugador atraviese paredes.
-- Indicadores de posición y dirección.
+Se incorporó un sistema básico de combate de práctica:
+
+- **Disparo hitscan:** la acción de disparar comprueba si el centro de la mira apunta a un objetivo visible y dentro de la línea de visión.
+- **Objetivos estáticos:** hay tres objetivos de entrenamiento; cada uno soporta tres impactos antes de desaparecer.
+- **Arma y efecto de disparo:** se dibuja un arma provisional en pantalla y un destello al disparar.
+- **Munición:** cargador de 8 disparos y reserva inicial de 32.
+- **Recarga:** presiona R; la recarga tarda aproximadamente 1,05 segundos.
+- **Salud del jugador:** comienza con 100 HP.
+- **Zonas peligrosas:** dos áreas marcadas en rojo causan daño mientras el jugador permanezca sobre ellas.
+- **Derrota y reinicio:** al llegar a 0 HP, la simulación termina; presiona Enter para reiniciar.
 
 **Controles**
 
-| Tecla | Acción |
+| Tecla / acción | Función |
 |---|---|
 | W / S | Avanzar / retroceder |
 | A / D | Desplazarse lateralmente |
 | Flecha izquierda / derecha | Girar la cámara |
 | Shift | Caminar más rápido |
+| Espacio o clic izquierdo sobre la arena | Disparar |
+| R | Recargar |
 | Esc | Volver al menú |
+| Enter (tras la derrota) | Reiniciar la práctica |
 
-**Cómo probar:** abre `index.html` en un navegador, pulsa «Entrar a la arena» y utiliza el teclado para recorrer el mapa. Comprueba que el jugador puede girar, desplazarse y que las paredes bloquean el movimiento. Pulsa `Esc` para regresar al menú.
+**Cómo probar:** abre `index.html` en un navegador, entra a la arena, acércate a un objetivo y alinea la mira en el centro antes de disparar. Dispara tres veces para destruirlo. Usa R para recargar. Camina sobre una zona roja para comprobar la pérdida de salud. Al llegar a 0 HP puedes reiniciar con Enter.
 
-**Límites de esta versión:** todavía no hay disparos, armas, enemigos, sistema de vida ni inteligencia artificial. La vista es 2.5D por raycasting, no un entorno 3D poligonal.
+**Límite importante:** los objetivos de esta parte son estáticos y no toman decisiones ni atacan al jugador. Las zonas peligrosas representan daño ambiental sencillo. El oponente que evalúa la situación y elige acciones mediante reglas corresponde a la Parte 4.
 
 ## Objetivo
 
@@ -138,7 +143,7 @@ Para mantener el proyecto realizable, la primera versión se limitará a:
 
 - **HTML** para la estructura.
 - **CSS** para la interfaz y la estética retro.
-- **JavaScript** para el raycasting, el movimiento, las colisiones y la futura lógica del oponente.
+- **JavaScript** para el raycasting, el movimiento, las colisiones, el sistema de combate y la futura lógica del oponente.
 - Ejecución local en un navegador, sin claves de API ni servicios de pago.
 
 ## Impacto y límites
