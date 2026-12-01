@@ -109,9 +109,20 @@
       state = api.configureScenario({ playerX: 7.5, enemyHealth: 10, ammo: 1 });
       api.fireTestShot();
       state = api.getState();
-      check("12. Victoria y puntuación", state.combat.victory === true &&
-        state.score === 250 && state.enemy.active === false,
-        "Derrotar al oponente concede 250 puntos y finaliza la arena.");
+      check("12. Victoria, puntuación y récord", state.combat.victory === true &&
+        state.score === 250 && state.bestScore >= 250 && state.enemy.active === false,
+        "Derrotar al oponente suma 250 puntos, actualiza el récord local y finaliza la arena.");
+
+      let invalidScenarioRejected = false;
+      try { api.configureScenario({ playerX: NaN }); }
+      catch (error) { invalidScenarioRejected = error instanceof TypeError; }
+      check("13. Rechazo de escenario inválido", invalidScenarioRejected,
+        "Una coordenada no finita se rechaza antes de modificar el estado de la partida.");
+
+      const unknownDifficulty = api.setDifficulty("dificultad-inexistente");
+      check("14. Recuperación ante dificultad desconocida", unknownDifficulty.id === "operativo" &&
+        unknownDifficulty.enemyHealth === 60,
+        "Una opción de dificultad no reconocida vuelve al modo Operativo sin romper la simulación.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
