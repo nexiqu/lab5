@@ -7,6 +7,7 @@
 
 (() => {
   const $ = (id) => document.getElementById(id);
+  const TEST_MODE = document.documentElement?.dataset?.testMode === "true";
   const menuScreen = $("menu-screen");
   const gameScreen = $("game-screen");
   const startButton = $("start-button");
@@ -1226,7 +1227,7 @@
 
     if (!combat.defeated) {
       updatePlayer(deltaTime);
-      updateEnemy(deltaTime);
+      if (!TEST_MODE) updateEnemy(deltaTime);
     }
     combat.muzzleFlash = Math.max(0, combat.muzzleFlash - deltaTime);
     combat.damageFlash = Math.max(0, combat.damageFlash - deltaTime);
@@ -1285,8 +1286,8 @@
   window.addEventListener("keyup", handleKeyUp);
   window.addEventListener("blur", handleBlur);
 
-  window.DEMON_PROTOCOL = Object.freeze({
-    getState: () => ({
+  function getPublicState() {
+    return {
       screen: gameState.screen,
       running: gameState.running,
       player: { x: player.x, y: player.y, angle: player.angle, health: player.health },
@@ -1302,8 +1303,96 @@
         x: enemy.x, y: enemy.y, health: enemy.health, active: enemy.active, mode: enemy.mode,
         decision: enemy.decision, reason: enemy.reason
       },
-      targets: targets.map(({ x, y, health, active }) => ({ x, y, health, active }))
-    }),
+      targets: targets.map(({ x, y, health, active }) => ({ x, y, health, active })),
+      lastMessage: combatToast ? combatToast.textContent : ""
+    };
+  }
+
+  // API de escenarios deterministas disponible exclusivamente en tests.html.
+  function configureTestScenario(options = {}) {
+    if (!TEST_MODE) throw new Error("El modo de pruebas no está habilitado.");
+
+    const values = {
+      playerX: options.playerX ?? 1.5,
+      playerY: options.playerY ?? 1.5,
+      enemyX: options.enemyX ?? 10.5,
+      enemyY: options.enemyY ?? 1.5,
+      enemyHealth: options.enemyHealth ?? enemy.maxHealth,
+      ammo: options.ammo ?? MAGAZINE_SIZE,
+      reserve: options.reserve ?? 32,
+      reloading: Boolean(options.reloading),
+      attackCooldown: options.attackCooldown ?? 1
+    };
+
+    for (const [key, value] of Object.entries(values)) {
+      if (typeof value === "number" && !Number.isFinite(value)) {
+        throw new TypeError("Valor de escenario no válido: " + key);
+      }
+    }
+    if (!canOccupy(values.playerX, values.playerY) || !canOccupy(values.enemyX, values.enemyY)) {
+      throw new RangeError("El jugador y el enemigo deben estar en celdas transitables.");
+    }
+    if (Math.hypot(values.enemyX - values.playerX, values.enemyY - values.playerY) < 0.6) {
+      throw new RangeError("El jugador y el enemigo necesitan una distancia mínima de 0,6 m.");
+    }
+    if (values.enemyHealth < 1 || values.enemyHealth > enemy.maxHealth) {
+      throw new RangeError("La salud del enemigo debe estar entre 1 y " + enemy.maxHealth + " HP.");
+    }
+    if (!Number.isInteger(values.ammo) || values.ammo < 0 || values.ammo > MAGAZINE_SIZE) {
+      throw new RangeError("La munición del cargador debe ser un entero entre 0 y " + MAGAZINE_SIZE + ".");
+    }
+    if (!Number.isInteger(values.reserve) || values.reserve < 0) {
+      throw new RangeError("La reserva debe ser un entero igual o mayor que cero.");
+    }
+    if (typeof values.attackCooldown !== "number" || values.attackCooldown < 0) {
+      throw new RangeError("El tiempo de espera del ataque no puede ser negativo.");
+    }
+
+    if (!gameState.running) startGame();
+    resetRun();
+
+    player.x = values.playerX;
+    player.y = values.playerY;
+    player.angle = Math.atan2(values.enemyY - values.playerY, values.enemyX - values.playerX);
+    enemy.x = values.enemyX;
+    enemy.y = values.enemyY;
+    enemy.health = values.enemyHealth;
+    enemy.active = true;
+    enemy.attackCooldown = values.attackCooldown;
+    enemy.defenseCooldown = 0;
+    enemy.defenseTimer = 0;
+    enemy.defenseGoal = null;
+    enemy.pathTimer = 0;
+    enemy.pathStep = null;
+    enemy.decision = "PATRULLANDO";
+    enemy.reason = "Escenario de prueba preparado.";
+    combat.ammo = values.ammo;
+    combat.reserve = values.reserve;
+    combat.reloading = values.reloading;
+    combat.lastShot = -Infinity;
+
+    updateEnemy(0);
+    updateHud();
+    updateAIPanel();
+    renderScene();
+    return getPublicState();
+  }
+
+  function fireTestShot() {
+    if (!TEST_MODE) throw new Error("El modo de pruebas no está habilitado.");
+    combat.lastShot = -Infinity;
+    shoot();
+    return getPublicState();
+  }
+
+  const testingApi = TEST_MODE ? {
+    configureScenario: configureTestScenario,
+    fireTestShot
+  } : {};
+
+  window.DEMON_PROTOCOL = Object.freeze({
+    getState: getPublicState,
+    ...testingApi,
     start: startGame,
     returnToMenu,
     shoot,
