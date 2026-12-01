@@ -262,3 +262,26 @@ kbd { display: inline-grid; min-width: 17px; height: 17px; place-items: center; 
   .hud-value { font-size:10px; }
   .mini-map { width:76px; }
 }
+
+
+/* BUILD 009 — accesibilidad, controles táctiles y jerarquía de dificultad. */
+.ai-difficulty { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; color:#828d9c; font:8px Consolas,monospace; letter-spacing:.13em; }
+.ai-difficulty strong { color:#dfc18b; font-size:9px; }
+.touch-controls { display:none; align-items:center; justify-content:space-between; gap:18px; padding:10px 14px; background:linear-gradient(180deg,#111722,#0b1018); border-top:1px solid #252e3b; touch-action:none; user-select:none; }
+.touch-pad { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.touch-pad > div { display:flex; gap:4px; }
+.touch-controls button { min-width:42px; min-height:38px; border:1px solid #465264; border-radius:5px; color:#e8edf4; background:linear-gradient(180deg,#273140,#151d29); font:700 13px Consolas,monospace; touch-action:none; user-select:none; }
+.touch-actions { display:grid; grid-template-columns:repeat(2,minmax(66px,1fr)); gap:5px; }
+.touch-actions button { min-width:68px; padding:0 8px; font-size:9px; }
+.touch-actions button[data-action="shoot"] { border-color:#ff8174; color:white; background:linear-gradient(180deg,#e95a4c,#9e2e2c); }
+.touch-controls button:active { transform:translateY(1px); filter:brightness(1.25); }
+@media (max-width:760px), (pointer:coarse) {
+  .touch-controls { display:flex; }
+  .controls-hint { justify-content:flex-start; }
+  .controls-hint .utility-button { min-height:36px; }
+}
+@media (max-width:430px) {
+  .touch-controls { gap:8px; padding:8px; }
+  .touch-controls button { min-width:36px; min-height:34px; }
+  .touch-actions button { min-width:58px; font-size:8px; }
+}
