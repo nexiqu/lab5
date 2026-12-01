@@ -10,7 +10,7 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 **Partes 1 a 7 integradas, con BUILD 011 de supervivencia y extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de dieciocho pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
-> **Validación:** las catorce pruebas aprobaron al ejecutar el motor y la suite en un entorno DOM/Canvas simulado. Además, las once comprobaciones de integridad de `scripts/validate.js` pasaron con una simulación del entorno Node. La inspección visual real, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
+> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 011 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 18 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
 
 ### Parte 7 — integración y QA
 
@@ -23,15 +23,15 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 ### BUILD 008–010 — expansión integral de la experiencia
 
 - Tres dificultades: Cadete, Operativo y Pesadilla, que cambian la resistencia, daño, alcance de detección y velocidad del oponente.
-- Minimapa en tiempo real con paredes, jugador, enemigo, objetivos y zonas peligrosas.
+- Minimapa en tiempo real con paredes, jugador, demonios, llave, salida y zonas peligrosas.
 - Pausa con P o con el botón correspondiente; reanudar o volver al menú.
 - Control opcional de cámara con ratón mediante Pointer Lock; las flechas siguen disponibles.
 - Controles táctiles para movimiento, giro, disparo y recarga en pantallas pequeñas.
 - Sonido procedural opcional generado localmente con Web Audio; comienza desactivado y no usa archivos ni servicios externos.
-- Puntuación por objetivos y por derrotar al oponente, récord persistente local y cronómetro de sesión.
+- Puntuación por bajas, recuperación de llave y extracción; récord persistente local y cronómetro de sesión.
 - Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
-- Suite ampliada a catorce pruebas: lógica de IA, combate, validación, repetición, dificultad, victoria y récord local.
+- Suite ampliada a dieciocho escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
 
 ## Objetivo de la incursión
 
@@ -75,7 +75,7 @@ El oponente revisa la distancia, la línea de visión, su propia salud y si el j
 | Está a 3,15 m o menos y ve al jugador | **ATACAR** | En Operativo causa 8 HP cada 1,3 s; el daño y el intervalo varían según la dificultad. |
 | El jugador está recargando y se encuentra a 4,15 m o menos | **ATACAR** | El alcance de ataque aumenta durante la recarga. |
 | Su salud es igual o inferior al 40% de su máximo y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
-| La salud del oponente llega a cero | **DERROTADO** | La partida finaliza con una pantalla de victoria. |
+| La salud del hostil llega a cero | **ELIMINADO** | Suma 100 puntos; la misión continúa y pueden aparecer más refuerzos. |
 
 Cada disparo acertado resta 10 HP al hostil. El jugador comienza con 100 HP, un cargador de 8 disparos y 32 de reserva; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
 
@@ -156,7 +156,7 @@ El sistema no comprende intenciones, no conoce el contexto fuera de las variable
 - `index.html`: interfaz del juego y panel de decisión.
 - `style.css`: interfaz adaptable y estilo visual retro.
 - `game.js`: raycasting, movimiento, dificultad, controles, audio, combate y reglas del oponente.
-- `tests.html` y `tests.js`: entorno y batería de catorce pruebas reproducibles.
+- `tests.html` y `tests.js`: entorno y batería de dieciocho escenarios reproducibles.
 - `package.json` y `scripts/validate.js`: comando `npm test` sin dependencias externas.
 - `.github/workflows/quality.yml`: comprobaciones automáticas en GitHub Actions.
 - `.gitignore`: exclusión de archivos temporales locales.
