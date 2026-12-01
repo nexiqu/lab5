@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="description" content="DEMON PROTOCOL: prototipo de FPS retro con combate de práctica.">
+  <meta name="description" content="DEMON PROTOCOL: FPS retro de supervivencia con llave, extracción y refuerzos demoníacos.">
   <title>DEMON PROTOCOL | Prototipo FPS</title>
   <link rel="stylesheet" href="style.css">
   <script src="game.js" defer></script>
@@ -21,7 +21,7 @@
         <span class="wordmark-mark" aria-hidden="true">DP</span>
         <span>DEMON<span class="wordmark-accent"> PROTOCOL</span></span>
       </a>
-      <div class="topbar-meta"><span id="connection-status" class="connection-status">INICIANDO</span><span class="build-label"><span class="status-dot"></span> BUILD 010</span></div>
+      <div class="topbar-meta"><span id="connection-status" class="connection-status">INICIANDO</span><span class="build-label"><span class="status-dot"></span> BUILD 011</span></div>
     </header>
 
     <section class="intro" aria-labelledby="page-title">
@@ -54,13 +54,13 @@
                 <option value="pesadilla">PESADILLA · desafío</option>
               </select>
             </label>
-            <p id="difficulty-description" class="difficulty-description">Combate equilibrado para aprender los patrones del oponente.</p>
+            <p id="difficulty-description" class="difficulty-description">Refuerzos cada 7,5 s y hasta 3 hostiles simultáneos.</p>
           </div>
           <button id="start-button" class="primary-button" type="button">
             <span class="button-icon" aria-hidden="true">▶</span>
             ENTRAR A LA ARENA
           </button>
-          <p class="menu-footnote">BUILD 010 · MODO OFFLINE</p>
+          <p class="menu-footnote">BUILD 011 · MODO OFFLINE</p>
         </div>
         <div class="menu-crosshair" aria-hidden="true"></div>
       </div>
@@ -72,7 +72,7 @@
           </canvas>
           <div class="arena-vignette" aria-hidden="true"></div>
           <div class="center-reticle" aria-hidden="true"><span></span><i></i></div>
-          <canvas id="mini-map" class="mini-map" width="192" height="192" aria-label="Minimapa de la arena: jugador, enemigo, objetivos y zonas peligrosas"></canvas>
+          <canvas id="mini-map" class="mini-map" width="192" height="192" aria-label="Minimapa de la instalación: jugador, demonios, llave, salida y zonas peligrosas"></canvas>
           <div class="arena-message">
             <span class="message-tag">HOSTILE FACILITY // 09</span>
             <strong>RECUPERA LA LLAVE</strong>
@@ -96,7 +96,7 @@
           <div id="game-over" class="game-over" hidden>
             <span class="message-tag">SIMULACIÓN FINALIZADA</span>
             <strong id="game-over-title">JUGADOR FUERA DE COMBATE</strong>
-            <span id="game-over-caption">Presiona Enter para reiniciar la práctica.</span>
+            <span id="game-over-caption">Presiona Enter para iniciar otra incursión.</span>
           </div>
         </div>
 
@@ -202,7 +202,7 @@
     <section class="project-status" aria-label="Estado del desarrollo">
       <div class="section-heading">
         <span class="eyebrow">ESTADO DEL DESARROLLO</span>
-        <span class="status-chip">BUILD 008 · REVISIÓN CONTINUA</span>
+        <span class="status-chip">BUILD 011 · MISIÓN DE EXTRACCIÓN</span>
       </div>
       <div class="progress-track" role="progressbar" aria-label="Progreso del desarrollo" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7">
         <span style="width:100%"></span>
