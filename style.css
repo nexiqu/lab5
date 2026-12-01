@@ -202,3 +202,8 @@ kbd { display: inline-grid; min-width: 17px; height: 17px; place-items: center; 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Parte 6: acceso visible a la suite de validación. */
+.footer a { color: var(--accent-bright); text-decoration: none; }
+.footer a:hover, .footer a:focus-visible { color: #fff; text-decoration: underline; }
