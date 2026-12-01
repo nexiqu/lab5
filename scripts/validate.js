@@ -35,8 +35,8 @@ check("Main HTML exists", fs.existsSync(path.join(root, "index.html")));
 check("All game IDs exist in main HTML", missingMainIds.length === 0, missingMainIds.join(", "));
 check("All game IDs exist in test fixture", missingTestIds.length === 0, missingTestIds.join(", "));
 check("Main page contains only the game", !main.includes("class=\"ai-panel\"") && !main.includes("class=\"project-status\"") && !main.includes("<footer") && !main.includes("LABORATORIO 5 / PROYECTO 3"));
-check("Twenty-five tests are registered", testCount === 25, "Detected: " + testCount);
-check("Test page button matches test count", testPage.includes("EJECUTAR LAS 25 PRUEBAS"));
+check("Twenty-seven tests are registered", testCount === 27, "Detected: " + testCount);
+check("Test page button matches test count", testPage.includes("EJECUTAR LAS 27 PRUEBAS"));
 check("Standard boss is durable", game.includes("enemyHealth: 260") && game.includes("const shotDamage = foe === enemy ? 8 : 10;"));
 check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
 check("Key and exit mission is implemented", game.includes("KEY_POSITION") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
@@ -47,10 +47,11 @@ check("Infinite reserve with magazine reload", game.includes("reserve: Infinity"
 check("Enemy spawns stay outside the forward cone", game.includes("function isInsideForwardSpawnCone") &&
   game.split("!isInsideForwardSpawnCone(point)").length - 1 === 2 &&
   game.includes("x: 1.5, y: 9.5"));
-check("Boss launches visible projectiles", game.includes("function launchBossProjectile") &&
-  game.includes("function updateBossProjectiles") && game.includes("function drawBossProjectiles"));
+check("Boss flees and reinforcements throw projectiles", game.includes('recordEnemyDecision("HUIR"') &&
+  game.includes("function launchThrownProjectile") && game.includes("function updateThrownProjectiles") &&
+  game.includes("function drawThrownProjectiles") && game.includes("function updateBossProduction"));
 check("Boss defeat blocks future reinforcements", game.includes("if (!enemy.active || activeEnemies().length >= config.maxEnemies) return false;") &&
-  game.includes("JEFE ELIMINADO · NO LLEGARÁN MÁS REFUERZOS"));
+  game.includes("JEFE ELIMINADO · NO GENERARÁ MÁS VILLANOS"));
 check("Reinforcement intervals are longer", game.includes("spawnInterval: 14") &&
   game.includes("spawnInterval: 10") && game.includes("spawnInterval: 7") &&
   game.includes("combat.spawnClock = 0;"));
