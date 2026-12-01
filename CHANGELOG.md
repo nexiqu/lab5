@@ -1,5 +1,15 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.7.0 — BUILD 017
+
+### Jefe y refuerzos
+- El jefe deja de atacar directamente: su comportamiento principal es huir del jugador y mantener distancia.
+- Mientras sigue activo, genera nuevos villanos según el intervalo de dificultad: 14 s, 10 s y 7 s.
+- Los villanos aparecen preferentemente cerca del jefe, fuera del cono frontal del jugador.
+- Los refuerzos persiguen al jugador y, al tener línea de visión, le lanzan objetos que viajan por el mapa, chocan con paredes e infligen daño.
+- Eliminar al jefe detiene la generación; los villanos ya creados siguen combatiendo.
+- La suite se amplía a 27 pruebas, incluyendo huida del jefe, ataque a distancia de refuerzos y generación por intervalo.
+
 ## 1.6.0 — BUILD 016
 
 ### Rendimiento
