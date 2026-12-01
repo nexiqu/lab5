@@ -1,5 +1,19 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.1.0 — BUILD 011
+
+### Juego y experiencia
+- Objetivo de misión con llave y puerta de extracción; la victoria depende de recoger la llave y alcanzar la salida.
+- Sistema de refuerzos periódicos con enemigos simultáneos, persecución por rutas transitables y presión creciente.
+- HUD y minimapa para llave, salida, hostiles activos, refuerzos y bajas.
+- Derrotar a un hostil suma puntos, pero no termina la partida.
+- Suite ampliada a 18 pruebas para validar la extracción, la puerta bloqueada y el spawn de enemigos.
+
+### Dificultad
+- Cadete: dos enemigos simultáneos y refuerzos cada 11 segundos.
+- Operativo: tres enemigos simultáneos y refuerzos cada 7,5 segundos.
+- Pesadilla: cuatro enemigos simultáneos y refuerzos cada 5 segundos.
+
 ## 1.0.0 — BUILD 010
 
 ### Juego y experiencia
