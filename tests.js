@@ -48,7 +48,7 @@
       let state = api.configureScenario();
       check("1. Entrada y sugerencia visibles", state.enemy.decision === "PATRULLAR" &&
         document.getElementById("ai-distance").textContent === "9.0 M" &&
-        document.getElementById("ai-visibility").textContent.startsWith("NO") &&
+        document.getElementById("ai-visibility").textContent === "DESPEJADA" &&
         document.getElementById("player-reload-input").textContent === "NO",
         "El panel muestra la entrada (distancia, visibilidad y recarga) y la sugerencia PATRULLAR.");
       check("2. Patrullaje fuera de detección", state.enemy.decision === "PATRULLAR",
@@ -62,7 +62,7 @@
       const duringReload = api.configureScenario({ playerX: 6.7, reloading: true });
       check("4. Cambio de una sola condición", beforeReload.enemy.decision === "PERSEGUIR" &&
         duringReload.enemy.decision === "ATACAR",
-        "La posición (3,8 m), salud y línea de visión se mantienen; sólo cambia reloading: false → true.");
+        "La sugerencia cambia de PERSEGUIR a ATACAR. Se mantienen 3,8 m, salud y visión; sólo cambia reloading: false → true.");
 
       state = api.configureScenario({ playerX: 8.5, enemyHealth: 24 });
       check("5. Retirada con salud crítica", state.enemy.decision === "RETIRARSE",
