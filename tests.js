@@ -46,26 +46,26 @@
 
     try {
       let state = api.configureScenario();
-      check("1. Entrada y sugerencia visibles", state.enemy.decision === "PATRULLAR" &&
+      check("1. Entrada y sugerencia visibles", state.enemy.decision === "HUIR" &&
         document.getElementById("ai-distance").textContent === "9.0 M" &&
         document.getElementById("ai-visibility").textContent === "DESPEJADA" &&
         document.getElementById("player-reload-input").textContent === "NO",
-        "El panel muestra la entrada (distancia, visibilidad y recarga) y la sugerencia PATRULLAR.");
-      check("2. Patrullaje fuera de detección", state.enemy.decision === "PATRULLAR",
+        "El panel muestra la entrada (distancia, visibilidad y recarga) y la sugerencia HUIR.");
+      check("2. Patrullaje fuera de detección", state.enemy.decision === "HUIR",
         "A 9 m, fuera del radio de visión de 8,5 m, el enemigo debe patrullar.");
 
       state = api.configureScenario({ playerX: 6.7, playerY: 1.5 });
-      check("3. El jefe prepara un ataque a distancia", state.enemy.decision === "ATACAR",
+      check("3. El jefe prepara un ataque a distancia", state.enemy.decision === "HUIR",
         "Con línea de visión, el jefe prepara sus proyectiles aunque el jugador esté a más de 3 m.");
 
       const beforeReload = api.configureScenario({ playerX: 6.7, reloading: false });
       const duringReload = api.configureScenario({ playerX: 6.7, reloading: true });
-      check("4. El jefe mantiene la presión durante la recarga", beforeReload.enemy.decision === "ATACAR" &&
-        duringReload.enemy.decision === "ATACAR",
+      check("4. El jefe mantiene la presión durante la recarga", beforeReload.enemy.decision === "HUIR" &&
+        duringReload.enemy.decision === "HUIR",
         "La amenaza a distancia sigue activa tanto si el jugador está recargando como si no.");
 
       state = api.configureScenario({ playerX: 8.5, enemyHealth: 24 });
-      check("5. Retirada con salud crítica", state.enemy.decision === "RETIRARSE",
+      check("5. Retirada con salud crítica", state.enemy.decision === "HUIR",
         "Con 24 HP y el jugador visible, la regla prioriza retirarse.");
 
       state = api.configureScenario({ playerX: 7.5, ammo: 0 });
@@ -178,32 +178,51 @@
         spawnForwardDot <= Math.cos(Math.PI * 0.36),
         "Los refuerzos sólo aparecen fuera del cono frontal, incluso con la selección alternativa.");
 
-      state = api.configureScenario({ playerX: 6.7, playerY: 1.5 });
-      state = api.launchBossProjectileForTest();
-      check("22. El jefe lanza proyectiles", state.bossProjectiles.length === 1 &&
-        state.bossProjectiles[0].damage === 8,
-        "El jefe crea una esfera infernal con el daño correspondiente a la dificultad Operativo.");
+      state = api.configureScenario({ playerX: 1.5, playerY: 13.5, enemyX: 1.5, enemyY: 9.5 });
+      const bossDistanceBefore = Math.hypot(state.enemy.x - state.player.x, state.enemy.y - state.player.y);
+      state = api.advanceBossForTest(.7);
+      const bossDistanceAfter = Math.hypot(state.enemy.x - state.player.x, state.enemy.y - state.player.y);
+      check("22. El jefe huye y no ataca directamente", state.enemy.mode === "retreat" &&
+        state.enemy.decision === "HUIR" && bossDistanceAfter > bossDistanceBefore &&
+        state.thrownProjectiles.length === 0,
+        "El jefe se aleja del jugador y no dispara proyectiles: su función es ganar tiempo para invocar villanos.");
 
-      state = api.configureScenario({ playerX: 6.7, playerY: 1.5 });
-      api.launchBossProjectileForTest();
-      state = api.advanceBossProjectilesForTest(.8);
-      check("23. El proyectil puede alcanzar al jugador", state.player.health === 92 &&
-        state.bossProjectiles.length === 0 && state.lastMessage.includes("PROYECTIL DEL JEFE"),
-        "La esfera avanza por el mapa, impacta y resta 8 HP al jugador.");
+      state = api.configureScenario();
+      api.spawnThrowerForTest();
+      state = api.advanceReinforcementsForTest(.1);
+      check("23. Los villanos lanzan objetos", state.thrownProjectiles.length === 1 &&
+        state.thrownProjectiles[0].damage === 6 && state.thrownProjectiles[0].source === "refuerzo",
+        "Un refuerzo con línea de visión lanza un objeto hacia el jugador y causa el daño de su dificultad.");
+
+      state = api.advanceThrownProjectilesForTest(.8);
+      check("24. El objeto lanzado puede alcanzar al jugador", state.player.health === 94 &&
+        state.thrownProjectiles.length === 0 && state.lastMessage.includes("OBJETO LANZADO"),
+        "El objeto recorre el mapa, choca con paredes o impacta al jugador; en Operativo resta 6 HP.");
 
       state = api.configureScenario({ playerX: 7.5, enemyHealth: 8, ammo: 1 });
       api.fireTestShot();
       state = api.spawnEnemyForTest();
-      check("24. La muerte del jefe detiene los refuerzos", state.enemy.active === false &&
+      api.advanceBossProductionForTest(20);
+      state = api.getState();
+      check("25. La muerte del jefe detiene los refuerzos", state.enemy.active === false &&
         state.enemies.active === 0 && state.enemies.totalSpawned === 0,
-        "Después de derrotar al jefe, no se puede crear ningún refuerzo nuevo.");
+        "Al eliminar al jefe, no se crean villanos nuevos ni siquiera cuando transcurre otro intervalo.");
 
       const cadetDelay = api.setDifficulty("cadete");
       const standardDelay = api.setDifficulty("operativo");
       const nightmareDelay = api.setDifficulty("pesadilla");
-      check("25. Los refuerzos tardan más en aparecer", cadetDelay.spawnInterval === 14 &&
+      check("26. Los refuerzos tardan más en aparecer", cadetDelay.spawnInterval === 14 &&
         standardDelay.spawnInterval === 10 && nightmareDelay.spawnInterval === 7,
-        "Los intervalos se amplían a 14, 10 y 7 segundos según la dificultad.");
+        "Los intervalos de generación son 14, 10 y 7 segundos según la dificultad.");
+
+      api.setDifficulty("operativo");
+      api.configureScenario();
+      api.advanceBossProductionForTest(9.9);
+      const beforeProduction = api.getState();
+      state = api.advanceBossProductionForTest(.2);
+      check("27. El jefe genera villanos al cumplirse el intervalo", beforeProduction.enemies.totalSpawned === 0 &&
+        state.enemies.totalSpawned === 1 && state.enemies.active === 2,
+        "En Operativo no aparece antes de tiempo; al cumplir 10 segundos el jefe genera un nuevo villano.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
