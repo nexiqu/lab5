@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b10">
+  <meta name="description" content="DEMON PROTOCOL: FPS retro táctico, IA basada en reglas y modo de juego sin conexión.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
   <meta name="description" content="DEMON PROTOCOL: prototipo de FPS retro con combate de práctica.">
   <title>DEMON PROTOCOL | Prototipo FPS</title>
   <link rel="stylesheet" href="style.css">
@@ -16,7 +21,7 @@
         <span class="wordmark-mark" aria-hidden="true">DP</span>
         <span>DEMON<span class="wordmark-accent"> PROTOCOL</span></span>
       </a>
-      <span class="build-label"><span class="status-dot"></span> PROTOTIPO · BUILD 009</span>
+      <div class="topbar-meta"><span id="connection-status" class="connection-status">INICIANDO</span><span class="build-label"><span class="status-dot"></span> BUILD 010</span></div>
     </header>
 
     <section class="intro" aria-labelledby="page-title">
@@ -29,7 +34,7 @@
       <div class="frame-bar">
         <div class="frame-lights" aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="frame-title">ARENA_00 // TRAINING SIMULATION</span>
-        <span class="frame-version">v0.9.0</span>
+        <span class="frame-version">v1.0.0</span>
       </div>
 
       <div id="menu-screen" class="menu-screen">
@@ -55,7 +60,7 @@
             <span class="button-icon" aria-hidden="true">▶</span>
             ENTRAR A LA ARENA
           </button>
-          <p class="menu-footnote">BUILD 009 · CONTROL TOTAL</p>
+          <p class="menu-footnote">BUILD 010 · MODO OFFLINE</p>
         </div>
         <div class="menu-crosshair" aria-hidden="true"></div>
       </div>
@@ -160,6 +165,10 @@
           <div class="hud-block hud-extra">
             <span class="hud-label">PUNTUACIÓN</span>
             <strong class="hud-value" id="score-value">00000</strong>
+          </div>
+          <div class="hud-block hud-extra">
+            <span class="hud-label">RÉCORD LOCAL</span>
+            <strong class="hud-value" id="best-score-value">00000</strong>
           </div>
           <div class="hud-block">
             <span class="hud-label">SALUD</span>
