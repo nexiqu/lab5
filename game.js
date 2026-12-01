@@ -82,7 +82,7 @@
     { x: 12.5, y: 5.5, radius: 0.43 }
   ];
 
-  const player = { x: 1.5, y: 1.5, angle: 0, health: MAX_HEALTH };
+  const player = { x: 1.5, y: 1.5, angle: 0, health: MAX_HEALTH, walkingPhase: 0, isMoving: false };
   const combat = {
     ammo: MAGAZINE_SIZE,
     reserve: 32,
@@ -90,6 +90,8 @@
     reloadTimer: null,
     lastShot: 0,
     muzzleFlash: 0,
+    damageFlash: 0,
+    reloadStartedAt: 0,
     hazardDamageClock: 0,
     defeated: false,
     victory: false,
@@ -232,6 +234,20 @@
       context.lineTo(width, y);
     }
     context.stroke();
+
+    // Rejillas y juntas de suelo metálico, más visibles cerca del jugador.
+    context.strokeStyle = "rgba(160,171,186,.075)";
+    context.beginPath();
+    for (let i = 1; i <= 5; i += 1) {
+      const y = horizon + (height - horizon) * Math.pow(i / 5, 1.7);
+      context.moveTo(width * .08, y);
+      context.lineTo(width * .92, y);
+    }
+    context.stroke();
+
+    context.fillStyle = "rgba(213,77,58,.12)";
+    context.fillRect(width * .12, height * .82, width * .12, 2);
+    context.fillRect(width * .76, height * .82, width * .12, 2);
   }
 
   function wallColor(distance, side, wallX, mapX, mapY) {
@@ -240,6 +256,71 @@
     const textureShade = Math.floor(wallX * 8) % 2 === 0 ? 1 : 0.88;
     return base.map((value) => Math.max(0, Math.min(255, Math.floor(value * brightness * textureShade))));
   }
+
+  function createWallTextures() {
+    const palettes = [
+      { base: "#34343b", panel: "#55515a", edge: "#92817b", light: "#a84d42" },
+      { base: "#292f38", panel: "#46515b", edge: "#788895", light: "#b66a42" },
+      { base: "#342c31", panel: "#584047", edge: "#997078", light: "#c65343" }
+    ];
+
+    return palettes.map((palette, variant) => {
+      const texture = document.createElement("canvas");
+      texture.width = 64;
+      texture.height = 64;
+      const g = texture.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      g.fillStyle = palette.base;
+      g.fillRect(0, 0, 64, 64);
+
+      g.fillStyle = "rgba(0,0,0,.22)";
+      g.fillRect(0, 0, 4, 64);
+      g.fillRect(60, 0, 4, 64);
+      g.fillStyle = palette.panel;
+      g.fillRect(7, 5, 50, 54);
+      g.fillStyle = "rgba(255,255,255,.08)";
+      g.fillRect(9, 7, 46, 2);
+      g.fillStyle = "rgba(0,0,0,.28)";
+      g.fillRect(9, 56, 46, 2);
+
+      // Paneles y nervaduras metálicas.
+      g.fillStyle = "rgba(5,8,12,.28)";
+      g.fillRect(13, 12, 38, 35);
+      g.fillStyle = palette.base;
+      g.fillRect(15, 14, 34, 31);
+      g.fillStyle = "rgba(255,255,255,.055)";
+      g.fillRect(17, 16, 30, 2);
+      g.fillRect(17, 42, 30, 1);
+      g.fillStyle = palette.edge;
+      g.fillRect(18, 20, 2, 19);
+      g.fillRect(44, 20, 2, 19);
+      g.fillStyle = "rgba(0,0,0,.35)";
+      g.fillRect(23, 23, 18, 13);
+      g.fillStyle = palette.light;
+      g.fillRect(24, variant === 1 ? 24 : 25, 16, 2);
+      g.fillStyle = "rgba(240,190,130,.45)";
+      g.fillRect(25, 29, 2, 4);
+      g.fillRect(37, 29, 2, 4);
+
+      // Pernos en las esquinas y una rejilla inferior.
+      g.fillStyle = "#b1a39a";
+      for (const [x, y] of [[10, 9], [54, 9], [10, 53], [54, 53]]) {
+        g.fillRect(x, y, 2, 2);
+        g.fillStyle = "#393943";
+        g.fillRect(x, y + 1, 2, 1);
+        g.fillStyle = "#b1a39a";
+      }
+      g.fillStyle = "rgba(5,7,10,.46)";
+      g.fillRect(22, 48, 20, 5);
+      g.fillStyle = palette.edge;
+      for (let x = 24; x < 41; x += 4) g.fillRect(x, 49, 2, 3);
+      g.fillStyle = "rgba(255,255,255,.05)";
+      g.fillRect(5, 0, 1, 64);
+      return texture;
+    });
+  }
+
+  const wallTextures = createWallTextures();
 
   function createTargetSprite() {
     const sprite = document.createElement("canvas");
@@ -287,33 +368,104 @@
 
   const targetSprite = createTargetSprite();
 
-  function createDemonSprite() {
+  function createDemonSprite(pose = "idle") {
     const sprite = document.createElement("canvas");
-    sprite.width = 80; sprite.height = 96;
+    sprite.width = 88;
+    sprite.height = 108;
     const g = sprite.getContext("2d");
     g.imageSmoothingEnabled = false;
-    g.fillStyle = "rgba(0,0,0,.48)";
-    g.beginPath(); g.ellipse(40,89,27,5,0,0,Math.PI*2); g.fill();
-    g.fillStyle = "#4a2029"; g.fillRect(16,18,10,23); g.fillRect(54,18,10,23);
+
+    const walking = pose === "walk";
+    const attacking = pose === "attack";
+    const swing = walking ? 7 : 0;
+    const armReach = attacking ? 12 : 0;
+
+    g.fillStyle = "rgba(0,0,0,.5)";
+    g.beginPath();
+    g.ellipse(44, 101, 29, 5, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // Cuernos y cráneo.
+    g.fillStyle = "#4a2029";
+    g.beginPath(); g.moveTo(22, 26); g.lineTo(8, 2); g.lineTo(34, 17); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(66, 26); g.lineTo(80, 2); g.lineTo(54, 17); g.closePath(); g.fill();
     g.fillStyle = "#b64a3e";
-    g.beginPath(); g.moveTo(18,27); g.lineTo(7,2); g.lineTo(31,18); g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(62,27); g.lineTo(73,2); g.lineTo(49,18); g.closePath(); g.fill();
-    g.fillStyle = "#6f2831"; g.fillRect(19,23,42,28);
-    g.fillStyle = "#a63d39"; g.fillRect(24,19,32,27);
-    g.fillStyle = "#d15a43"; g.fillRect(29,24,22,12);
-    g.fillStyle = "#ffbd54"; g.fillRect(27,29,8,4); g.fillRect(45,29,8,4);
-    g.fillStyle = "#30171e"; g.fillRect(35,37,10,4);
-    g.fillStyle = "#70252d"; g.fillRect(13,48,54,27);
-    g.fillStyle = "#a33b35"; g.fillRect(20,46,40,29);
-    g.fillStyle = "#d05a43"; g.fillRect(30,51,20,14);
-    g.fillStyle = "#3e2028"; g.fillRect(5,49,13,27); g.fillRect(62,49,13,27);
-    g.fillStyle = "#9d3835"; g.fillRect(9,70,14,8); g.fillRect(57,70,14,8);
-    g.fillStyle = "#26212a"; g.fillRect(24,72,12,16); g.fillRect(44,72,12,16);
-    g.fillStyle = "#d5b08d"; g.fillRect(23,84,15,5); g.fillRect(42,84,15,5);
-    g.fillStyle = "rgba(255,92,61,.25)"; g.fillRect(34,49,12,21);
+    g.fillRect(22, 20, 44, 29);
+    g.fillStyle = "#d45e48";
+    g.fillRect(28, 17, 32, 31);
+    g.fillStyle = "#7a2c35";
+    g.fillRect(18, 27, 9, 19);
+    g.fillRect(61, 27, 9, 19);
+    g.fillStyle = "#ffca60";
+    g.fillRect(29, 30, 9, 5);
+    g.fillRect(50, 30, 9, 5);
+    g.fillStyle = "#331921";
+    g.fillRect(39, 37, 10, 5);
+    g.fillStyle = "#ed9a65";
+    g.fillRect(40, 43, 8, 3);
+
+    // Torso con placas y una marca luminosa.
+    g.fillStyle = "#52232d";
+    g.fillRect(17, 48, 54, 34);
+    g.fillStyle = "#923239";
+    g.fillRect(24, 47, 40, 34);
+    g.fillStyle = "#c34c40";
+    g.fillRect(31, 51, 26, 22);
+    g.fillStyle = "#55232a";
+    g.fillRect(35, 54, 18, 14);
+    g.fillStyle = "#ff9b55";
+    g.fillRect(40, 57, 8, 8);
+    g.fillStyle = "rgba(255,119,74,.34)";
+    g.fillRect(38, 72, 12, 5);
+
+    // Brazos: cambian de pose para simular caminar y atacar.
+    g.save();
+    g.translate(-swing + armReach, walking ? 2 : 0);
+    g.fillStyle = "#6f2831";
+    g.fillRect(5, 51, 16, 30);
+    g.fillStyle = "#a9423b";
+    g.fillRect(8, 57, 12, 17);
+    g.fillStyle = "#d56b4c";
+    g.fillRect(7, 76, 12, 8);
+    g.fillStyle = "#241b24";
+    g.fillRect(9, 83, 10, 6);
+    g.restore();
+
+    g.save();
+    g.translate(swing + armReach, walking ? -2 : 0);
+    g.fillStyle = "#6f2831";
+    g.fillRect(67, 51, 16, 30);
+    g.fillStyle = "#a9423b";
+    g.fillRect(68, 57, 12, 17);
+    g.fillStyle = "#d56b4c";
+    g.fillRect(69, 76, 12, 8);
+    g.fillStyle = "#241b24";
+    g.fillRect(69, 83, 10, 6);
+    g.restore();
+
+    // Piernas alternadas para el ciclo de caminar.
+    g.fillStyle = "#32212a";
+    g.fillRect(25, 80 + (walking ? swing * .45 : 0), 15, 20);
+    g.fillRect(48, 80 - (walking ? swing * .45 : 0), 15, 20);
+    g.fillStyle = "#a84a3b";
+    g.fillRect(24, 89 + (walking ? swing * .45 : 0), 16, 8);
+    g.fillRect(48, 89 - (walking ? swing * .45 : 0), 16, 8);
+    g.fillStyle = "#d6b493";
+    g.fillRect(22, 98 + (walking ? swing * .3 : 0), 20, 5);
+    g.fillRect(47, 98 - (walking ? swing * .3 : 0), 20, 5);
+
+    // Brillo demoníaco en ojos y núcleo.
+    g.fillStyle = "rgba(255,91,55,.28)";
+    g.fillRect(27, 28, 34, 10);
+    g.fillRect(38, 54, 12, 15);
     return sprite;
   }
-  const demonSprite = createDemonSprite();
+
+  const demonSprites = [
+    createDemonSprite("idle"),
+    createDemonSprite("walk"),
+    createDemonSprite("attack")
+  ];
 
   function projectObject(x, y) {
     const dirX = Math.cos(player.angle);
@@ -397,16 +549,30 @@
 
   function renderEnemy(width, height) {
     if (!enemy.active) return;
+
+    const now = performance.now();
     const projection = projectObject(enemy.x, enemy.y);
     if (projection.depth <= 0.15) return;
-    const spriteHeight = Math.min(height * 1.55, projection.screenHeight * 1.12);
+
+    let frame = 0;
+    if (enemy.mode === "attack") {
+      frame = Math.floor(now / 180) % 2 === 0 ? 2 : 0;
+    } else if (enemy.mode === "chase" || enemy.mode === "retreat" || enemy.mode === "patrol") {
+      frame = Math.floor(now / 230) % 2 === 0 ? 1 : 0;
+    }
+
+    const demonSprite = demonSprites[frame];
+    const spriteHeight = Math.min(height * 1.65, projection.screenHeight * 1.18);
     const spriteWidth = spriteHeight * (demonSprite.width / demonSprite.height);
+    const bob = enemy.mode === "attack" ? 0 : Math.sin(now / 135) * Math.min(3.5, spriteHeight * .025);
     const left = projection.screenX - spriteWidth / 2;
-    const top = height / 2 - spriteHeight / 2;
+    const top = height / 2 - spriteHeight / 2 + bob;
     const right = left + spriteWidth;
     const startColumn = Math.max(0, Math.floor(left / width * rayCount));
     const endColumn = Math.min(rayCount - 1, Math.floor(right / width * rayCount));
 
+    context.save();
+    if (enemy.hitFlash > 0) context.filter = "brightness(1.8) saturate(1.3)";
     for (let column = startColumn; column <= endColumn; column += 1) {
       if (projection.depth >= zBuffer[column]) continue;
       const screenLeft = column / rayCount * width;
@@ -419,19 +585,20 @@
       context.drawImage(demonSprite, sourceLeft, 0, Math.max(1, sourceWidth), demonSprite.height,
         sliceLeft, top, sliceRight - sliceLeft + 1, spriteHeight);
     }
+    context.restore();
 
     if (projection.screenX > 0 && projection.screenX < width && hasLineOfSight(enemy.x, enemy.y)) {
-      const barWidth = Math.min(76, spriteWidth * 0.9);
+      const barWidth = Math.min(82, spriteWidth * .9);
       const barX = projection.screenX - barWidth / 2;
-      const barY = top - 11;
-      context.fillStyle = "rgba(5,7,10,.88)";
-      context.fillRect(barX, barY, barWidth, 5);
+      const barY = top - 13;
+      context.fillStyle = "rgba(5,7,10,.9)";
+      context.fillRect(barX, barY, barWidth, 6);
       context.fillStyle = "#f04b3e";
-      context.fillRect(barX, barY, barWidth * (enemy.health / enemy.maxHealth), 5);
+      context.fillRect(barX, barY, barWidth * (enemy.health / enemy.maxHealth), 6);
       context.fillStyle = "#f3d7d0";
-      context.font = "8px Consolas, monospace";
+      context.font = "bold 8px Consolas, monospace";
       context.textAlign = "center";
-      context.fillText("DEMON", projection.screenX, barY - 4);
+      context.fillText("DEMON // " + Math.ceil(enemy.health) + " HP", projection.screenX, barY - 5);
     }
   }
 
@@ -459,50 +626,100 @@
   }
 
   function drawWeapon(width, height) {
-    const baseY = height + 5;
-    const centerX = width / 2;
-    const recoil = combat.muzzleFlash > 0 ? 9 : 0;
+    const now = performance.now();
+    const walkingBob = player.isMoving ? Math.sin(player.walkingPhase) * 4 : Math.sin(now / 520) * .8;
+    const recoil = combat.muzzleFlash > 0 ? 13 * Math.min(1, combat.muzzleFlash / .12) : 0;
+    const reloadProgress = combat.reloading
+      ? Math.min(1, (now - combat.reloadStartedAt) / RELOAD_DURATION)
+      : 0;
+    const reloadTilt = combat.reloading ? Math.sin(reloadProgress * Math.PI) * .48 : 0;
+    const centerX = width / 2 + (player.isMoving ? Math.cos(player.walkingPhase * .5) * 3 : 0);
+    const baseY = height + 8 + walkingBob + recoil + reloadProgress * 8;
 
     context.save();
-    context.translate(centerX, baseY + recoil);
+    context.translate(centerX, baseY);
+    context.rotate(reloadTilt);
 
-    // Silueta geométrica del arma; se sustituirá o ampliará con arte propio más adelante.
-    context.fillStyle = "#10141b";
+    // Manos y guantes que sostienen el arma.
+    context.fillStyle = "#693a35";
+    context.fillRect(-69, -28, 31, 40);
+    context.fillRect(38, -28, 31, 40);
+    context.fillStyle = "#b46e53";
+    context.fillRect(-62, -31, 23, 18);
+    context.fillRect(39, -31, 23, 18);
+    context.fillStyle = "#34252b";
+    context.fillRect(-65, -13, 27, 20);
+    context.fillRect(38, -13, 27, 20);
+
+    // Cuerpo de la escopeta/rifle: cañón, carcasa, carril y cargador.
+    context.fillStyle = "#090d13";
     context.beginPath();
-    context.moveTo(-72, 12);
-    context.lineTo(-55, -48);
-    context.lineTo(-28, -66);
-    context.lineTo(28, -66);
-    context.lineTo(55, -48);
-    context.lineTo(72, 12);
-    context.closePath();
-    context.fill();
+    context.moveTo(-55, 15); context.lineTo(-47, -55); context.lineTo(-30, -78);
+    context.lineTo(30, -78); context.lineTo(47, -55); context.lineTo(55, 15);
+    context.closePath(); context.fill();
 
-    context.fillStyle = "#343b47";
-    context.fillRect(-28, -76, 56, 43);
-    context.fillStyle = "#596271";
-    context.fillRect(-20, -82, 40, 12);
-    context.fillStyle = "#1a2029";
-    context.fillRect(-13, -101, 26, 29);
-    context.fillStyle = "#7d8794";
-    context.fillRect(-9, -99, 18, 18);
-    context.fillStyle = "#232a34";
-    context.fillRect(-39, -39, 78, 26);
-    context.fillStyle = "#a3aab4";
-    context.fillRect(-34, -39, 68, 3);
+    context.fillStyle = "#262f3b";
+    context.fillRect(-35, -75, 70, 49);
+    context.fillStyle = "#485564";
+    context.fillRect(-29, -71, 58, 6);
+    context.fillStyle = "#151c25";
+    context.fillRect(-23, -65, 46, 30);
+    context.fillStyle = "#697887";
+    context.fillRect(-20, -62, 40, 3);
+    context.fillStyle = "#9d493e";
+    context.fillRect(-17, -56, 34, 3);
+
+    // Cañón y mira superior.
+    context.fillStyle = "#111720";
+    context.fillRect(-13, -101, 26, 39);
+    context.fillStyle = "#788694";
+    context.fillRect(-9, -99, 18, 3);
+    context.fillStyle = "#05080d";
+    context.fillRect(-7, -95, 14, 27);
+    context.fillStyle = "#b4c0c7";
+    context.fillRect(-3, -94, 6, 8);
+    context.fillStyle = "#202a34";
+    context.fillRect(-18, -84, 36, 6);
+    context.fillStyle = "#c65a48";
+    context.fillRect(-2, -83, 4, 3);
+
+    // Guardamanos y cargador.
+    context.fillStyle = "#343d49";
+    context.fillRect(-39, -39, 78, 17);
+    context.fillStyle = "#687582";
+    context.fillRect(-34, -39, 68, 2);
+    context.fillStyle = "#161d26";
+    context.fillRect(-14, -27, 28, 24);
+    context.fillStyle = "#596674";
+    context.fillRect(-11, -23, 22, 3);
+    context.fillStyle = "#a2a8a5";
+    for (let y = -16; y < -4; y += 4) context.fillRect(-8, y, 16, 1);
+
+    // Marcas de desgaste.
+    context.fillStyle = "rgba(210,170,128,.34)";
+    context.fillRect(-29, -51, 5, 2);
+    context.fillRect(23, -47, 4, 2);
+    context.fillRect(-4, -34, 8, 2);
 
     if (combat.muzzleFlash > 0) {
-      const flashSize = 22 + Math.random() * 12;
-      context.fillStyle = "rgba(255,174,74,.9)";
+      const pulse = Math.min(1, combat.muzzleFlash / .12);
+      const flashSize = 25 + (1 - pulse) * 8;
+      context.globalAlpha = pulse;
+      context.fillStyle = "rgba(255,157,67,.92)";
       context.beginPath();
-      context.moveTo(0, -112);
-      context.lineTo(-flashSize * 0.55, -91);
-      context.lineTo(0, -96);
-      context.lineTo(flashSize * 0.55, -91);
-      context.closePath();
-      context.fill();
-      context.fillStyle = "rgba(255,236,174,.92)";
-      context.fillRect(-4, -108, 8, 15);
+      context.moveTo(0, -119);
+      context.lineTo(-flashSize * .7, -94);
+      context.lineTo(-8, -101);
+      context.lineTo(0, -87);
+      context.lineTo(8, -101);
+      context.lineTo(flashSize * .7, -94);
+      context.closePath(); context.fill();
+      context.fillStyle = "rgba(255,239,185,.95)";
+      context.fillRect(-4, -112, 8, 17);
+      context.fillStyle = "rgba(255,180,78,.75)";
+      context.fillRect(-18, -102, 5, 3);
+      context.fillRect(13, -105, 6, 3);
+      context.globalAlpha = 1;
     }
 
     context.restore();
@@ -536,19 +753,24 @@
       const wallHeight = Math.min(height * 4, height / hit.distance);
       const drawStart = Math.max(0, (height - wallHeight) / 2);
       const drawEnd = Math.min(height, (height + wallHeight) / 2);
-      const color = wallColor(hit.distance, hit.side, hit.wallX, hit.mapX, hit.mapY);
       const stripeX = ray * stripeWidth;
+      const textureIndex = Math.abs(hit.mapX * 3 + hit.mapY + hit.side) % wallTextures.length;
+      const texture = wallTextures[textureIndex];
+      let textureX = Math.min(63, Math.floor(hit.wallX * 64));
+      if ((hit.side === 0 && rayDirX > 0) || (hit.side === 1 && rayDirY < 0)) textureX = 63 - textureX;
 
-      context.fillStyle = "rgb(" + color[0] + "," + color[1] + "," + color[2] + ")";
+      context.drawImage(
+        texture, textureX, 0, 1, 64,
+        stripeX, drawStart, stripeWidth + 1, Math.max(1, drawEnd - drawStart)
+      );
+
+      const darkness = Math.min(.72, .16 + hit.distance * .045 + (hit.side === 1 ? .1 : 0));
+      context.fillStyle = "rgba(4,6,10," + darkness.toFixed(3) + ")";
       context.fillRect(stripeX, drawStart, stripeWidth + 1, Math.max(1, drawEnd - drawStart));
 
-      if (Math.floor(hit.wallX * 8) % 2 === 0) {
-        context.fillStyle = "rgba(12,13,18,.18)";
-        context.fillRect(stripeX, drawStart, stripeWidth + 1, Math.max(1, drawEnd - drawStart));
-      }
-      if (wallHeight > 34) {
-        context.fillStyle = "rgba(8,9,13,.22)";
-        context.fillRect(stripeX, drawStart + wallHeight * 0.48, stripeWidth + 1, Math.max(1, wallHeight * 0.012));
+      if (wallHeight > 34 && textureX % 16 === 0) {
+        context.fillStyle = "rgba(255,180,135,.08)";
+        context.fillRect(stripeX, drawStart + wallHeight * .23, stripeWidth + 1, Math.max(1, wallHeight * .018));
       }
     }
 
@@ -560,6 +782,14 @@
     if (combat.muzzleFlash > 0) {
       context.fillStyle = "rgba(255,190,105," + Math.min(0.12, combat.muzzleFlash * 0.7) + ")";
       context.fillRect(0, 0, width, height);
+    }
+    if (combat.damageFlash > 0) {
+      const alpha = Math.min(.24, combat.damageFlash * .7);
+      const damage = context.createRadialGradient(width/2,height/2,height*.18,width/2,height/2,height*.78);
+      damage.addColorStop(0,"rgba(145,15,24,0)");
+      damage.addColorStop(1,"rgba(210,34,39,"+alpha+")");
+      context.fillStyle = damage;
+      context.fillRect(0,0,width,height);
     }
   }
 
@@ -720,6 +950,7 @@
       if (enemy.attackCooldown<=0) {
         enemy.attackCooldown=1.3;
         player.health=Math.max(0,player.health-8);
+        combat.damageFlash=.32;
         setMessage("EL DEMONIO ATACA: -8 HP",1.15);
         updateHud();
         if (player.health<=0) { finishRun(); return; }
@@ -787,7 +1018,9 @@
     let moveX = Math.cos(player.angle) * forward - Math.sin(player.angle) * strafe;
     let moveY = Math.sin(player.angle) * forward + Math.cos(player.angle) * strafe;
     const magnitude = Math.hypot(moveX, moveY);
+    player.isMoving = magnitude > 0.01;
     if (magnitude > 1) { moveX /= magnitude; moveY /= magnitude; }
+    if (player.isMoving) player.walkingPhase += deltaTime * (pressedKeys.has("shift") ? 13 : 9);
 
     const speed = MOVE_SPEED * (pressedKeys.has("shift") ? 1.45 : 1);
     const stepX = moveX * speed * deltaTime;
@@ -811,6 +1044,7 @@
       combat.hazardDamageClock += deltaTime;
       if (combat.hazardDamageClock >= 0.45) {
         player.health = Math.max(0, player.health - 9);
+        combat.damageFlash = .28;
         combat.hazardDamageClock = 0;
         setMessage("ZONA PELIGROSA: -9 HP", 1.1);
         if (player.health <= 0) finishRun();
@@ -853,9 +1087,11 @@
 
     combat.ammo -= 1;
     combat.muzzleFlash = 0.12;
+    enemy.hitFlash = 0;
     const target = findTargetAtCrosshair();
 
     if (target && target.type==="enemy") {
+      enemy.hitFlash = .2;
       enemy.health=Math.max(0,enemy.health-10);
       if (enemy.health===0) {
         enemy.active=false;
@@ -888,6 +1124,7 @@
     }
 
     combat.reloading = true;
+    combat.reloadStartedAt = performance.now();
     setMessage("RECARGANDO...", RELOAD_DURATION / 1000);
     updateHud();
 
@@ -897,6 +1134,7 @@
       combat.ammo += loaded;
       combat.reserve -= loaded;
       combat.reloading = false;
+      combat.reloadStartedAt = 0;
       combat.reloadTimer = null;
       setMessage("RECARGA COMPLETA");
       updateHud();
@@ -928,6 +1166,11 @@
     combat.reserve = 32;
     combat.reloading = false;
     combat.muzzleFlash = 0;
+    combat.damageFlash = 0;
+    combat.reloadStartedAt = 0;
+    player.isMoving = false;
+    player.walkingPhase = 0;
+    enemy.hitFlash = 0;
     combat.hazardDamageClock = 0;
     combat.defeated = false;
     combat.victory = false;
@@ -986,6 +1229,8 @@
       updateEnemy(deltaTime);
     }
     combat.muzzleFlash = Math.max(0, combat.muzzleFlash - deltaTime);
+    combat.damageFlash = Math.max(0, combat.damageFlash - deltaTime);
+    enemy.hitFlash = Math.max(0, enemy.hitFlash - deltaTime);
     combat.messageTimer = Math.max(0, combat.messageTimer - deltaTime);
     renderScene();
     animationFrame = window.requestAnimationFrame(gameLoop);
