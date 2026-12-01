@@ -1485,7 +1485,7 @@
       const foe = target.entity;
       foe.hitFlash = .2;
       playSound("hit");
-      const shotDamage = foe === enemy ? 10 : 10;
+      const shotDamage = foe === enemy ? 8 : 10;
       foe.health = Math.max(0, foe.health - shotDamage);
       if (foe.health === 0) {
         foe.active = false;
