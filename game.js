@@ -90,6 +90,28 @@
     if (cell === "0") SPAWN_POINTS.push({ x: x + 0.5, y: y + 0.5 });
   }));
 
+  function createAmbientParticles() {
+    let seed = 93017;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    return Array.from({ length: 58 }, (_, index) => {
+      const cell = SPAWN_POINTS[Math.floor(random() * SPAWN_POINTS.length)];
+      return {
+        x: cell.x + (random() - .5) * .76,
+        y: cell.y + (random() - .5) * .76,
+        z: .18 + random() * 1.65,
+        size: .7 + random() * 1.8,
+        phase: random() * Math.PI * 2,
+        speed: .22 + random() * .7,
+        warm: index % 6 === 0
+      };
+    });
+  }
+
+  const ambientParticles = createAmbientParticles();
+
   const FOV = Math.PI / 3;
   const PLAYER_RADIUS = 0.19;
   const MOVE_SPEED = 2.65;
@@ -454,47 +476,104 @@
 
   function drawBackdrop(width, height) {
     const horizon = height * 0.5;
+
     const ceiling = context.createLinearGradient(0, 0, 0, horizon);
-    ceiling.addColorStop(0, "#111720");
-    ceiling.addColorStop(1, "#30272a");
+    ceiling.addColorStop(0, "#080e17");
+    ceiling.addColorStop(.58, "#18212a");
+    ceiling.addColorStop(1, "#3a2829");
     context.fillStyle = ceiling;
     context.fillRect(0, 0, width, horizon);
 
+    const ceilingGlow = context.createRadialGradient(width * .5, horizon * .8, 2, width * .5, horizon * .8, width * .62);
+    ceilingGlow.addColorStop(0, "rgba(194,92,65,.14)");
+    ceilingGlow.addColorStop(1, "rgba(194,92,65,0)");
+    context.fillStyle = ceilingGlow;
+    context.fillRect(0, 0, width, horizon);
+
+    // Vigas superiores, canaletas y paneles de techo.
+    context.fillStyle = "rgba(3,7,12,.48)";
+    context.fillRect(0, 0, width, 9);
+    context.fillStyle = "rgba(131,151,165,.12)";
+    context.fillRect(0, 10, width, 2);
+    context.fillStyle = "rgba(6,10,15,.48)";
+    context.fillRect(0, horizon * .17, width, 5);
+    context.fillRect(0, horizon * .83, width, 3);
+    context.fillStyle = "rgba(200,111,77,.16)";
+    context.fillRect(width * .12, horizon * .83, width * .18, 2);
+    context.fillRect(width * .70, horizon * .83, width * .18, 2);
+
+    // Luminarias frías y señales de emergencia cálidas.
+    for (let i = 0; i < 5; i += 1) {
+      const x = width * (.12 + i * .19);
+      const light = context.createRadialGradient(x, horizon * .45, 1, x, horizon * .45, width * .12);
+      light.addColorStop(0, i % 2 === 0 ? "rgba(120,190,205,.11)" : "rgba(220,105,72,.10)");
+      light.addColorStop(1, "rgba(0,0,0,0)");
+      context.fillStyle = light;
+      context.fillRect(x - width * .12, 0, width * .24, horizon);
+      context.fillStyle = i % 2 === 0 ? "rgba(143,207,218,.40)" : "rgba(238,112,76,.42)";
+      context.fillRect(x - width * .045, horizon * .14, width * .09, 2);
+      context.fillStyle = "rgba(255,255,255,.20)";
+      context.fillRect(x - width * .045, horizon * .14, width * .09, 1);
+    }
+
     const floor = context.createLinearGradient(0, horizon, 0, height);
-    floor.addColorStop(0, "#29242a");
-    floor.addColorStop(1, "#080b10");
+    floor.addColorStop(0, "#292a31");
+    floor.addColorStop(.35, "#171c23");
+    floor.addColorStop(1, "#05080d");
     context.fillStyle = floor;
     context.fillRect(0, horizon, width, height - horizon);
 
-    context.strokeStyle = "rgba(214, 91, 72, 0.11)";
+    const floorGlow = context.createRadialGradient(width * .5, horizon + (height - horizon) * .08, 1, width * .5, horizon + (height - horizon) * .08, width * .56);
+    floorGlow.addColorStop(0, "rgba(187,95,65,.14)");
+    floorGlow.addColorStop(1, "rgba(187,95,65,0)");
+    context.fillStyle = floorGlow;
+    context.fillRect(0, horizon, width, height - horizon);
+
+    // Rejilla de perspectiva y losas de acero.
+    context.strokeStyle = "rgba(214,133,104,.12)";
     context.lineWidth = 1;
     context.beginPath();
-    for (let i = -8; i <= 8; i += 1) {
+    for (let i = -9; i <= 9; i += 1) {
       context.moveTo(width / 2, horizon);
-      context.lineTo(width / 2 + i * width * 0.105, height);
+      context.lineTo(width / 2 + i * width * .105, height);
     }
-    for (let i = 1; i <= 12; i += 1) {
-      const t = i / 12;
+    for (let i = 1; i <= 15; i += 1) {
+      const t = i / 15;
       const y = horizon + (height - horizon) * t * t;
       context.moveTo(0, y);
       context.lineTo(width, y);
     }
     context.stroke();
 
-    // Rejillas y juntas de suelo metálico, más visibles cerca del jugador.
-    context.strokeStyle = "rgba(160,171,186,.075)";
+    context.strokeStyle = "rgba(154,178,190,.075)";
     context.beginPath();
-    for (let i = 1; i <= 5; i += 1) {
-      const y = horizon + (height - horizon) * Math.pow(i / 5, 1.7);
-      context.moveTo(width * .08, y);
-      context.lineTo(width * .92, y);
+    for (let i = 1; i <= 7; i += 1) {
+      const y = horizon + (height - horizon) * Math.pow(i / 7, 1.65);
+      context.moveTo(width * .035, y);
+      context.lineTo(width * .965, y);
     }
     context.stroke();
 
-    context.fillStyle = "rgba(213,77,58,.12)";
-    context.fillRect(width * .12, height * .82, width * .12, 2);
-    context.fillRect(width * .76, height * .82, width * .12, 2);
+    // Juntas, placas de suelo y tiras de seguridad.
+    for (let i = 1; i <= 6; i += 1) {
+      const t = i / 7;
+      const y = horizon + (height - horizon) * t * t;
+      const inset = width * (.04 + t * .16);
+      context.strokeStyle = "rgba(0,0,0," + (0.08 + t * .12).toFixed(2) + ")";
+      context.beginPath();
+      context.moveTo(inset, y);
+      context.lineTo(width - inset, y);
+      context.stroke();
+    }
+    context.fillStyle = "rgba(212,83,60,.18)";
+    context.fillRect(width * .10, height * .84, width * .14, 3);
+    context.fillRect(width * .76, height * .84, width * .14, 3);
+    context.fillStyle = "rgba(223,182,109,.16)";
+    context.fillRect(width * .10, height * .85, width * .14, 1);
+    context.fillRect(width * .76, height * .85, width * .14, 1);
   }
+
+  
 
   function wallColor(distance, side, wallX, mapX, mapY) {
     const base = (mapX + mapY) % 3 === 0 ? [116, 57, 50] : [91, 91, 101];
@@ -505,63 +584,152 @@
 
   function createWallTextures() {
     const palettes = [
-      { base: "#34343b", panel: "#55515a", edge: "#92817b", light: "#a84d42" },
-      { base: "#292f38", panel: "#46515b", edge: "#788895", light: "#b66a42" },
-      { base: "#342c31", panel: "#584047", edge: "#997078", light: "#c65343" }
+      { base: "#202a35", panel: "#3b4b5b", edge: "#8295a5", light: "#e16b4d", accent: "#d9b36d" },
+      { base: "#30272a", panel: "#594047", edge: "#a47c7b", light: "#ed764f", accent: "#e6bd76" },
+      { base: "#1d3034", panel: "#345356", edge: "#7a9b96", light: "#65c7ac", accent: "#d2b77c" },
+      { base: "#292c36", panel: "#454a57", edge: "#9095a3", light: "#e1b45e", accent: "#a6b3c1" }
     ];
 
     return palettes.map((palette, variant) => {
       const texture = document.createElement("canvas");
-      texture.width = 64;
-      texture.height = 64;
+      texture.width = 128;
+      texture.height = 128;
       const g = texture.getContext("2d");
       g.imageSmoothingEnabled = false;
-      g.fillStyle = palette.base;
-      g.fillRect(0, 0, 64, 64);
 
-      g.fillStyle = "rgba(0,0,0,.22)";
-      g.fillRect(0, 0, 4, 64);
-      g.fillRect(60, 0, 4, 64);
+      const metal = g.createLinearGradient(0, 0, 128, 0);
+      metal.addColorStop(0, "#111720");
+      metal.addColorStop(.12, palette.base);
+      metal.addColorStop(.5, palette.panel);
+      metal.addColorStop(.86, palette.base);
+      metal.addColorStop(1, "#111720");
+      g.fillStyle = metal;
+      g.fillRect(0, 0, 128, 128);
+
+      // Bordes industriales y placas superpuestas.
+      g.fillStyle = "rgba(0,0,0,.48)";
+      g.fillRect(0, 0, 7, 128);
+      g.fillRect(121, 0, 7, 128);
+      g.fillStyle = "rgba(255,255,255,.07)";
+      g.fillRect(8, 0, 2, 128);
+      g.fillRect(118, 0, 2, 128);
+      g.fillStyle = "rgba(0,0,0,.32)";
+      g.fillRect(0, 0, 128, 5);
+      g.fillRect(0, 123, 128, 5);
+
+      g.fillStyle = "rgba(4,8,13,.52)";
+      g.fillRect(13, 12, 102, 104);
       g.fillStyle = palette.panel;
-      g.fillRect(7, 5, 50, 54);
-      g.fillStyle = "rgba(255,255,255,.08)";
-      g.fillRect(9, 7, 46, 2);
+      g.fillRect(17, 15, 94, 98);
+      g.fillStyle = "rgba(255,255,255,.09)";
+      g.fillRect(19, 17, 90, 3);
+      g.fillStyle = "rgba(0,0,0,.34)";
+      g.fillRect(19, 108, 90, 3);
+
+      // Nervaduras verticales, secciones de blindaje y ranuras.
       g.fillStyle = "rgba(0,0,0,.28)";
-      g.fillRect(9, 56, 46, 2);
-
-      // Paneles y nervaduras metálicas.
-      g.fillStyle = "rgba(5,8,12,.28)";
-      g.fillRect(13, 12, 38, 35);
+      g.fillRect(24, 25, 80, 75);
       g.fillStyle = palette.base;
-      g.fillRect(15, 14, 34, 31);
+      g.fillRect(27, 28, 74, 69);
       g.fillStyle = "rgba(255,255,255,.055)";
-      g.fillRect(17, 16, 30, 2);
-      g.fillRect(17, 42, 30, 1);
+      g.fillRect(30, 31, 68, 2);
+      g.fillRect(30, 93, 68, 2);
       g.fillStyle = palette.edge;
-      g.fillRect(18, 20, 2, 19);
-      g.fillRect(44, 20, 2, 19);
-      g.fillStyle = "rgba(0,0,0,.35)";
-      g.fillRect(23, 23, 18, 13);
-      g.fillStyle = palette.light;
-      g.fillRect(24, variant === 1 ? 24 : 25, 16, 2);
-      g.fillStyle = "rgba(240,190,130,.45)";
-      g.fillRect(25, 29, 2, 4);
-      g.fillRect(37, 29, 2, 4);
+      g.fillRect(31, 36, 3, 51);
+      g.fillRect(94, 36, 3, 51);
+      g.fillStyle = "rgba(255,255,255,.08)";
+      g.fillRect(36, 37, 2, 47);
+      g.fillRect(90, 37, 2, 47);
 
-      // Pernos en las esquinas y una rejilla inferior.
-      g.fillStyle = "#b1a39a";
-      for (const [x, y] of [[10, 9], [54, 9], [10, 53], [54, 53]]) {
-        g.fillRect(x, y, 2, 2);
-        g.fillStyle = "#393943";
-        g.fillRect(x, y + 1, 2, 1);
-        g.fillStyle = "#b1a39a";
+      if (variant === 0) {
+        // Núcleo de energía enmarcado y panel de control.
+        g.fillStyle = "#0a1119";
+        g.fillRect(43, 43, 42, 37);
+        g.fillStyle = "#536574";
+        g.fillRect(46, 46, 36, 2);
+        g.fillRect(46, 75, 36, 2);
+        g.fillStyle = "#101b25";
+        g.fillRect(49, 51, 30, 20);
+        g.fillStyle = palette.light;
+        g.fillRect(52, 53, 24, 3);
+        g.fillStyle = palette.accent;
+        g.fillRect(54, 61, 5, 5);
+        g.fillRect(66, 61, 5, 5);
+      } else if (variant === 1) {
+        // Banda de advertencia con franjas diagonales.
+        g.fillStyle = "#141920";
+        g.fillRect(38, 48, 52, 25);
+        g.fillStyle = "#d0a354";
+        g.fillRect(40, 50, 48, 3);
+        g.fillRect(40, 68, 48, 3);
+        g.save();
+        g.beginPath();
+        g.rect(40, 53, 48, 15);
+        g.clip();
+        g.strokeStyle = "rgba(31,20,19,.78)";
+        g.lineWidth = 7;
+        for (let x = 24; x < 104; x += 17) {
+          g.beginPath();
+          g.moveTo(x, 69);
+          g.lineTo(x + 17, 52);
+          g.stroke();
+        }
+        g.restore();
+        g.fillStyle = palette.light;
+        g.fillRect(44, 59, 7, 3);
+        g.fillRect(77, 59, 7, 3);
+      } else if (variant === 2) {
+        // Rejilla de ventilación con profundidad y tornillos.
+        g.fillStyle = "#0d171b";
+        g.fillRect(40, 39, 50, 48);
+        g.fillStyle = "#647d7a";
+        g.fillRect(42, 41, 46, 3);
+        g.fillRect(42, 82, 46, 3);
+        g.fillStyle = "#17272a";
+        g.fillRect(45, 47, 40, 29);
+        g.fillStyle = "#8eaaa1";
+        for (let x = 48; x <= 80; x += 8) g.fillRect(x, 48, 3, 27);
+        g.fillStyle = "rgba(255,255,255,.12)";
+        g.fillRect(47, 48, 1, 26);
+        g.fillStyle = palette.light;
+        g.fillRect(91, 45, 4, 30);
+      } else {
+        // Panel de interruptores y conductos eléctricos.
+        g.fillStyle = "#101721";
+        g.fillRect(41, 38, 47, 49);
+        g.fillStyle = "#687787";
+        g.fillRect(44, 41, 41, 3);
+        g.fillStyle = "#1a2530";
+        g.fillRect(47, 48, 35, 32);
+        g.fillStyle = palette.accent;
+        g.fillRect(51, 52, 27, 4);
+        g.fillStyle = palette.light;
+        for (let y = 62; y < 77; y += 7) {
+          g.fillRect(52, y, 7, 4);
+          g.fillRect(66, y, 11, 4);
+        }
+        g.fillStyle = "#9daab5";
+        g.fillRect(22, 38, 5, 48);
+        g.fillRect(100, 38, 5, 48);
       }
-      g.fillStyle = "rgba(5,7,10,.46)";
-      g.fillRect(22, 48, 20, 5);
-      g.fillStyle = palette.edge;
-      for (let x = 24; x < 41; x += 4) g.fillRect(x, 49, 2, 3);
-      g.fillStyle = "rgba(255,255,255,.05)";
-      g.fillRect(5, 0, 1, 64);
+
+      // Tornillos, remaches, microarañazos y marcas de uso.
+      for (const [x, y] of [[15, 14], [109, 14], [15, 110], [109, 110], [22, 24], [104, 24], [22, 100], [104, 100]]) {
+        g.fillStyle = "rgba(0,0,0,.58)";
+        g.fillRect(x + 1, y + 2, 5, 5);
+        g.fillStyle = "#9ba7ae";
+        g.fillRect(x, y, 5, 4);
+        g.fillStyle = "#35414a";
+        g.fillRect(x + 1, y + 1, 3, 1);
+      }
+      g.fillStyle = "rgba(255,255,255,.12)";
+      for (let i = 0; i < 9; i += 1) {
+        const x = 18 + ((i * 29 + variant * 13) % 92);
+        const y = 19 + ((i * 17 + variant * 23) % 91);
+        g.fillRect(x, y, 2 + (i % 3) * 2, 1);
+      }
+      g.fillStyle = "rgba(0,0,0,.22)";
+      g.fillRect(0, 0, 128, 2);
       return texture;
     });
   }
@@ -814,6 +982,18 @@
     const left = projection.screenX - spriteWidth / 2;
     const top = height / 2 - spriteHeight / 2 + bob;
     const right = left + spriteWidth;
+    const auraSize = Math.min(width * .22, spriteWidth * .92);
+    const aura = context.createRadialGradient(projection.screenX, height / 2 + spriteHeight * .31, 2, projection.screenX, height / 2 + spriteHeight * .31, auraSize);
+    const auraColor = entity === enemy ? "255,73,56" : "235,139,79";
+    aura.addColorStop(0, "rgba(" + auraColor + ",.25)");
+    aura.addColorStop(.5, "rgba(" + auraColor + ",.09)");
+    aura.addColorStop(1, "rgba(" + auraColor + ",0)");
+    context.fillStyle = aura;
+    context.fillRect(projection.screenX - auraSize, height / 2 - spriteHeight * .12, auraSize * 2, spriteHeight * 1.1);
+    context.fillStyle = "rgba(0,0,0,.38)";
+    context.beginPath();
+    context.ellipse(projection.screenX, height / 2 + spriteHeight * .46, spriteWidth * .36, Math.max(2, spriteHeight * .055), 0, 0, Math.PI * 2);
+    context.fill();
     const startColumn = Math.max(0, Math.floor(left / width * rayCount));
     const endColumn = Math.min(rayCount - 1, Math.floor(right / width * rayCount));
 
@@ -832,6 +1012,13 @@
         sliceLeft, top, sliceRight - sliceLeft + 1, spriteHeight);
     }
     context.restore();
+    if (entity.hitFlash > 0) {
+      const hitGlow = context.createRadialGradient(projection.screenX, height / 2, 1, projection.screenX, height / 2, spriteWidth * .75);
+      hitGlow.addColorStop(0, "rgba(255,215,160,.22)");
+      hitGlow.addColorStop(1, "rgba(255,105,70,0)");
+      context.fillStyle = hitGlow;
+      context.fillRect(projection.screenX - spriteWidth, height / 2 - spriteHeight, spriteWidth * 2, spriteHeight * 2);
+    }
 
     if (projection.screenX > 0 && projection.screenX < width && hasLineOfSight(entity.x, entity.y)) {
       const barWidth = Math.min(82, spriteWidth * .9);
@@ -844,7 +1031,13 @@
       context.fillStyle = "#f3d7d0";
       context.font = "bold 8px Consolas, monospace";
       context.textAlign = "center";
-      context.fillText((entity === enemy ? "DEMON" : "REFUERZO") + " // " + Math.ceil(entity.health) + " HP", projection.screenX, barY - 5);
+      context.fillText((entity === enemy ? "JEFE" : "REFUERZO") + " // " + Math.ceil(entity.health) + " HP", projection.screenX, barY - 5);
+      if (entity === enemy) {
+        context.fillStyle = "rgba(4,7,12,.88)";
+        context.fillRect(projection.screenX - barWidth / 2, barY + 9, barWidth, 3);
+        context.fillStyle = "#e3b56e";
+        context.fillRect(projection.screenX - barWidth / 2, barY + 9, barWidth * (entity.health / entity.maxHealth), 3);
+      }
     }
   }
 
@@ -856,66 +1049,149 @@
     const drawObject = (position, type, label) => {
       if (!hasLineOfSight(position.x, position.y)) return;
       const projection = projectObject(position.x, position.y);
-      if (projection.depth <= 0.2 || projection.screenX < -45 || projection.screenX > width + 45) return;
-      const size = Math.max(12, Math.min(72, projection.screenHeight * (type === "door" ? 0.42 : 0.2)));
+      if (projection.depth <= .2 || projection.screenX < -70 || projection.screenX > width + 70) return;
+      const size = Math.max(14, Math.min(92, projection.screenHeight * (type === "door" ? .48 : .24)));
       const x = projection.screenX;
-      const y = height / 2;
+      const y = type === "door" ? height / 2 : height / 2 + size * .22;
+      const pulse = .78 + .22 * Math.sin(performance.now() / 210);
       context.save();
       context.translate(x, y);
+
       if (type === "door") {
-        context.fillStyle = "rgba(4,7,12,.92)";
-        context.fillRect(-size * .34, -size * .66, size * .68, size * 1.12);
-        context.strokeStyle = combat.keyCollected ? "#7fe0b2" : "#e25b4d";
-        context.lineWidth = Math.max(1, size * .045);
-        context.strokeRect(-size * .34, -size * .66, size * .68, size * 1.12);
-        context.fillStyle = "#283341";
-        context.fillRect(-size * .25, -size * .56, size * .5, size * .92);
-        context.fillStyle = combat.keyCollected ? "#7fe0b2" : "#f0715e";
-        context.fillRect(size * .16, -size * .04, size * .055, size * .055);
-        context.fillStyle = "#d2d8df";
-        context.fillRect(-size * .28, -size * .7, size * .56, size * .06);
+        const glowColor = combat.keyCollected ? "rgba(110,231,190," : "rgba(239,87,75,";
+        const halo = context.createRadialGradient(0, 0, size * .1, 0, 0, size * .95);
+        halo.addColorStop(0, glowColor + (.28 * pulse).toFixed(2) + ")");
+        halo.addColorStop(1, glowColor + "0)");
+        context.fillStyle = halo;
+        context.fillRect(-size, -size, size * 2, size * 2);
+        context.fillStyle = "#05090f";
+        context.fillRect(-size * .37, -size * .80, size * .74, size * 1.28);
+        context.fillStyle = "#52616e";
+        context.fillRect(-size * .41, -size * .84, size * .82, size * .07);
+        context.fillStyle = "#1b2732";
+        context.fillRect(-size * .31, -size * .72, size * .62, size * 1.08);
+        context.fillStyle = "#0c141e";
+        context.fillRect(-size * .24, -size * .65, size * .48, size * .96);
+        context.strokeStyle = combat.keyCollected ? "#87e6bf" : "#f07967";
+        context.lineWidth = Math.max(1, size * .035);
+        context.shadowColor = combat.keyCollected ? "#7fe0b2" : "#e9564d";
+        context.shadowBlur = size * .18;
+        context.strokeRect(-size * .34, -size * .77, size * .68, size * 1.22);
+        context.shadowBlur = 0;
+        context.fillStyle = combat.keyCollected ? "#8df0c4" : "#ef6656";
+        context.fillRect(size * .18, -size * .12, size * .055, size * .12);
+        context.fillStyle = "#7b8995";
+        for (let yLine = -.58; yLine < .32; yLine += .18) {
+          context.fillRect(-size * .21, size * yLine, size * .42, Math.max(1, size * .012));
+        }
+        context.fillStyle = "rgba(255,255,255,.16)";
+        context.fillRect(-size * .30, -size * .70, size * .045, size * .98);
+        context.fillStyle = combat.keyCollected ? "#8ce7bd" : "#db8b5e";
+        context.fillRect(-size * .45, -size * .86, size * .90, size * .035);
       } else {
-        context.strokeStyle = "#f2ce73";
-        context.fillStyle = "rgba(242,206,115,.22)";
-        context.lineWidth = Math.max(2, size * .1);
-        context.beginPath(); context.arc(-size * .16, -size * .12, size * .25, 0, Math.PI * 2); context.fill(); context.stroke();
-        context.fillStyle = "#f2ce73";
-        context.fillRect(size * .05, -size * .2, size * .48, size * .15);
-        context.fillRect(size * .38, -size * .2, size * .12, size * .3);
-        context.fillRect(size * .22, -size * .05, size * .1, size * .16);
+        // La llave levita sobre un halo con anillos concéntricos.
+        const halo = context.createRadialGradient(0, 0, 1, 0, 0, size * 1.35);
+        halo.addColorStop(0, "rgba(255,222,130," + (.46 * pulse).toFixed(2) + ")");
+        halo.addColorStop(.42, "rgba(239,180,78,.15)");
+        halo.addColorStop(1, "rgba(239,180,78,0)");
+        context.fillStyle = halo;
+        context.fillRect(-size * 1.5, -size * 1.5, size * 3, size * 3);
+        context.strokeStyle = "rgba(255,222,145," + (.72 * pulse).toFixed(2) + ")";
+        context.lineWidth = Math.max(1, size * .035);
+        context.beginPath();
+        context.ellipse(0, size * .24, size * .72, size * .20, 0, 0, Math.PI * 2);
+        context.stroke();
+        context.rotate(Math.sin(performance.now() / 600) * .08);
+        context.shadowColor = "#ffd36c";
+        context.shadowBlur = size * .22;
+        context.strokeStyle = "#ffe39a";
+        context.lineWidth = Math.max(2, size * .10);
+        context.beginPath();
+        context.arc(-size * .18, -size * .10, size * .25, 0, Math.PI * 2);
+        context.stroke();
+        context.fillStyle = "#f2cb72";
+        context.fillRect(size * .05, -size * .20, size * .54, size * .16);
+        context.fillRect(size * .39, -size * .19, size * .12, size * .31);
+        context.fillRect(size * .23, -size * .04, size * .12, size * .17);
+        context.fillStyle = "#fff1bd";
+        context.fillRect(-size * .20, -size * .28, size * .12, size * .08);
+        context.shadowBlur = 0;
       }
+
       context.restore();
-      context.fillStyle = type === "door" && !combat.keyCollected ? "#ff9281" : "#f5df9e";
-      context.font = "bold 9px Consolas, monospace";
+      context.fillStyle = type === "door" && !combat.keyCollected ? "#ff9d8e" : "#ffe9ae";
+      context.font = "bold " + Math.max(8, Math.min(12, size * .17)) + "px Consolas, monospace";
       context.textAlign = "center";
-      context.fillText(label, x, y + size * .72);
+      context.shadowColor = "#000";
+      context.shadowBlur = 5;
+      context.fillText(label, x, y + size * .92);
+      context.shadowBlur = 0;
     };
-    if (!combat.keyCollected) drawObject(KEY_POSITION, "key", "LLAVE");
-    drawObject(EXIT_POSITION, "door", combat.keyCollected ? "SALIDA ABIERTA" : "SALIDA BLOQUEADA");
+    if (!combat.keyCollected) drawObject(KEY_POSITION, "key", "LLAVE DE ACCESO");
+    drawObject(EXIT_POSITION, "door", combat.keyCollected ? "EXTRACCIÓN DISPONIBLE" : "SALIDA BLOQUEADA");
+  }
+
+  
+
+  function renderAmbientParticles(width, height) {
+    const now = performance.now() / 1000;
+    const focalLength = width / (2 * Math.tan(FOV / 2));
+    for (const particle of ambientParticles) {
+      const driftX = Math.sin(now * particle.speed + particle.phase) * .045;
+      const driftY = Math.cos(now * particle.speed * .72 + particle.phase) * .045;
+      const projection = projectObject(particle.x + driftX, particle.y + driftY);
+      if (projection.depth <= .25 || projection.depth > 8) continue;
+      const column = Math.max(0, Math.min(rayCount - 1, Math.floor(projection.screenX / width * rayCount)));
+      if (projection.depth >= zBuffer[column]) continue;
+      const screenY = height / 2 - focalLength * particle.z / projection.depth;
+      if (screenY < 0 || screenY > height * .84) continue;
+      const size = Math.max(.7, Math.min(4.2, focalLength * particle.size / (projection.depth * 120)));
+      const alpha = Math.max(0, .18 * (1 - projection.depth / 8) * (.65 + .35 * Math.sin(now * 1.8 + particle.phase)));
+      context.fillStyle = particle.warm
+        ? "rgba(255,177,115," + alpha.toFixed(3) + ")"
+        : "rgba(185,215,218," + alpha.toFixed(3) + ")";
+      context.beginPath();
+      context.arc(projection.screenX, screenY, size, 0, Math.PI * 2);
+      context.fill();
+    }
   }
 
   function renderHazards(width, height) {
     const focalLength = width / (2 * Math.tan(FOV / 2));
+    const pulse = .82 + .18 * Math.sin(performance.now() / 180);
     for (const hazard of HAZARDS) {
       const dx = hazard.x - player.x;
       const dy = hazard.y - player.y;
       const distance = Math.hypot(dx, dy);
       const relativeAngle = Math.atan2(dy, dx) - player.angle;
       const normalizedAngle = Math.atan2(Math.sin(relativeAngle), Math.cos(relativeAngle));
-      if (Math.abs(normalizedAngle) > FOV * 0.72 || distance < 0.25 || !hasLineOfSight(hazard.x, hazard.y)) continue;
+      if (Math.abs(normalizedAngle) > FOV * .72 || distance < .25 || !hasLineOfSight(hazard.x, hazard.y)) continue;
 
       const projected = projectObject(hazard.x, hazard.y);
-      const screenY = height / 2 + focalLength * 0.34 / projected.depth;
-      const size = Math.max(5, Math.min(76, focalLength * 0.55 / projected.depth));
+      const screenY = height / 2 + focalLength * .34 / projected.depth;
+      const size = Math.max(6, Math.min(90, focalLength * .60 / projected.depth));
       const glow = context.createRadialGradient(projected.screenX, screenY, 1, projected.screenX, screenY, size);
-      glow.addColorStop(0, "rgba(255,66,47,.55)");
+      glow.addColorStop(0, "rgba(255,91,58," + (.62 * pulse).toFixed(2) + ")");
+      glow.addColorStop(.35, "rgba(241,82,49,.20)");
       glow.addColorStop(1, "rgba(255,66,47,0)");
       context.fillStyle = glow;
-      context.fillRect(projected.screenX - size, screenY - size * 0.4, size * 2, size * 0.8);
-      context.fillStyle = "rgba(255,100,75,.5)";
-      context.fillRect(projected.screenX - size * 0.34, screenY - 1, size * 0.68, 2);
+      context.fillRect(projected.screenX - size, screenY - size * .55, size * 2, size * 1.1);
+
+      context.save();
+      context.shadowColor = "#ff684b";
+      context.shadowBlur = size * .35;
+      context.fillStyle = "rgba(255,143,98," + (.74 * pulse).toFixed(2) + ")";
+      context.fillRect(projected.screenX - size * .42, screenY - 2, size * .84, 3);
+      context.restore();
+      context.strokeStyle = "rgba(255,143,98,.36)";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.ellipse(projected.screenX, screenY + size * .14, size * .40, size * .11, 0, 0, Math.PI * 2);
+      context.stroke();
     }
   }
+
+  
 
   function drawWeapon(width, height) {
     const now = performance.now();
@@ -1048,25 +1324,28 @@
       const stripeX = ray * stripeWidth;
       const textureIndex = Math.abs(hit.mapX * 3 + hit.mapY + hit.side) % wallTextures.length;
       const texture = wallTextures[textureIndex];
-      let textureX = Math.min(63, Math.floor(hit.wallX * 64));
+      let textureX = Math.min(127, Math.floor(hit.wallX * 128));
       if ((hit.side === 0 && rayDirX > 0) || (hit.side === 1 && rayDirY < 0)) textureX = 63 - textureX;
 
       context.drawImage(
-        texture, textureX, 0, 1, 64,
+        texture, textureX, 0, 1, 128,
         stripeX, drawStart, stripeWidth + 1, Math.max(1, drawEnd - drawStart)
       );
 
-      const darkness = Math.min(.72, .16 + hit.distance * .045 + (hit.side === 1 ? .1 : 0));
+      const darkness = Math.min(.82, .12 + hit.distance * .052 + (hit.side === 1 ? .13 : 0));
       context.fillStyle = "rgba(4,6,10," + darkness.toFixed(3) + ")";
       context.fillRect(stripeX, drawStart, stripeWidth + 1, Math.max(1, drawEnd - drawStart));
 
-      if (wallHeight > 34 && textureX % 16 === 0) {
-        context.fillStyle = "rgba(255,180,135,.08)";
-        context.fillRect(stripeX, drawStart + wallHeight * .23, stripeWidth + 1, Math.max(1, wallHeight * .018));
+      if (wallHeight > 34 && textureX % 32 < 2) {
+        context.fillStyle = "rgba(255,190,140,.10)";
+        context.fillRect(stripeX, drawStart + wallHeight * .19, stripeWidth + 1, Math.max(1, wallHeight * .012));
+        context.fillStyle = "rgba(0,0,0,.12)";
+        context.fillRect(stripeX, drawEnd - wallHeight * .12, stripeWidth + 1, Math.max(1, wallHeight * .025));
       }
     }
 
     renderHazards(width, height);
+    renderAmbientParticles(width, height);
     renderMissionObjects(width, height);
     renderTargets(width, height);
     renderEnemy(width, height);
@@ -1084,6 +1363,14 @@
       context.fillStyle = damage;
       context.fillRect(0,0,width,height);
     }
+    const edgeLight = context.createRadialGradient(width / 2, height * .48, height * .20, width / 2, height * .48, width * .72);
+    edgeLight.addColorStop(0, "rgba(0,0,0,0)");
+    edgeLight.addColorStop(.72, "rgba(0,0,0,.04)");
+    edgeLight.addColorStop(1, "rgba(0,0,0,.40)");
+    context.fillStyle = edgeLight;
+    context.fillRect(0, 0, width, height);
+    context.fillStyle = "rgba(205,220,230,.025)";
+    for (let y = 2; y < height; y += 4) context.fillRect(0, y, width, 1);
   }
 
   function drawDefeatOverlay(width, height) {
