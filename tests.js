@@ -1,0 +1,102 @@
+(() => {
+  "use strict";
+
+  const runButton = document.getElementById("run-tests");
+  const summary = document.getElementById("summary");
+  const resultsList = document.getElementById("results");
+  const api = window.DEMON_PROTOCOL;
+
+  function addResult(name, passed, detail) {
+    const item = document.createElement("li");
+    item.className = passed ? "pass" : "fail";
+    const title = document.createElement("div");
+    title.className = "result-title";
+    const nameText = document.createElement("span");
+    nameText.textContent = name;
+    const status = document.createElement("span");
+    status.className = passed ? "pass-label" : "fail-label";
+    status.textContent = passed ? "APROBADA" : "FALLIDA";
+    title.append(nameText, status);
+    const description = document.createElement("div");
+    description.className = "result-detail";
+    description.textContent = detail;
+    item.append(title, description);
+    resultsList.appendChild(item);
+    return passed;
+  }
+
+  const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+
+  async function runSuite() {
+    if (!api || typeof api.configureScenario !== "function" || typeof api.fireTestShot !== "function") {
+      summary.textContent = "No se pudo iniciar el motor de pruebas. Abre tests.html directamente.";
+      return;
+    }
+
+    runButton.disabled = true;
+    resultsList.replaceChildren();
+    summary.textContent = "Ejecutando pruebas…";
+    let passed = 0;
+    let total = 0;
+
+    const check = (name, condition, detail) => {
+      total += 1;
+      if (addResult(name, Boolean(condition), detail)) passed += 1;
+    };
+
+    try {
+      let state = api.configureScenario();
+      check("1. Patrullaje sin detección", state.enemy.decision === "PATRULLAR",
+        "A 9 m, fuera del radio de visión de 8,5 m, el enemigo debe patrullar.");
+
+      state = api.configureScenario({ playerX: 6.7, playerY: 1.5 });
+      check("2. Persecución al detectar", state.enemy.decision === "PERSEGUIR",
+        "A 3,8 m, sin recarga y con línea de visión, el enemigo debe perseguir.");
+
+      const beforeReload = api.configureScenario({ playerX: 6.7, reloading: false });
+      const duringReload = api.configureScenario({ playerX: 6.7, reloading: true });
+      check("3. Cambio de una sola condición", beforeReload.enemy.decision === "PERSEGUIR" &&
+        duringReload.enemy.decision === "ATACAR",
+        "La posición (3,8 m), salud y línea de visión se mantienen; sólo cambia reloading: false → true.");
+
+      state = api.configureScenario({ playerX: 8.5, enemyHealth: 24 });
+      check("4. Retirada con salud crítica", state.enemy.decision === "RETIRARSE",
+        "Con 24 HP y el jugador visible, la regla prioriza retirarse.");
+
+      state = api.configureScenario({ playerX: 7.5, ammo: 0 });
+      api.fireTestShot();
+      state = api.getState();
+      check("5. Disparo inválido sin munición", state.combat.ammo === 0 &&
+        state.enemy.health === 60 && state.lastMessage.includes("SIN MUNICIÓN"),
+        "El cargador sigue en cero, el enemigo no recibe daño y aparece el aviso correspondiente.");
+
+      state = api.configureScenario({ playerX: 7.5, ammo: 1 });
+      api.fireTestShot();
+      state = api.getState();
+      check("6. Disparo válido", state.combat.ammo === 0 && state.enemy.health === 50,
+        "Un disparo centrado consume una bala y resta 10 HP al oponente.");
+
+      const first = api.configureScenario({ playerX: 8.5, enemyHealth: 60 });
+      const repeated = api.configureScenario({ playerX: 8.5, enemyHealth: 60 });
+      check("7. Repetición determinista", first.enemy.decision === repeated.enemy.decision &&
+        first.enemy.reason === repeated.enemy.reason,
+        "Al restaurar exactamente el mismo escenario, se repiten la decisión y su explicación.");
+
+      api.configureScenario({ playerX: 7.5, ammo: 7, reserve: 32 });
+      api.reload();
+      await wait(1120);
+      state = api.getState();
+      check("8. Recarga y reserva", state.combat.ammo === 8 && state.combat.reserve === 31 &&
+        state.combat.reloading === false,
+        "Tras 1,05 s, el cargador queda en 8, la reserva en 31 y la recarga finaliza.");
+    } catch (error) {
+      total += 1;
+      addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
+    }
+
+    summary.textContent = passed + " de " + total + " pruebas aprobadas.";
+    runButton.disabled = false;
+  }
+
+  runButton.addEventListener("click", runSuite);
+})();
