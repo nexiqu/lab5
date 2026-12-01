@@ -8,7 +8,7 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**Partes 1 a 7 integradas, con BUILD 012 de supervivencia y extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de diecinueve pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**Partes 1 a 7 integradas, con BUILD 013 de supervivencia, extracción y mejora visual.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de diecinueve pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
 > **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 19 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
 
@@ -22,6 +22,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 
 ### BUILD 008–010 — expansión integral de la experiencia
 
+- Materiales industriales de 128×128 px, cuatro variantes de paneles metálicos, iluminación ambiental, sombras, partículas de polvo, halos de energía y sprites detallados del jefe y del arma.
 - Tres dificultades: Cadete, Operativo y Pesadilla, que cambian la resistencia, daño, alcance de detección y velocidad del oponente.
 - Minimapa en tiempo real con paredes, jugador, demonios, llave, salida y zonas peligrosas.
 - Pausa con P o con el botón correspondiente; reanudar o volver al menú.
