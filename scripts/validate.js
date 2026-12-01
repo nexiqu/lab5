@@ -56,7 +56,7 @@ check("Villains spawn faster with a higher active cap", game.includes("spawnInte
   game.includes("spawnInterval: 5, maxEnemies: 4") &&
   game.includes("spawnInterval: 3, maxEnemies: 5") && game.includes("combat.spawnClock = 0;"));
 check("Enemy sprites use a single depth-clipped draw", game.includes("function drawDepthOccludedSprite") &&
-  game.includes("drawDepthOccludedSprite(demonSprite") && game.includes("drawDepthOccludedSprite(targetSprite") &&
+  game.includes("drawDepthOccludedSprite(enemySprite") && game.includes("drawDepthOccludedSprite(targetSprite") &&
   !game.includes("context.filter = \"brightness(1.8) saturate(1.3)\""));
 check("Camera projection is cached per frame", game.includes("function prepareProjectionFrame") &&
   game.includes("prepareProjectionFrame(width, height);") && game.includes("const camera = projectionFrame;"));
