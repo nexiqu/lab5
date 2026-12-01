@@ -784,10 +784,11 @@
 
   function createDemonSprite(pose = "idle") {
     const sprite = document.createElement("canvas");
-    sprite.width = 88;
-    sprite.height = 108;
+    sprite.width = 128;
+    sprite.height = 160;
     const g = sprite.getContext("2d");
     g.imageSmoothingEnabled = false;
+    g.scale(128 / 88, 160 / 108);
 
     const walking = pose === "walk";
     const attacking = pose === "attack";
@@ -872,6 +873,107 @@
     g.fillStyle = "rgba(255,91,55,.28)";
     g.fillRect(27, 28, 34, 10);
     g.fillRect(38, 54, 12, 15);
+
+    // Capas de armadura, hueso y cicatrices para una silueta más legible.
+    const hornShade = g.createLinearGradient(0, 0, 0, 28);
+    hornShade.addColorStop(0, "#e2b994");
+    hornShade.addColorStop(.38, "#7f3b3b");
+    hornShade.addColorStop(1, "#281a22");
+    g.fillStyle = hornShade;
+    g.fillRect(14, 11, 4, 11);
+    g.fillRect(70, 11, 4, 11);
+    g.fillStyle = "rgba(255,221,180,.52)";
+    g.fillRect(13, 7, 2, 5);
+    g.fillRect(73, 7, 2, 5);
+
+    // Mandíbula segmentada y dientes.
+    g.fillStyle = "#211720";
+    g.fillRect(31, 39, 26, 9);
+    g.fillStyle = "#d9b89c";
+    for (let x = 33; x <= 54; x += 5) g.fillRect(x, 40, 2, 4);
+    g.fillStyle = "#2b1720";
+    g.fillRect(35, 44, 18, 4);
+    g.fillStyle = "#f3c26f";
+    g.fillRect(30, 29, 7, 3);
+    g.fillRect(51, 29, 7, 3);
+    g.fillStyle = "rgba(255,224,145,.7)";
+    g.fillRect(31, 28, 5, 1);
+    g.fillRect(52, 28, 5, 1);
+
+    // Espinas laterales y hombreras metálicas.
+    g.fillStyle = "#2c1a25";
+    g.beginPath();
+    g.moveTo(19, 52); g.lineTo(2, 42); g.lineTo(12, 61); g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(69, 52); g.lineTo(86, 42); g.lineTo(76, 61); g.closePath(); g.fill();
+    g.fillStyle = "#a64b42";
+    g.fillRect(12, 50, 13, 12);
+    g.fillRect(63, 50, 13, 12);
+    g.fillStyle = "#e08b60";
+    g.fillRect(15, 52, 7, 2);
+    g.fillRect(66, 52, 7, 2);
+    g.fillStyle = "#301d26";
+    g.fillRect(16, 62, 7, 4);
+    g.fillRect(65, 62, 7, 4);
+
+    // Costillas grabadas sobre el pecho.
+    g.strokeStyle = "rgba(230,174,132,.62)";
+    g.lineWidth = 1.4;
+    for (let i = 0; i < 3; i += 1) {
+      g.beginPath();
+      g.moveTo(31, 58 + i * 5);
+      g.quadraticCurveTo(44, 61 + i * 5, 57, 58 + i * 5);
+      g.stroke();
+    }
+    g.fillStyle = "#1b2027";
+    g.fillRect(39, 54, 10, 14);
+    g.fillStyle = "#ffb05d";
+    g.fillRect(41, 56, 6, 9);
+    g.fillStyle = "rgba(255,223,142,.9)";
+    g.fillRect(42, 57, 2, 6);
+
+    // Placas de antebrazo, remaches y garras.
+    g.fillStyle = "#38202a";
+    g.fillRect(7, 64, 11, 13);
+    g.fillRect(70, 64, 11, 13);
+    g.fillStyle = "#c86a50";
+    g.fillRect(8, 66, 3, 8);
+    g.fillRect(77, 66, 3, 8);
+    g.fillStyle = "#d9c0a0";
+    g.beginPath(); g.moveTo(8, 83); g.lineTo(11, 96); g.lineTo(14, 84); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(80, 83); g.lineTo(77, 96); g.lineTo(74, 84); g.closePath(); g.fill();
+    g.fillStyle = "#171820";
+    g.fillRect(27, 87, 13, 10);
+    g.fillRect(48, 87, 13, 10);
+    g.fillStyle = "#d1a17b";
+    g.fillRect(26, 95, 15, 4);
+    g.fillRect(47, 95, 15, 4);
+
+    // Cicatrices finas y costuras de armadura.
+    g.strokeStyle = "rgba(22,12,18,.72)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(25, 22); g.lineTo(31, 26); g.lineTo(27, 33);
+    g.moveTo(62, 21); g.lineTo(57, 27); g.lineTo(61, 32);
+    g.moveTo(22, 54); g.lineTo(28, 64); g.moveTo(66, 54); g.lineTo(60, 64);
+    g.stroke();
+    g.fillStyle = "rgba(255,199,136,.20)";
+    g.fillRect(26, 50, 3, 25);
+    g.fillRect(59, 50, 3, 25);
+
+    // Luz interna en ojos y núcleo demoníaco.
+    const eyeGlow = g.createRadialGradient(33, 32, 1, 33, 32, 10);
+    eyeGlow.addColorStop(0, "rgba(255,245,190,.95)");
+    eyeGlow.addColorStop(.28, "rgba(255,155,69,.75)");
+    eyeGlow.addColorStop(1, "rgba(255,76,50,0)");
+    g.fillStyle = eyeGlow;
+    g.fillRect(23, 22, 20, 20);
+    const coreGlow = g.createRadialGradient(44, 61, 1, 44, 61, 15);
+    coreGlow.addColorStop(0, "rgba(255,234,162,.85)");
+    coreGlow.addColorStop(.32, "rgba(255,123,64,.48)");
+    coreGlow.addColorStop(1, "rgba(255,75,44,0)");
+    g.fillStyle = coreGlow;
+    g.fillRect(29, 46, 30, 30);
     return sprite;
   }
 
@@ -1263,8 +1365,40 @@
     context.fillStyle = "#a2a8a5";
     for (let y = -16; y < -4; y += 4) context.fillRect(-8, y, 16, 1);
 
+    // Mira holográfica con cristal, anillos de calibración y pernos laterales.
+    context.fillStyle = "#080d13";
+    context.fillRect(-19, -112, 38, 13);
+    context.fillStyle = "#445666";
+    context.fillRect(-16, -110, 32, 2);
+    context.fillStyle = "rgba(91,205,216,.28)";
+    context.fillRect(-13, -107, 26, 6);
+    context.strokeStyle = "rgba(180,231,220,.75)";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.arc(0, -104, 5, 0, Math.PI * 2);
+    context.stroke();
+    context.fillStyle = "#b6d5d6";
+    context.fillRect(-1, -106, 2, 4);
+    context.fillRect(-7, -104, 14, 1);
+
+    // Paneles laterales, pernos y estrías del guardamanos.
+    context.fillStyle = "#566675";
+    context.fillRect(-39, -35, 5, 10);
+    context.fillRect(34, -35, 5, 10);
+    context.fillStyle = "#101721";
+    for (let x = -31; x <= 28; x += 10) context.fillRect(x, -33, 5, 2);
+    context.fillStyle = "#9aa8ae";
+    for (const x of [-28, -14, 14, 28]) {
+      context.beginPath(); context.arc(x, -57, 1.8, 0, Math.PI * 2); context.fill();
+    }
+    context.fillStyle = "#101820";
+    context.fillRect(-13, -20, 26, 18);
+    context.fillStyle = "#6e7b82";
+    context.fillRect(-10, -17, 20, 2);
+    context.fillStyle = "#c7a06a";
+    context.fillRect(-4, -14, 8, 2);
+
     // Marcas de desgaste.
-    context.fillStyle = "rgba(210,170,128,.34)";
     context.fillRect(-29, -51, 5, 2);
     context.fillRect(23, -47, 4, 2);
     context.fillRect(-4, -34, 8, 2);
@@ -1325,7 +1459,7 @@
       const textureIndex = Math.abs(hit.mapX * 3 + hit.mapY + hit.side) % wallTextures.length;
       const texture = wallTextures[textureIndex];
       let textureX = Math.min(127, Math.floor(hit.wallX * 128));
-      if ((hit.side === 0 && rayDirX > 0) || (hit.side === 1 && rayDirY < 0)) textureX = 63 - textureX;
+      if ((hit.side === 0 && rayDirX > 0) || (hit.side === 1 && rayDirY < 0)) textureX = 127 - textureX;
 
       context.drawImage(
         texture, textureX, 0, 1, 128,
