@@ -1235,6 +1235,7 @@
     if (!combat.defeated) {
       updatePlayer(deltaTime);
       if (!TEST_MODE) updateEnemy(deltaTime);
+      updateAIPanel();
     }
     combat.muzzleFlash = Math.max(0, combat.muzzleFlash - deltaTime);
     combat.damageFlash = Math.max(0, combat.damageFlash - deltaTime);
