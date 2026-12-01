@@ -498,6 +498,55 @@
     return { distance, side, wallX, mapX, mapY };
   }
 
+  function drawPerspectiveFloor(width, height) {
+    if (!projectionFrame) return;
+    const camera = projectionFrame;
+    const horizon = height * .5;
+    const projectFloorPoint = (worldX, worldY) => {
+      const relativeX = worldX - player.x;
+      const relativeY = worldY - player.y;
+      const depth = relativeX * camera.dirX + relativeY * camera.dirY;
+      if (depth <= .42) return null;
+      const lateral = -camera.dirY * relativeX + camera.dirX * relativeY;
+      return {
+        x: width * .5 + lateral * camera.focalLength / depth,
+        y: horizon + height * .5 / depth
+      };
+    };
+
+    context.save();
+    context.beginPath();
+    context.rect(0, horizon, width, height - horizon);
+    context.clip();
+
+    const drawGridFamily = (axis, spacing, color, lineWidth) => {
+      context.beginPath();
+      for (let grid = 1; grid < 16; grid += spacing) {
+        let connected = false;
+        for (let sample = .45; sample <= 15.55; sample += .22) {
+          const point = projectFloorPoint(axis === "x" ? grid : sample, axis === "x" ? sample : grid);
+          if (!point || point.x < -width * .08 || point.x > width * 1.08 ||
+              point.y < horizon || point.y > height * 1.08) {
+            connected = false;
+            continue;
+          }
+          if (!connected) context.moveTo(point.x, point.y);
+          else context.lineTo(point.x, point.y);
+          connected = true;
+        }
+      }
+      context.strokeStyle = color;
+      context.lineWidth = lineWidth;
+      context.stroke();
+    };
+
+    drawGridFamily("x", 1, "rgba(112,187,190,.13)", .8);
+    drawGridFamily("y", 1, "rgba(112,187,190,.13)", .8);
+    drawGridFamily("x", 4, "rgba(229,139,103,.20)", 1.25);
+    drawGridFamily("y", 4, "rgba(229,139,103,.20)", 1.25);
+    context.restore();
+  }
+
   function drawBackdrop(width, height) {
     const horizon = height * 0.5;
 
@@ -538,6 +587,19 @@
       context.fillRect(x - width * .045, horizon * .14, width * .09, 2);
       context.fillStyle = "rgba(255,255,255,.20)";
       context.fillRect(x - width * .045, horizon * .14, width * .09, 1);
+
+      // Haces volumétricos suaves que se pierden hacia el suelo.
+      const beam = context.createLinearGradient(x, horizon * .14, x, horizon);
+      beam.addColorStop(0, i % 2 === 0 ? "rgba(105,190,205,.10)" : "rgba(235,120,84,.09)");
+      beam.addColorStop(1, "rgba(0,0,0,0)");
+      context.fillStyle = beam;
+      context.beginPath();
+      context.moveTo(x - width * .045, horizon * .16);
+      context.lineTo(x + width * .045, horizon * .16);
+      context.lineTo(x + width * .19, horizon);
+      context.lineTo(x - width * .19, horizon);
+      context.closePath();
+      context.fill();
     }
 
     const floor = context.createLinearGradient(0, horizon, 0, height);
@@ -553,42 +615,8 @@
     context.fillStyle = floorGlow;
     context.fillRect(0, horizon, width, height - horizon);
 
-    // Rejilla de perspectiva y losas de acero.
-    context.strokeStyle = "rgba(214,133,104,.12)";
-    context.lineWidth = 1;
-    context.beginPath();
-    for (let i = -9; i <= 9; i += 1) {
-      context.moveTo(width / 2, horizon);
-      context.lineTo(width / 2 + i * width * .105, height);
-    }
-    for (let i = 1; i <= 15; i += 1) {
-      const t = i / 15;
-      const y = horizon + (height - horizon) * t * t;
-      context.moveTo(0, y);
-      context.lineTo(width, y);
-    }
-    context.stroke();
-
-    context.strokeStyle = "rgba(154,178,190,.075)";
-    context.beginPath();
-    for (let i = 1; i <= 7; i += 1) {
-      const y = horizon + (height - horizon) * Math.pow(i / 7, 1.65);
-      context.moveTo(width * .035, y);
-      context.lineTo(width * .965, y);
-    }
-    context.stroke();
-
-    // Juntas, placas de suelo y tiras de seguridad.
-    for (let i = 1; i <= 6; i += 1) {
-      const t = i / 7;
-      const y = horizon + (height - horizon) * t * t;
-      const inset = width * (.04 + t * .16);
-      context.strokeStyle = "rgba(0,0,0," + (0.08 + t * .12).toFixed(2) + ")";
-      context.beginPath();
-      context.moveTo(inset, y);
-      context.lineTo(width - inset, y);
-      context.stroke();
-    }
+    // Suelo con juntas alineadas al mapa y perspectiva dependiente de la cámara.
+    drawPerspectiveFloor(width, height);
     context.fillStyle = "rgba(212,83,60,.18)";
     context.fillRect(width * .10, height * .84, width * .14, 3);
     context.fillRect(width * .76, height * .84, width * .14, 3);
@@ -616,10 +644,11 @@
 
     return palettes.map((palette, variant) => {
       const texture = document.createElement("canvas");
-      texture.width = 128;
-      texture.height = 128;
+      texture.width = 256;
+      texture.height = 256;
       const g = texture.getContext("2d");
       g.imageSmoothingEnabled = false;
+      g.scale(2, 2);
 
       const metal = g.createLinearGradient(0, 0, 128, 0);
       metal.addColorStop(0, "#111720");
@@ -754,6 +783,38 @@
       }
       g.fillStyle = "rgba(0,0,0,.22)";
       g.fillRect(0, 0, 128, 2);
+
+      // Microdetalle a resolución nativa: placas grabadas, señalética y remaches.
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = "rgba(3,8,13,.78)";
+      g.fillRect(146, 30, 86, 25);
+      g.fillStyle = "rgba(191,210,214,.76)";
+      g.font = "bold 8px Consolas, monospace";
+      g.fillText(["REACTOR / 07", "DANGER / 04", "VENT / 12", "AUX / 09"][variant], 151, 40);
+      g.fillStyle = palette.light;
+      g.fillRect(151, 45, 8, 2);
+      g.fillRect(163, 45, 8, 2);
+      g.fillRect(175, 45, 8, 2);
+      g.fillStyle = "rgba(225,236,232,.28)";
+      g.fillRect(25, 222, 206, 2);
+      g.fillStyle = "rgba(4,8,13,.72)";
+      g.fillRect(25, 228, 206, 12);
+      g.fillStyle = "rgba(177,196,204,.62)";
+      g.font = "7px Consolas, monospace";
+      g.fillText("FACILITY // " + String(variant + 1).padStart(2, "0") + "   PRESSURE SEALED", 33, 237);
+
+      for (let i = 0; i < 18; i += 1) {
+        const x = 28 + ((i * 37 + variant * 19) % 198);
+        const y = 63 + ((i * 23 + variant * 31) % 145);
+        g.fillStyle = i % 3 === 0 ? "rgba(235,139,99,.24)" : "rgba(206,223,224,.12)";
+        g.fillRect(x, y, 4 + (i % 4) * 2, 1);
+      }
+      for (const [x, y] of [[28, 29], [228, 29], [28, 213], [228, 213]]) {
+        g.fillStyle = "rgba(0,0,0,.72)";
+        g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "rgba(201,216,217,.68)";
+        g.beginPath(); g.arc(x - 1, y - 1, 2, 0, Math.PI * 2); g.fill();
+      }
       return texture;
     });
   }
@@ -1699,10 +1760,10 @@
     const directionY = projectionFrame.dirY;
     const planeX = projectionFrame.planeX;
     const planeY = projectionFrame.planeY;
-    rayCount = Math.max(128, Math.min(520, Math.ceil(width / 1.85)));
+    rayCount = Math.max(144, Math.min(720, Math.ceil(width / 1.35)));
     zBuffer = new Array(rayCount);
     const stripeWidth = width / rayCount;
-    context.imageSmoothingEnabled = false;
+    context.imageSmoothingEnabled = true;
 
     for (let ray = 0; ray < rayCount; ray += 1) {
       const cameraX = 2 * ray / rayCount - 1;
@@ -1717,11 +1778,11 @@
       const stripeX = ray * stripeWidth;
       const textureIndex = Math.abs(hit.mapX * 3 + hit.mapY + hit.side) % wallTextures.length;
       const texture = wallTextures[textureIndex];
-      let textureX = Math.min(127, Math.floor(hit.wallX * 128));
+      let textureX = Math.min(255, Math.floor(hit.wallX * 256));
       if ((hit.side === 0 && rayDirX > 0) || (hit.side === 1 && rayDirY < 0)) textureX = 127 - textureX;
 
       context.drawImage(
-        texture, textureX, 0, 1, 128,
+        texture, textureX, 0, 1, 256,
         stripeX, drawStart, stripeWidth + 1, Math.max(1, drawEnd - drawStart)
       );
 
