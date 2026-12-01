@@ -134,7 +134,7 @@ Se incorporó una página independiente para probar el comportamiento del oponen
 3. Revisa el resultado individual de cada caso y el resumen final.
 4. Para la entrega, toma una captura de la página con el resumen de resultados y otra del juego mostrando el panel táctico.
 
-La suite prepara escenarios con coordenadas y valores explícitos, pero no sustituye la inspección visual del videojuego en el navegador. Las pruebas deben volver a ejecutarse en el navegador usado para la entrega; el resultado que aparezca en la página será el que se documente.
+La suite prepara escenarios con coordenadas y valores explícitos, pero no sustituye la inspección visual del videojuego en el navegador. En una ejecución del motor y de `tests.js` dentro de un entorno DOM/Canvas simulado, los **8 de 8 casos aprobaron**. Esta comprobación no equivale a una inspección visual real; las pruebas deben volver a ejecutarse en el navegador usado para la entrega y acompañarse de capturas.
 
 ## Objetivo
 
