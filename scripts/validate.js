@@ -54,6 +54,15 @@ check("Boss defeat blocks future reinforcements", game.includes("if (!enemy.acti
 check("Reinforcement intervals are longer", game.includes("spawnInterval: 14") &&
   game.includes("spawnInterval: 10") && game.includes("spawnInterval: 7") &&
   game.includes("combat.spawnClock = 0;"));
+check("Enemy sprites use a single depth-clipped draw", game.includes("function drawDepthOccludedSprite") &&
+  game.includes("drawDepthOccludedSprite(demonSprite") && game.includes("drawDepthOccludedSprite(targetSprite") &&
+  !game.includes("context.filter = \"brightness(1.8) saturate(1.3)\""));
+check("Camera projection is cached per frame", game.includes("function prepareProjectionFrame") &&
+  game.includes("prepareProjectionFrame(width, height);") && game.includes("const camera = projectionFrame;"));
+check("Render resolution is bounded for performance", game.includes("Math.min(window.devicePixelRatio || 1, 1.5)") &&
+  game.includes("Math.min(520, Math.ceil(width / 1.85))"));
+check("HUD writes and unused AI calculations are throttled", game.includes("hudClock >= .1") &&
+  game.includes("if (!aiMode && !aiAction"));
 check("High-resolution wall materials are used", game.includes("texture.width = 128") && game.includes("texture.height = 128") && game.includes("texture, textureX, 0, 1, 128"));
 check("Ambient particles and lighting are rendered", game.includes("function renderAmbientParticles") && game.includes("function renderHazards"));
 check("Demon and weapon sprites have added detail", game.includes("sprite.width = 128") && game.includes("sprite.height = 160") && game.includes("Mira holográfica"));
