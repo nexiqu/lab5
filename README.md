@@ -93,40 +93,19 @@ Los villanos persiguen al jugador cuando no tienen línea de visión. Cuando lo 
 
 Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 8 disparos con reserva infinita; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
 
-## Tres pruebas guardadas
+## Tres escenarios principales
 
-Estas entradas se pueden repetir para comprobar la decisión esperada:
-
-| Prueba | Entrada | Sugerencia esperada |
+| Escenario | Qué ocurre | Resultado esperado |
 |---|---|---|
-| **1. Detección** | Distancia 9,0 m; fuera del radio de 8,5 m; enemigo con 60 HP; jugador no recargando. | **PATRULLAR** |
-| **2. Cambio de una condición** | Distancia 3,8 m; línea de visión sí; enemigo con 60 HP. Primero jugador no recargando; después se cambia únicamente a recargando. | **PERSEGUIR** sin recarga; **ATACAR** con recarga. |
-| **3. Salud baja** | Distancia 2,0 m; línea de visión sí; salud del enemigo igual o inferior al 40% de su máximo; jugador no recargando. | **RETIRARSE** |
-
-En la segunda prueba se mantiene la distancia, la salud del oponente y la línea de visión. La única condición que cambia es el estado de recarga del jugador. El alcance de ataque pasa de 3,15 m a 4,15 m, por lo que a 3,8 m la sugerencia cambia de PERSEGUIR a ATACAR.
+| **1. El jugador se acerca al jefe** | El jefe calcula una ruta hacia una zona más alejada. | **HUIR**; no lanza objetos. |
+| **2. Un villano ve al jugador a 7,2 m o menos** | El villano deja de acercarse y lanza un objeto que atraviesa el espacio libre y choca con paredes. | **LANZAR OBJETO**; el daño depende de la dificultad. |
+| **3. El jugador elimina al jefe** | El jefe deja de generar refuerzos. | **GENERACIÓN DETENIDA**; los villanos existentes siguen atacando. |
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 25 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 27 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
 
-1. Entrada, sugerencia y variables visibles.
-2. Patrullaje fuera del radio de detección.
-3. Persecución cuando detecta al jugador.
-4. Cambio de una sola condición (recarga).
-5. Retirada con salud crítica.
-6. Rechazo de disparo sin munición.
-7. Disparo válido: consume una bala y resta 8 HP al jefe.
-8. Repetición del mismo escenario.
-9. Recarga y reserva.
-10. Parámetros de las tres dificultades.
-11. Restauración de Operativo.
-12. Eliminar al hostil principal no completa la misión.
-13. Rechazo de coordenadas inválidas en la configuración de prueba.
-14. Recuperación segura cuando se selecciona una dificultad desconocida.
-15. Recoger la llave y actualizar la puntuación.
-16. La puerta permanece bloqueada si falta la llave.
-17. La extracción con llave completa la misión.
-18. Aparición de un refuerzo mientras sigue activo el hostil inicial.
+La suite conserva escenarios para movimiento, disparo, recarga, dificultad, llave y extracción; también comprueba que el jefe huya, que los villanos lancen objetos con daño correcto, que los objetos puedan impactar al jugador y que el jefe deje de generar refuerzos al ser eliminado.
 
 El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «CARGADOR VACÍO: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
