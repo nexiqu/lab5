@@ -10,13 +10,13 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 **Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, tres niveles de dificultad, minimapa, pausa, control opcional por ratón, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA con caché offline y una suite de catorce pruebas. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
-> **Validación:** las doce pruebas aprobaron en una ejecución del motor y la suite dentro de un entorno DOM/Canvas simulado. Esto no sustituye la comprobación visual en un navegador ni las capturas reales que deben añadirse a la tarjeta oficial del Laboratorio 5.
+> **Validación:** las catorce pruebas aprobaron al ejecutar el motor y la suite en un entorno DOM/Canvas simulado. Además, las once comprobaciones de integridad de `scripts/validate.js` pasaron con una simulación del entorno Node. La inspección visual real, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
 
 ### Parte 7 — integración y QA
 
 Se integró la interfaz académica con el motor del juego: el panel distingue las variables de entrada, la sugerencia, la explicación y el límite del sistema junto con la decisión del jugador. Los indicadores de distancia, salud, visibilidad y recarga se mantienen sincronizados durante la partida. El modo de pruebas sigue aislado y no activa sus controles en la versión normal.
 
-La documentación y la guía de respuestas están en el repositorio. La versión de código validada está identificada en el enlace al commit incluido abajo; queda ejecutar el juego y la suite en un navegador de entrega e insertar las capturas reales en la tarjeta oficial.
+La documentación, el changelog y la guía de respuestas están en el repositorio. La versión mejorada está identificada en el enlace al commit incluido abajo. Queda comprobar visualmente el juego, probar la instalación PWA y el modo offline en un navegador real e insertar las capturas en la tarjeta oficial.
 
 **Commit de código validado:** https://github.com/nexiqu/lab5/commit/6f61ade754d7c6ca93f55ef247ea7d32995ce529
 
@@ -44,13 +44,19 @@ La documentación y la guía de respuestas están en el repositorio. La versión
 
 ## Cómo decide el oponente
 
-El oponente revisa la distancia, la línea de visión, su propia salud y si el jugador está recargando. Las reglas principales son:
+| Dificultad | Salud enemiga | Daño por ataque | Intervalo de ataque | Detección | Velocidad |
+|---|---:|---:|---:|---:|---:|
+| **Cadete** | 48 HP | 5 HP | 1,55 s | 7,2 m | 0,88× |
+| **Operativo** | 60 HP | 8 HP | 1,30 s | 8,5 m | 1,00× |
+| **Pesadilla** | 80 HP | 12 HP | 1,05 s | 10,0 m | 1,16× |
+
+El oponente revisa la distancia, la línea de visión, su propia salud y si el jugador está recargando. La prioridad de reglas es: retirada con salud crítica, ataque dentro del alcance, persecución cuando detecta al jugador y patrullaje cuando no lo detecta.
 
 | Condición | Sugerencia | Explicación |
 |---|---|---|
 | El jugador está fuera del radio de detección de 8,5 m o no está visible | **PATRULLAR** | No detecta al jugador y vuelve a recorrer su zona. |
 | Lo detecta, está a más de 3,15 m y no está recargando | **PERSEGUIR** | Calcula una ruta por celdas transitables para acercarse. |
-| Está a 3,15 m o menos y ve al jugador | **ATACAR** | Intenta causar 8 HP de daño cada 1,3 s. |
+| Está a 3,15 m o menos y ve al jugador | **ATACAR** | En Operativo causa 8 HP cada 1,3 s; el daño y el intervalo varían según la dificultad. |
 | El jugador está recargando y se encuentra a 4,15 m o menos | **ATACAR** | El alcance de ataque aumenta durante la recarga. |
 | Su salud es igual o inferior al 40% de su máximo y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
 | La salud del oponente llega a cero | **DERROTADO** | La partida finaliza con una pantalla de victoria. |
@@ -71,17 +77,22 @@ En la segunda prueba se mantiene la distancia, la salud del oponente y la línea
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 14 PRUEBAS**. También puedes ejecutar `npm test` para validar sintaxis y coherencia estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 14 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
 
-1. Entrada y variables visibles en el panel.
+1. Entrada, sugerencia y variables visibles.
 2. Patrullaje fuera del radio de detección.
 3. Persecución cuando detecta al jugador.
 4. Cambio de una sola condición (recarga).
 5. Retirada con salud crítica.
 6. Rechazo de disparo sin munición.
 7. Disparo válido: consume una bala y resta 10 HP.
-8. Repetición del mismo escenario: conserva decisión y explicación.
-9. Recarga: completa el cargador y descuenta la reserva correspondiente.
+8. Repetición del mismo escenario.
+9. Recarga y reserva.
+10. Parámetros de las tres dificultades.
+11. Restauración de Operativo.
+12. Victoria, suma de 250 puntos y actualización del récord local.
+13. Rechazo de coordenadas inválidas en la configuración de prueba.
+14. Recuperación segura cuando se selecciona una dificultad desconocida.
 
 El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «SIN MUNICIÓN: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
@@ -92,6 +103,12 @@ El modo que configura escenarios controlados sólo se habilita al cargar el jueg
 El mensaje es **«¡Oferta urgente! Últimos boletos»**. El filtro cuenta estas señales: «¡!» como una señal conjunta, «oferta» como otra y «urgente» como otra. En total hay **3 señales**. Como la regla entrenada es «spam si tiene 3 señales o más», el modelo predice **SPAM**.
 
 No se puede confiar por completo en esa predicción aunque el modelo supere a la línea base: en la prueba de la Clase 24 se equivocó en 3 de 10 mensajes, frente a 5 errores de la línea base «nunca es spam». Eso significa que todavía cometió errores en el 30 % de esa muestra. Además, el conteo de palabras y signos no entiende el contexto: este mensaje anuncia un festival al que la persona sí quiere ir. El filtro puede producir un falso positivo y ocultar un aviso legítimo. Ganarle a la línea base no garantiza que una predicción individual sea correcta ni demuestra cómo funcionará con todos los mensajes futuros.
+
+## Instalación y modo sin conexión
+
+En GitHub Pages o cualquier servidor HTTPS, abre el juego una vez con conexión y el service worker almacenará la aplicación. Después puede abrirse desde el icono instalado y cargar los archivos guardados cuando no haya conexión. El estado ONLINE/OFFLINE aparece en la cabecera. Para trabajar localmente, usa un servidor como `npx http-server .` o `python -m http.server 8000`; el service worker requiere HTTPS o localhost.
+
+La primera carga debe completarse para llenar el caché. Si se publica una versión nueva, el service worker usa una nueva versión de caché cuando se actualice su constante `CACHE_NAME`.
 
 ## Personas afectadas y límites
 
@@ -109,11 +126,9 @@ El sistema no comprende intenciones, no conoce el contexto fuera de las variable
 | Shift | Caminar más rápido |
 | Espacio o clic izquierdo | Disparar |
 | R | Recargar |
-| P | Pausar o reanudar |
 | P | Pausar / reanudar |
 | M | Activar / desactivar sonido |
 | Esc | Volver al menú |
-| M | Activar o desactivar sonido (después de habilitar audio) |
 | Enter después de terminar | Reiniciar la simulación |
 
 ## Archivos
@@ -121,7 +136,10 @@ El sistema no comprende intenciones, no conoce el contexto fuera de las variable
 - `index.html`: interfaz del juego y panel de decisión.
 - `style.css`: interfaz adaptable y estilo visual retro.
 - `game.js`: raycasting, movimiento, dificultad, controles, audio, combate y reglas del oponente.
-- `tests.html` y `tests.js`: entorno y batería de once pruebas reproducibles.
+- `tests.html` y `tests.js`: entorno y batería de catorce pruebas reproducibles.
+- `package.json` y `scripts/validate.js`: comando `npm test` sin dependencias externas.
+- `.github/workflows/quality.yml`: comprobaciones automáticas en GitHub Actions.
+- `.gitignore`: exclusión de archivos temporales locales.
 - `LAB5-CARD-GUIDE.md`: respuestas redactadas para trasladar a la tarjeta oficial.
 
 ## Preparación de la tarjeta oficial
