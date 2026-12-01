@@ -1,5 +1,18 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.5.0 — BUILD 015
+
+### Jefe y combate
+- El jefe lanza esferas infernales hacia la posición actual del jugador cuando lo tiene a la vista.
+- Los proyectiles se desplazan por el escenario, chocan con paredes y restan salud al impactar.
+- La muerte del jefe bloquea la aparición de refuerzos nuevos durante esa incursión.
+- Eliminar un refuerzo reinicia el reloj para que el siguiente espere el intervalo completo.
+
+### Ritmo de la partida
+- Refuerzos cada 14 s en Cadete, 10 s en Operativo y 7 s en Pesadilla.
+- Disparos del jefe cada 2,8 s, 2,45 s y 2,1 s, respectivamente.
+- Suite ampliada a 25 pruebas para lanzamientos, impactos, bloqueo de refuerzos e intervalos.
+
 ## 1.4.0 — BUILD 014
 
 ### Juego
