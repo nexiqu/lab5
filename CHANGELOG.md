@@ -1,5 +1,16 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.8.0 — BUILD 018
+
+### Lanzadores y aparición
+- Los villanos se generan exclusivamente en un radio de hasta 5,5 m alrededor del jefe, sin fallback a puntos aleatorios del mapa.
+- La selección distribuye las posiciones alrededor del jefe y evita el centro exacto de la mira, las zonas peligrosas y los puntos ocupados.
+- Cadencia de generación: 8 s en Cadete, 5 s en Operativo y 3 s en Pesadilla.
+- Aumenta el máximo de hostiles simultáneos a 3, 4 y 5, respectivamente.
+- Los lanzadores tienen sprite propio: figura encapuchada azul petróleo, máscara/visor cian, capa larga y orbe de energía. El jefe conserva el demonio rojo original.
+- Barras de salud, auras y etiquetas identifican al JEFE y a los LANZADORES.
+- Suite ampliada a 28 pruebas para comprobar cercanía al jefe, cadencia y generación consecutiva.
+
 ## 1.7.0 — BUILD 017
 
 ### Jefe y refuerzos
