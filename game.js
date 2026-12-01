@@ -1219,10 +1219,12 @@
     gameState.screen = "playing";
     gameState.running = true;
     pressedKeys.clear();
-    resizeCanvas();
     updateHud();
-    previousFrameTime = performance.now();
-    animationFrame = window.requestAnimationFrame(gameLoop);
+    if (!TEST_MODE) {
+      resizeCanvas();
+      previousFrameTime = performance.now();
+      animationFrame = window.requestAnimationFrame(gameLoop);
+    }
   }
 
   function gameLoop(timestamp) {
@@ -1238,7 +1240,7 @@
     combat.damageFlash = Math.max(0, combat.damageFlash - deltaTime);
     enemy.hitFlash = Math.max(0, enemy.hitFlash - deltaTime);
     combat.messageTimer = Math.max(0, combat.messageTimer - deltaTime);
-    renderScene();
+    if (!TEST_MODE) renderScene();
     animationFrame = window.requestAnimationFrame(gameLoop);
   }
 
@@ -1285,7 +1287,7 @@
   startButton.addEventListener("click", startGame);
   canvas.addEventListener("pointerdown", handlePointerDown);
   window.addEventListener("resize", () => {
-    if (gameState.screen === "playing") resizeCanvas();
+    if (gameState.screen === "playing" && !TEST_MODE) resizeCanvas();
   });
   window.addEventListener("keydown", handleKeyDown);
   window.addEventListener("keyup", handleKeyUp);
@@ -1379,7 +1381,7 @@
     updateEnemy(0);
     updateHud();
     updateAIPanel();
-    renderScene();
+    if (!TEST_MODE) renderScene();
     return getPublicState();
   }
 
