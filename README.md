@@ -97,7 +97,7 @@ Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El j
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 28 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 30 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
 
 La suite conserva escenarios para movimiento, disparo, recarga, dificultad, llave y extracción; también comprueba que el jefe huya, que los villanos lancen objetos con daño correcto, que los objetos puedan impactar al jugador y que el jefe deje de generar refuerzos al ser eliminado.
 
