@@ -2,13 +2,13 @@
 
 **Laboratorio 5 — Proyecto 3 | Oponente de juego controlado por reglas**
 
-DEMON PROTOCOL es un prototipo de *first-person shooter* (FPS) retro para navegador. El jugador recorre una arena industrial en primera persona, combate objetivos y un oponente táctico, personaliza la dificultad, consulta un minimapa y puede pausar, usar ratón o controles táctiles y activar efectos de sonido.
+DEMON PROTOCOL es un prototipo de *first-person shooter* (FPS) retro para navegador. El jugador explora una instalación industrial, recupera una llave de acceso y debe llegar a la puerta de extracción mientras el sistema envía refuerzos demoníacos de forma periódica. Los enemigos pueden eliminarse para obtener puntos, pero derrotar a uno no termina la partida.
 
 El objetivo académico es hacer visible y comprobable una decisión automática, no recrear DOOM completo. La simulación utiliza datos inventados, no necesita APIs, claves ni servicios de pago y no interviene en decisiones reales de salud, trabajo, dinero o castigos.
 
 ## Estado de entrega
 
-**Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, tres niveles de dificultad, minimapa, pausa, control opcional por ratón, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA con caché offline y una suite de catorce pruebas. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**Partes 1 a 7 integradas, con BUILD 011 de supervivencia y extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de dieciocho pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
 > **Validación:** las catorce pruebas aprobaron al ejecutar el motor y la suite en un entorno DOM/Canvas simulado. Además, las once comprobaciones de integridad de `scripts/validate.js` pasaron con una simulación del entorno Node. La inspección visual real, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
 
@@ -32,6 +32,22 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 - Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
 - Suite ampliada a catorce pruebas: lógica de IA, combate, validación, repetición, dificultad, victoria y récord local.
+
+## Objetivo de la incursión
+
+1. **Encuentra la llave dorada** en el sector inferior de la instalación (marcada en el minimapa mientras siga pendiente).
+2. **Sobrevive a los refuerzos.** Los demonios persiguen al jugador por rutas transitables. El sistema genera nuevos enemigos cada cierto intervalo; eliminar uno da 100 puntos, pero no activa la victoria.
+3. **Regresa a la puerta de extracción** del sector superior derecho. La puerta permanece bloqueada hasta recoger la llave. Acercarse con la llave activa la extracción y completa el nivel.
+
+La llave suma 150 puntos y completar la extracción suma 500. La munición es limitada: cargador de 8 y reserva inicial de 32. Hay tres dificultades, con intervalos y límites de enemigos simultáneos diferentes.
+
+| Dificultad | Refuerzo cada | Máximo simultáneo | Salud inicial de refuerzo | Daño por contacto |
+|---|---:|---:|---:|---:|
+| **Cadete** | 11 s | 2 | 28 HP | 4 HP |
+| **Operativo** | 7,5 s | 3 | 34 HP | 6 HP |
+| **Pesadilla** | 5 s | 4 | 40 HP | 8 HP |
+
+Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Tras eliminar a un hostil, el siguiente refuerzo puede llegar antes para mantener la presión. El minimapa distingue al demonio principal, refuerzos, llave y puerta.
 
 ## Las cuatro partes de la pantalla
 
@@ -61,7 +77,7 @@ El oponente revisa la distancia, la línea de visión, su propia salud y si el j
 | Su salud es igual o inferior al 40% de su máximo y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
 | La salud del oponente llega a cero | **DERROTADO** | La partida finaliza con una pantalla de victoria. |
 
-Cada disparo acertado del jugador resta 10 HP al enemigo. El jugador comienza con 100 HP y un cargador de 8 disparos, con 32 de reserva. La recarga dura 1,05 s. Cada objetivo de práctica destruido suma 50 puntos y derrotar al oponente suma 250 puntos.
+Cada disparo acertado resta 10 HP al hostil. El jugador comienza con 100 HP, un cargador de 8 disparos y 32 de reserva; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
 
 ## Tres pruebas guardadas
 
@@ -77,7 +93,7 @@ En la segunda prueba se mantiene la distancia, la salud del oponente y la línea
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 14 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 18 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
 
 1. Entrada, sugerencia y variables visibles.
 2. Patrullaje fuera del radio de detección.
@@ -90,13 +106,17 @@ Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página princ
 9. Recarga y reserva.
 10. Parámetros de las tres dificultades.
 11. Restauración de Operativo.
-12. Victoria, suma de 250 puntos y actualización del récord local.
+12. Eliminar al hostil principal no completa la misión.
 13. Rechazo de coordenadas inválidas en la configuración de prueba.
 14. Recuperación segura cuando se selecciona una dificultad desconocida.
+15. Recoger la llave y actualizar la puntuación.
+16. La puerta permanece bloqueada si falta la llave.
+17. La extracción con llave completa la misión.
+18. Aparición de un refuerzo mientras sigue activo el hostil inicial.
 
 El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «SIN MUNICIÓN: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
-El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal. Los controles de audio requieren una acción del usuario y se mantienen apagados por defecto. El control de ratón necesita un navegador que admita Pointer Lock y se activa explícitamente con el botón. El juego puede abrirse directamente como archivo, pero la instalación y el modo sin conexión del service worker requieren HTTPS o localhost y una primera carga completa.
+El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal. Los demonios pueden seguir apareciendo durante toda la incursión hasta que se complete la extracción o el jugador quede fuera de combate. Los controles de audio requieren una acción del usuario y se mantienen apagados por defecto. El control de ratón necesita un navegador que admita Pointer Lock y se activa explícitamente con el botón. El juego puede abrirse directamente como archivo, pero la instalación y el modo sin conexión del service worker requieren HTTPS o localhost y una primera carga completa.
 
 ## Caso obligatorio del filtro de spam (clases 23 y 24)
 
