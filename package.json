@@ -1,8 +1,8 @@
 {
   "name": "demon-protocol",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "private": true,
-  "description": "Retro FPS with a fleeing summoner boss that drops the extraction key when defeated.",
+  "description": "Retro FPS with contextual player advice and a fleeing summoner boss.",
   "scripts": {
     "check:syntax": "node --check game.js && node --check tests.js && node --check scripts/validate.js",
     "check:project": "node scripts/validate.js",
