@@ -27,6 +27,8 @@
   const gameOverCaption = $("game-over-caption");
   const aiMode = $("ai-mode");
   const aiAction = $("ai-action");
+  const aiVisibility = $("ai-visibility");
+  const playerReloadInput = $("player-reload-input");
   const aiDistance = $("ai-distance");
   const aiHealthValue = $("ai-health");
   const aiHealthMeter = $("ai-health-meter");
@@ -822,12 +824,15 @@
 
   function updateAIPanel() {
     const distance = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+    const seesPlayer = distance <= enemy.visionRange && hasLineOfSight(enemy.x, enemy.y);
     if (aiMode) {
       aiMode.classList.toggle("is-destroyed", !enemy.active);
       aiMode.innerHTML = enemy.active ? "<i></i> ACTIVO" : "<i></i> DERROTADO";
     }
     if (aiAction) aiAction.textContent = enemy.active ? enemy.decision : "DERROTADO";
     if (aiDistance) aiDistance.textContent = distance.toFixed(1) + " M";
+    if (aiVisibility) aiVisibility.textContent = seesPlayer ? "SÍ · VISIBLE" : "NO · SIN DETECCIÓN";
+    if (playerReloadInput) playerReloadInput.textContent = combat.reloading ? "SÍ · RECARGANDO" : "NO";
     if (aiHealthValue) aiHealthValue.textContent = Math.ceil(enemy.health) + " / " + enemy.maxHealth;
     if (aiHealthMeter) aiHealthMeter.style.width = Math.max(0, enemy.health / enemy.maxHealth * 100) + "%";
     if (aiReason) aiReason.textContent = enemy.active ? enemy.reason : "El oponente ya no puede continuar la simulación.";
