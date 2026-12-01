@@ -46,39 +46,44 @@
 
     try {
       let state = api.configureScenario();
-      check("1. Patrullaje sin detección", state.enemy.decision === "PATRULLAR",
+      check("1. Entrada y sugerencia visibles", state.enemy.decision === "PATRULLAR" &&
+        document.getElementById("ai-distance").textContent === "9.0 M" &&
+        document.getElementById("ai-visibility").textContent.startsWith("NO") &&
+        document.getElementById("player-reload-input").textContent === "NO",
+        "El panel muestra la entrada (distancia, visibilidad y recarga) y la sugerencia PATRULLAR.");
+      check("2. Patrullaje fuera de detección", state.enemy.decision === "PATRULLAR",
         "A 9 m, fuera del radio de visión de 8,5 m, el enemigo debe patrullar.");
 
       state = api.configureScenario({ playerX: 6.7, playerY: 1.5 });
-      check("2. Persecución al detectar", state.enemy.decision === "PERSEGUIR",
+      check("3. Persecución al detectar", state.enemy.decision === "PERSEGUIR",
         "A 3,8 m, sin recarga y con línea de visión, el enemigo debe perseguir.");
 
       const beforeReload = api.configureScenario({ playerX: 6.7, reloading: false });
       const duringReload = api.configureScenario({ playerX: 6.7, reloading: true });
-      check("3. Cambio de una sola condición", beforeReload.enemy.decision === "PERSEGUIR" &&
+      check("4. Cambio de una sola condición", beforeReload.enemy.decision === "PERSEGUIR" &&
         duringReload.enemy.decision === "ATACAR",
         "La posición (3,8 m), salud y línea de visión se mantienen; sólo cambia reloading: false → true.");
 
       state = api.configureScenario({ playerX: 8.5, enemyHealth: 24 });
-      check("4. Retirada con salud crítica", state.enemy.decision === "RETIRARSE",
+      check("5. Retirada con salud crítica", state.enemy.decision === "RETIRARSE",
         "Con 24 HP y el jugador visible, la regla prioriza retirarse.");
 
       state = api.configureScenario({ playerX: 7.5, ammo: 0 });
       api.fireTestShot();
       state = api.getState();
-      check("5. Disparo inválido sin munición", state.combat.ammo === 0 &&
+      check("6. Disparo inválido sin munición", state.combat.ammo === 0 &&
         state.enemy.health === 60 && state.lastMessage.includes("SIN MUNICIÓN"),
         "El cargador sigue en cero, el enemigo no recibe daño y aparece el aviso correspondiente.");
 
       state = api.configureScenario({ playerX: 7.5, ammo: 1 });
       api.fireTestShot();
       state = api.getState();
-      check("6. Disparo válido", state.combat.ammo === 0 && state.enemy.health === 50,
+      check("7. Disparo válido", state.combat.ammo === 0 && state.enemy.health === 50,
         "Un disparo centrado consume una bala y resta 10 HP al oponente.");
 
       const first = api.configureScenario({ playerX: 8.5, enemyHealth: 60 });
       const repeated = api.configureScenario({ playerX: 8.5, enemyHealth: 60 });
-      check("7. Repetición determinista", first.enemy.decision === repeated.enemy.decision &&
+      check("8. Repetición determinista", first.enemy.decision === repeated.enemy.decision &&
         first.enemy.reason === repeated.enemy.reason,
         "Al restaurar exactamente el mismo escenario, se repiten la decisión y su explicación.");
 
@@ -86,7 +91,7 @@
       api.reload();
       await wait(1120);
       state = api.getState();
-      check("8. Recarga y reserva", state.combat.ammo === 8 && state.combat.reserve === 31 &&
+      check("9. Recarga y reserva", state.combat.ammo === 8 && state.combat.reserve === 31 &&
         state.combat.reloading === false,
         "Tras 1,05 s, el cargador queda en 8, la reserva en 31 y la recarga finaliza.");
     } catch (error) {
