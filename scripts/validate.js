@@ -35,7 +35,7 @@ check("Four-part decision interface exists", ["ENTRADA · VARIABLES", "SUGERENCI
 check("Nineteen tests are registered", testCount === 19, "Detected: " + testCount);
 check("Test page button matches test count", testPage.includes("EJECUTAR LAS 19 PRUEBAS"));
 check("Standard boss is durable", game.includes("enemyHealth: 260") && game.includes("const shotDamage = foe === enemy ? 8 : 10;"));
-check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\\(\\);/g) || []).length === 1);
+check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
 check("Key and exit mission is implemented", game.includes("KEY_POSITION") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
 check("Continuous reinforcements are implemented", game.includes("function spawnReinforcement") && game.includes("spawnInterval") && game.includes("maxEnemies"));
 check("PWA manifest is valid", manifest.name === "DEMON PROTOCOL" && manifest.start_url === "./index.html");
