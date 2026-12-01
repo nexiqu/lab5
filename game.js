@@ -122,10 +122,11 @@
   const MAX_HEALTH = 100;
   const MOUSE_SENSITIVITY = 0.0022;
   const FRONT_SPAWN_DOT_THRESHOLD = Math.cos(Math.PI * 0.36);
+  const DIRECT_AIM_SPAWN_DOT_THRESHOLD = Math.cos(Math.PI * 0.1);
   const DIFFICULTIES = Object.freeze({
-    cadete: { label: "CADETE", enemyHealth: 180, attackDamage: 4, attackInterval: 2.8, visionRange: 7.2, speedMultiplier: 0.88, spawnInterval: 14, maxEnemies: 2, mobHealth: 28 },
-    operativo: { label: "OPERATIVO", enemyHealth: 260, attackDamage: 6, attackInterval: 2.45, visionRange: 8.5, speedMultiplier: 1, spawnInterval: 10, maxEnemies: 3, mobHealth: 34 },
-    pesadilla: { label: "PESADILLA", enemyHealth: 360, attackDamage: 8, attackInterval: 2.1, visionRange: 10, speedMultiplier: 1.16, spawnInterval: 7, maxEnemies: 4, mobHealth: 40 }
+    cadete: { label: "CADETE", enemyHealth: 180, attackDamage: 4, attackInterval: 2.8, visionRange: 7.2, speedMultiplier: 0.88, spawnInterval: 8, maxEnemies: 3, mobHealth: 28 },
+    operativo: { label: "OPERATIVO", enemyHealth: 260, attackDamage: 6, attackInterval: 2.45, visionRange: 8.5, speedMultiplier: 1, spawnInterval: 5, maxEnemies: 4, mobHealth: 34 },
+    pesadilla: { label: "PESADILLA", enemyHealth: 360, attackDamage: 8, attackInterval: 2.1, visionRange: 10, speedMultiplier: 1.16, spawnInterval: 3, maxEnemies: 5, mobHealth: 40 }
   });
 
   const INITIAL_TARGETS = [
@@ -149,6 +150,15 @@
     const forwardAlignment = (dx * Math.cos(player.angle) + dy * Math.sin(player.angle)) / distance;
     return forwardAlignment > FRONT_SPAWN_DOT_THRESHOLD;
   }
+  function isDirectlyInFrontOfPlayer(point) {
+    const dx = point.x - player.x;
+    const dy = point.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 0.001) return true;
+    const forwardAlignment = (dx * Math.cos(player.angle) + dy * Math.sin(player.angle)) / distance;
+    return forwardAlignment > DIRECT_AIM_SPAWN_DOT_THRESHOLD;
+  }
+
   const combat = {
     ammo: MAGAZINE_SIZE,
     reserve: Infinity,
@@ -260,9 +270,9 @@
     if (difficultyCurrent) difficultyCurrent.textContent = config.label;
     if (difficultyDescription) {
       const descriptions = {
-        cadete: "Refuerzos cada 14 s, hasta 2 hostiles simultáneos y menor daño.",
-        operativo: "Refuerzos cada 10 s y hasta 3 hostiles simultáneos.",
-        pesadilla: "Refuerzos cada 7 s, hasta 4 hostiles y daño elevado."
+        cadete: "Villanos cada 8 s, hasta 3 hostiles simultáneos y menor daño.",
+        operativo: "Villanos cada 5 s y hasta 4 hostiles simultáneos.",
+        pesadilla: "Villanos cada 3 s, hasta 5 hostiles y daño elevado."
       };
       difficultyDescription.textContent = descriptions[currentDifficulty];
     }
@@ -997,6 +1007,189 @@
     createDemonSprite("attack")
   ];
 
+  function createThrowerSprite(pose = "idle") {
+    const sprite = document.createElement("canvas");
+    sprite.width = 128;
+    sprite.height = 160;
+    const g = sprite.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.scale(128 / 88, 160 / 108);
+
+    const walking = pose === "walk";
+    const attacking = pose === "attack";
+    const sway = walking ? 5 : 0;
+    const casting = attacking ? 9 : 0;
+
+    g.fillStyle = "rgba(0,0,0,.46)";
+    g.beginPath();
+    g.ellipse(44, 102, 25, 5, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // Silueta encapuchada: sin cuernos ni placas orgánicas del jefe.
+    g.fillStyle = "#101b2b";
+    g.beginPath();
+    g.moveTo(20, 43); g.lineTo(18, 25); g.lineTo(28, 11);
+    g.lineTo(44, 4); g.lineTo(60, 11); g.lineTo(70, 27);
+    g.lineTo(68, 45); g.closePath();
+    g.fill();
+    g.fillStyle = "#263d54";
+    g.beginPath();
+    g.moveTo(25, 34); g.lineTo(29, 16); g.lineTo(44, 9);
+    g.lineTo(59, 16); g.lineTo(63, 34); g.lineTo(57, 48);
+    g.lineTo(31, 48); g.closePath();
+    g.fill();
+    g.fillStyle = "#07121e";
+    g.beginPath();
+    g.moveTo(29, 27); g.lineTo(44, 17); g.lineTo(59, 27);
+    g.lineTo(56, 43); g.lineTo(32, 43); g.closePath();
+    g.fill();
+
+    // Máscara lisa con visor cian horizontal.
+    g.fillStyle = "#a9c7c8";
+    g.fillRect(32, 29, 24, 13);
+    g.fillStyle = "#102330";
+    g.fillRect(30, 31, 28, 7);
+    g.fillStyle = "#5cf4e5";
+    g.fillRect(33, 33, 22, 3);
+    g.fillStyle = "rgba(92,244,229,.42)";
+    g.fillRect(29, 30, 30, 6);
+    g.fillStyle = "#d6e9df";
+    g.fillRect(37, 40, 14, 3);
+    g.fillStyle = "#344f5f";
+    g.fillRect(38, 43, 12, 4);
+
+    // Capa larga azul petróleo con faldones angulares.
+    g.fillStyle = "#122638";
+    g.beginPath();
+    g.moveTo(25, 45); g.lineTo(63, 45); g.lineTo(72, 92);
+    g.lineTo(63, 101); g.lineTo(53, 96); g.lineTo(44, 104);
+    g.lineTo(34, 96); g.lineTo(23, 102); g.lineTo(16, 92);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#31566b";
+    g.beginPath();
+    g.moveTo(30, 49); g.lineTo(58, 49); g.lineTo(63, 89);
+    g.lineTo(53, 95); g.lineTo(44, 88); g.lineTo(35, 95);
+    g.lineTo(25, 89); g.closePath();
+    g.fill();
+    g.fillStyle = "#0b1928";
+    g.fillRect(38, 50, 12, 38);
+    g.fillStyle = "#71d9d0";
+    g.fillRect(42, 51, 4, 25);
+    g.fillStyle = "#d5f7e9";
+    g.fillRect(40, 61, 8, 2);
+    g.fillRect(43, 58, 2, 9);
+    g.fillStyle = "#1c3549";
+    g.fillRect(29, 56, 8, 27);
+    g.fillRect(51, 56, 8, 27);
+
+    // Brazos asimétricos: uno protege el cuerpo y otro canaliza el lanzamiento.
+    g.save();
+    g.translate(-sway, walking ? 2 : 0);
+    g.fillStyle = "#101e2c";
+    g.beginPath();
+    g.moveTo(23, 49); g.lineTo(12, 54); g.lineTo(8, 78);
+    g.lineTo(18, 84); g.lineTo(29, 65); g.closePath();
+    g.fill();
+    g.fillStyle = "#52798a";
+    g.fillRect(11, 65, 9, 13);
+    g.fillStyle = "#b7d8d4";
+    g.fillRect(12, 77, 8, 6);
+    g.restore();
+
+    g.save();
+    g.translate(sway + casting, attacking ? -5 : 0);
+    g.fillStyle = "#142a3b";
+    g.beginPath();
+    g.moveTo(61, 49); g.lineTo(73, 53); g.lineTo(82, 69);
+    g.lineTo(72, 77); g.lineTo(60, 65); g.closePath();
+    g.fill();
+    g.fillStyle = "#5c8292";
+    g.fillRect(71, 63, 8, 12);
+    g.fillStyle = "#d5eee4";
+    g.fillRect(73, 73, 9, 5);
+    g.fillStyle = "#12202e";
+    g.fillRect(75, 55, 6, 12);
+    g.fillStyle = "#57e8dc";
+    g.fillRect(76, 55, 4, 7);
+    g.restore();
+
+    // Cinturón técnico, cápsulas y faldones con ribete luminoso.
+    g.fillStyle = "#0a1420";
+    g.fillRect(26, 79, 37, 6);
+    g.fillStyle = "#9bb9b8";
+    g.fillRect(30, 80, 5, 4);
+    g.fillRect(53, 80, 5, 4);
+    g.fillStyle = "#f0c77c";
+    g.fillRect(36, 80, 4, 4);
+    g.fillRect(47, 80, 4, 4);
+    g.strokeStyle = "#4bd8d1";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(24, 92); g.lineTo(34, 96); g.lineTo(44, 90);
+    g.lineTo(54, 96); g.lineTo(66, 91);
+    g.stroke();
+
+    // Botas cortas y articulaciones visibles bajo la capa.
+    g.fillStyle = "#0b1722";
+    g.fillRect(30 + (walking ? sway * .25 : 0), 91, 12, 9);
+    g.fillRect(48 - (walking ? sway * .25 : 0), 91, 12, 9);
+    g.fillStyle = "#6a8d96";
+    g.fillRect(29 + (walking ? sway * .25 : 0), 97, 14, 4);
+    g.fillRect(47 - (walking ? sway * .25 : 0), 97, 14, 4);
+    g.fillStyle = "#d3e6d8";
+    g.fillRect(30 + (walking ? sway * .25 : 0), 98, 4, 2);
+    g.fillRect(48 - (walking ? sway * .25 : 0), 98, 4, 2);
+
+    // Núcleo de energía y orbe de lanzamiento.
+    const coreGlow = g.createRadialGradient(44, 66, 1, 44, 66, 18);
+    coreGlow.addColorStop(0, "rgba(135,255,239,.75)");
+    coreGlow.addColorStop(.45, "rgba(56,210,209,.28)");
+    coreGlow.addColorStop(1, "rgba(56,210,209,0)");
+    g.fillStyle = coreGlow;
+    g.fillRect(25, 47, 38, 38);
+    g.fillStyle = "#a5fff0";
+    g.fillRect(41, 63, 6, 6);
+    g.fillStyle = "#4bd8d1";
+    g.fillRect(42, 60, 4, 12);
+
+    const orbX = attacking ? 83 : 78;
+    const orbY = attacking ? 50 : 62;
+    const orbGlow = g.createRadialGradient(orbX, orbY, 1, orbX, orbY, attacking ? 14 : 10);
+    orbGlow.addColorStop(0, "rgba(230,255,248,.95)");
+    orbGlow.addColorStop(.32, "rgba(82,244,225,.88)");
+    orbGlow.addColorStop(1, "rgba(47,195,208,0)");
+    g.fillStyle = orbGlow;
+    g.fillRect(orbX - 15, orbY - 15, 30, 30);
+    g.fillStyle = "#d7fff5";
+    g.beginPath();
+    g.arc(orbX, orbY, attacking ? 4.5 : 3.5, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "rgba(113,250,232,.8)";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.arc(orbX, orbY, attacking ? 8 : 6, 0, Math.PI * 2);
+    g.stroke();
+
+    // Capucha con placas laterales y ribetes metálicos.
+    g.strokeStyle = "rgba(173,220,216,.6)";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(25, 29); g.lineTo(29, 15); g.lineTo(44, 8);
+    g.lineTo(59, 15); g.lineTo(63, 29);
+    g.stroke();
+    g.fillStyle = "#9bb9b8";
+    g.fillRect(25, 43, 5, 7);
+    g.fillRect(58, 43, 5, 7);
+    return sprite;
+  }
+
+  const throwerSprites = [
+    createThrowerSprite("idle"),
+    createThrowerSprite("walk"),
+    createThrowerSprite("attack")
+  ];
+
   function prepareProjectionFrame(width, height) {
     const dirX = Math.cos(player.angle);
     const dirY = Math.sin(player.angle);
@@ -1108,17 +1301,18 @@
       frame = Math.floor(now / 230) % 2 === 0 ? 1 : 0;
     }
 
-    const demonSprite = demonSprites[frame];
-    const spriteHeight = Math.min(height * 1.3, projection.screenHeight * 1.18);
-    const spriteWidth = spriteHeight * (demonSprite.width / demonSprite.height);
-    const bob = entity.mode === "attack" ? 0 : Math.sin(now / 135) * Math.min(3.5, spriteHeight * .025);
+    const isBoss = entity === enemy;
+    const enemySprite = (isBoss ? demonSprites : throwerSprites)[frame];
+    const spriteHeight = Math.min(height * 1.3, projection.screenHeight * (isBoss ? 1.18 : 1.14));
+    const spriteWidth = spriteHeight * (enemySprite.width / enemySprite.height) * (isBoss ? 1 : .9);
+    const bob = entity.mode === "attack" ? 0 : Math.sin(now / (isBoss ? 135 : 165)) * Math.min(3.5, spriteHeight * .025);
     const left = projection.screenX - spriteWidth / 2;
     const top = height / 2 - spriteHeight / 2 + bob;
     const right = left + spriteWidth;
     if (right < 0 || left > width) return;
     const auraSize = Math.min(width * .18, spriteWidth * .72);
     const aura = context.createRadialGradient(projection.screenX, height / 2 + spriteHeight * .31, 2, projection.screenX, height / 2 + spriteHeight * .31, auraSize);
-    const auraColor = entity === enemy ? "255,73,56" : "235,139,79";
+    const auraColor = isBoss ? "255,73,56" : "72,226,217";
     aura.addColorStop(0, "rgba(" + auraColor + ",.25)");
     aura.addColorStop(.5, "rgba(" + auraColor + ",.09)");
     aura.addColorStop(1, "rgba(" + auraColor + ",0)");
@@ -1128,12 +1322,12 @@
     context.beginPath();
     context.ellipse(projection.screenX, height / 2 + spriteHeight * .46, spriteWidth * .36, Math.max(2, spriteHeight * .055), 0, 0, Math.PI * 2);
     context.fill();
-    const visible = drawDepthOccludedSprite(demonSprite, projection, width, left, top, spriteWidth, spriteHeight);
+    const visible = drawDepthOccludedSprite(enemySprite, projection, width, left, top, spriteWidth, spriteHeight);
     if (!visible) return;
     if (entity.hitFlash > 0) {
       const hitGlow = context.createRadialGradient(projection.screenX, height / 2, 1, projection.screenX, height / 2, spriteWidth * .75);
-      hitGlow.addColorStop(0, "rgba(255,215,160,.22)");
-      hitGlow.addColorStop(1, "rgba(255,105,70,0)");
+      hitGlow.addColorStop(0, isBoss ? "rgba(255,215,160,.22)" : "rgba(155,255,239,.28)");
+      hitGlow.addColorStop(1, isBoss ? "rgba(255,105,70,0)" : "rgba(53,220,217,0)");
       context.fillStyle = hitGlow;
       context.fillRect(projection.screenX - spriteWidth, height / 2 - spriteHeight, spriteWidth * 2, spriteHeight * 2);
     }
@@ -1144,13 +1338,13 @@
       const barY = top - 13;
       context.fillStyle = "rgba(5,7,10,.9)";
       context.fillRect(barX, barY, barWidth, 6);
-      context.fillStyle = entity === enemy ? "#f04b3e" : "#f29c52";
+      context.fillStyle = isBoss ? "#f04b3e" : "#45d9d0";
       context.fillRect(barX, barY, barWidth * (entity.health / entity.maxHealth), 6);
       context.fillStyle = "#f3d7d0";
       context.font = "bold 8px Consolas, monospace";
       context.textAlign = "center";
-      context.fillText((entity === enemy ? "JEFE" : "REFUERZO") + " // " + Math.ceil(entity.health) + " HP", projection.screenX, barY - 5);
-      if (entity === enemy) {
+      context.fillText((isBoss ? "JEFE" : "LANZADOR") + " // " + Math.ceil(entity.health) + " HP", projection.screenX, barY - 5);
+      if (isBoss) {
         context.fillStyle = "rgba(4,7,12,.88)";
         context.fillRect(projection.screenX - barWidth / 2, barY + 9, barWidth, 3);
         context.fillStyle = "#e3b56e";
@@ -1790,23 +1984,30 @@
   function spawnReinforcement() {
     const config = DIFFICULTIES[currentDifficulty] || DIFFICULTIES.operativo;
     if (!enemy.active || activeEnemies().length >= config.maxEnemies) return false;
-    const validSpawn = (point, minPlayerDistance) =>
-      !isInsideForwardSpawnCone(point) &&
-      Math.hypot(point.x - player.x, point.y - player.y) >= minPlayerDistance &&
-      Math.hypot(point.x - KEY_POSITION.x, point.y - KEY_POSITION.y) > 1.05 &&
-      Math.hypot(point.x - EXIT_POSITION.x, point.y - EXIT_POSITION.y) > 1.05 &&
-      !HAZARDS.some((hazard) => Math.hypot(point.x - hazard.x, point.y - hazard.y) < 1.1) &&
-      activeEnemies().every((foe) => Math.hypot(point.x - foe.x, point.y - foe.y) > 1.55);
-    const nearBoss = SPAWN_POINTS.filter((point) =>
-      Math.hypot(point.x - enemy.x, point.y - enemy.y) >= 1.6 &&
-      Math.hypot(point.x - enemy.x, point.y - enemy.y) <= 3.4 &&
-      validSpawn(point, 3.0)
+
+    const validAroundBoss = (point, minimumBossDistance, maximumBossDistance, minimumPlayerDistance) => {
+      const bossDistance = Math.hypot(point.x - enemy.x, point.y - enemy.y);
+      return bossDistance >= minimumBossDistance && bossDistance <= maximumBossDistance &&
+        !isDirectlyInFrontOfPlayer(point) &&
+        Math.hypot(point.x - player.x, point.y - player.y) >= minimumPlayerDistance &&
+        Math.hypot(point.x - KEY_POSITION.x, point.y - KEY_POSITION.y) > 1.05 &&
+        Math.hypot(point.x - EXIT_POSITION.x, point.y - EXIT_POSITION.y) > 1.05 &&
+        !HAZARDS.some((hazard) => Math.hypot(point.x - hazard.x, point.y - hazard.y) < 1.1) &&
+        activeEnemies().every((foe) => Math.hypot(point.x - foe.x, point.y - foe.y) > 1.35);
+    };
+
+    const nearby = SPAWN_POINTS.filter((point) => validAroundBoss(point, 1.6, 4.6, 2.8));
+    const localFallback = nearby.length ? nearby :
+      SPAWN_POINTS.filter((point) => validAroundBoss(point, 1.4, 5.5, 2.0));
+    if (!localFallback.length) return false;
+
+    // Recorre las posiciones alrededor del jefe en orden angular; nunca usa puntos lejanos del mapa.
+    localFallback.sort((a, b) =>
+      Math.atan2(a.y - enemy.y, a.x - enemy.x) - Math.atan2(b.y - enemy.y, b.x - enemy.x)
     );
-    const available = nearBoss.length ? nearBoss : SPAWN_POINTS.filter((point) => validSpawn(point, 4.2));
-    const fallback = available.length ? available : SPAWN_POINTS.filter((point) => validSpawn(point, 2.4));
-    if (!fallback.length) return false;
-    const point = fallback[spawnCursor % fallback.length];
+    const point = localFallback[spawnCursor % localFallback.length];
     spawnCursor += 1;
+
     const index = combat.totalSpawned + 1;
     const health = config.mobHealth + Math.min(16, Math.floor(index / 4) * 4);
     const attackInterval = config.attackInterval;
@@ -1819,7 +2020,7 @@
       pathTimer: 0, pathStep: null, hitFlash: 0
     });
     combat.totalSpawned += 1;
-    setMessage("EL JEFE GENERÓ UN VILLANO · HOSTILES: " + activeEnemies().length, 1.5);
+    setMessage("EL JEFE GENERÓ UN LANZADOR · HOSTILES: " + activeEnemies().length, 1.5);
     updateHud();
     return true;
   }
