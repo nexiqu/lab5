@@ -1,5 +1,16 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.9.0 — BUILD 019
+
+### Llave y objetivo de misión
+- La llave deja de estar colocada en el mapa al inicio.
+- Al derrotar al jefe, la llave aparece exactamente en las coordenadas donde cayó.
+- El jugador debe acercarse a ese punto para recogerla; la recogida suma 150 puntos.
+- El minimapa y el render 3D muestran la llave sólo después de que el jefe la deja caer.
+- El HUD diferencia «DERROTA AL JEFE», «EN SUELO» y «OBTENIDA».
+- La salida informa que hay que derrotar al jefe y recoger su llave; la extracción sigue requiriendo llave + puerta.
+- La suite se amplía a 30 escenarios para comprobar el drop, la recogida y el bloqueo inicial de la llave.
+
 ## 1.8.0 — BUILD 018
 
 ### Lanzadores y aparición
