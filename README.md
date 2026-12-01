@@ -8,7 +8,7 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**BUILD 019: la llave de acceso ya no está disponible desde el inicio. El jefe la deja caer al ser derrotado y el jugador debe recogerla donde cayó para desbloquear la extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de treinta pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**BUILD 020: la arena recibe una mejora gráfica de alta definición: suelo con perspectiva ligada al mapa, paneles metálicos con microdetalle nativo, haces de luz volumétricos y renderizado más nítido. Se conserva la misión de la llave: ya no está disponible desde el inicio. El jefe la deja caer al ser derrotado y el jugador debe recogerla donde cayó para desbloquear la extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de treinta pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
 > **Validación:** GitHub Actions ejecuta comprobaciones de sintaxis e integridad del proyecto. La suite contiene 30 escenarios registrados, incluidos derrota del jefe, aparición y recogida de la llave, puerta y extracción; la suite de navegador no se considera ejecutada hasta abrir `tests.html` y pulsar su botón. La inspección visual, el balance, la instalación PWA y el modo offline deben confirmarse en un navegador real.
 
@@ -22,7 +22,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 
 ### BUILD 008–010 — expansión integral de la experiencia
 
-- Materiales industriales de 128×128 px, cuatro variantes de paneles metálicos, iluminación ambiental, sombras, partículas de polvo, halos de energía y sprites detallados del jefe y del arma.
+- Materiales industriales de 256×256 px con cuatro variantes, micrograbados, señalética y remaches; suelo con juntas proyectadas según la posición y orientación del jugador, haces de luz suaves, sombras, partículas de polvo y halos de energía.
 - Tres dificultades: Cadete, Operativo y Pesadilla, que cambian la resistencia, daño, alcance de detección y velocidad del oponente.
 - Minimapa en tiempo real con paredes, jugador, demonios, llave, salida y zonas peligrosas.
 - Pausa con P o con el botón correspondiente; reanudar o volver al menú.
