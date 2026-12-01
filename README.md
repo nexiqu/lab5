@@ -8,9 +8,9 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**Partes 1 a 7 integradas, con BUILD 011 de supervivencia y extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de dieciocho pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**Partes 1 a 7 integradas, con BUILD 012 de supervivencia y extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de diecinueve pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
-> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 011 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 18 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
+> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 19 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
 
 ### Parte 7 — integración y QA
 
@@ -31,7 +31,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 - Puntuación por bajas, recuperación de llave y extracción; récord persistente local y cronómetro de sesión.
 - Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
-- Suite ampliada a dieciocho escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
+- Suite ampliada a diecinueve escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
 
 ## Objetivo de la incursión
 
@@ -62,9 +62,9 @@ Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Tr
 
 | Dificultad | Salud enemiga | Daño por ataque | Intervalo de ataque | Detección | Velocidad |
 |---|---:|---:|---:|---:|---:|
-| **Cadete** | 48 HP | 5 HP | 1,55 s | 7,2 m | 0,88× |
-| **Operativo** | 60 HP | 8 HP | 1,30 s | 8,5 m | 1,00× |
-| **Pesadilla** | 80 HP | 12 HP | 1,05 s | 10,0 m | 1,16× |
+| **Cadete** | 180 HP | 5 HP | 1,55 s | 7,2 m | 0,88× |
+| **Operativo** | 260 HP | 8 HP | 1,30 s | 8,5 m | 1,00× |
+| **Pesadilla** | 360 HP | 12 HP | 1,05 s | 10,0 m | 1,16× |
 
 El oponente revisa la distancia, la línea de visión, su propia salud y si el jugador está recargando. La prioridad de reglas es: retirada con salud crítica, ataque dentro del alcance, persecución cuando detecta al jugador y patrullaje cuando no lo detecta.
 
@@ -77,7 +77,7 @@ El oponente revisa la distancia, la línea de visión, su propia salud y si el j
 | Su salud es igual o inferior al 40% de su máximo y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
 | La salud del hostil llega a cero | **ELIMINADO** | Suma 100 puntos; la misión continúa y pueden aparecer más refuerzos. |
 
-Cada disparo acertado resta 10 HP al hostil. El jugador comienza con 100 HP, un cargador de 8 disparos y 32 de reserva; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
+Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 8 disparos y 32 de reserva; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
 
 ## Tres pruebas guardadas
 
@@ -93,7 +93,7 @@ En la segunda prueba se mantiene la distancia, la salud del oponente y la línea
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 18 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 19 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
 
 1. Entrada, sugerencia y variables visibles.
 2. Patrullaje fuera del radio de detección.
@@ -101,7 +101,7 @@ Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página princ
 4. Cambio de una sola condición (recarga).
 5. Retirada con salud crítica.
 6. Rechazo de disparo sin munición.
-7. Disparo válido: consume una bala y resta 10 HP.
+7. Disparo válido: consume una bala y resta 8 HP al jefe.
 8. Repetición del mismo escenario.
 9. Recarga y reserva.
 10. Parámetros de las tres dificultades.
