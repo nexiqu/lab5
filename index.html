@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="DEMON PROTOCOL: prototipo de FPS retro para explorar decisiones de un oponente controlado por reglas.">
+  <title>DEMON PROTOCOL | Prototipo FPS</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="DEMON PROTOCOL, inicio">
+        <span class="wordmark-mark" aria-hidden="true">DP</span>
+        <span>DEMON<span class="wordmark-accent"> PROTOCOL</span></span>
+      </a>
+      <span class="build-label"><span class="status-dot"></span> PROTOTIPO · BUILD 001</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">LABORATORIO 5 / PROYECTO 3</p>
+      <h1 id="page-title">SOBREVIVE A <span>LA ARENA.</span></h1>
+      <p class="intro-copy">Un experimento de combate retro donde cada enemigo tendrá que elegir su siguiente movimiento.</p>
+    </section>
+
+    <section class="game-frame" aria-label="Área del videojuego">
+      <div class="frame-bar">
+        <div class="frame-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span class="frame-title">ARENA_00 // TRAINING SIMULATION</span>
+        <span class="frame-version">v0.1.0</span>
+      </div>
+
+      <div id="menu-screen" class="menu-screen">
+        <div class="menu-content">
+          <p class="menu-kicker">SISTEMA DE ENTRENAMIENTO</p>
+          <div class="title-lockup" aria-label="Demon Protocol">
+            <span class="title-small">DEMON</span>
+            <span class="title-large">PROTOCOL</span>
+          </div>
+          <p class="menu-description">LA ARENA ESTÁ EN SILENCIO.<br>POR AHORA.</p>
+          <button id="start-button" class="primary-button" type="button">
+            <span class="button-icon" aria-hidden="true">▶</span>
+            INICIAR PROTOTIPO
+          </button>
+          <p class="menu-footnote">PARTE 1 · ESTRUCTURA INICIAL</p>
+        </div>
+        <div class="menu-crosshair" aria-hidden="true"></div>
+      </div>
+
+      <div id="game-screen" class="game-screen" hidden>
+        <div class="arena-wrap">
+          <canvas id="game-canvas" aria-label="Vista preliminar de la arena. El movimiento y los enemigos se implementarán en próximas etapas.">
+            Tu navegador no admite Canvas. Actualiza el navegador para visualizar el prototipo.
+          </canvas>
+          <div class="arena-vignette" aria-hidden="true"></div>
+          <div class="center-reticle" aria-hidden="true"><span></span><i></i></div>
+          <div class="arena-message">
+            <span class="message-tag">SIMULACIÓN INICIAL</span>
+            <strong>ARENA EN CONSTRUCCIÓN</strong>
+            <span>La perspectiva y el movimiento llegarán en la Parte 2.</span>
+          </div>
+        </div>
+
+        <div class="hud">
+          <div class="hud-block">
+            <span class="hud-label">ESTADO</span>
+            <strong class="hud-value"><span class="status-dot"></span> EN LÍNEA</strong>
+          </div>
+          <div class="hud-block hud-center">
+            <span class="hud-label">JUGADOR</span>
+            <strong class="hud-value">EN ESPERA</strong>
+          </div>
+          <div class="hud-block hud-right">
+            <span class="hud-label">SISTEMA</span>
+            <strong class="hud-value">BUILD 001</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-status" aria-label="Estado del desarrollo">
+      <div class="section-heading">
+        <span class="eyebrow">ESTADO DEL DESARROLLO</span>
+        <span class="status-chip">01 / 07 · EN PROGRESO</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Progreso del desarrollo" aria-valuemin="0" aria-valuemax="7" aria-valuenow="1">
+        <span></span>
+      </div>
+      <div class="status-grid">
+        <div class="status-item is-current"><span class="status-number">01</span><span>Estructura inicial</span><b>LISTA</b></div>
+        <div class="status-item"><span class="status-number">02</span><span>Movimiento FPS</span><b>PENDIENTE</b></div>
+        <div class="status-item"><span class="status-number">03</span><span>Sistema de combate</span><b>PENDIENTE</b></div>
+        <div class="status-item"><span class="status-number">04</span><span>Oponente inteligente</span><b>PENDIENTE</b></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>DEMON PROTOCOL © 2026</span>
+      <span>UN PROTOTIPO DE DECISIONES BASADAS EN REGLAS</span>
+    </footer>
+  </main>
+</body>
+</html>
