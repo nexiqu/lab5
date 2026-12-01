@@ -16,7 +16,7 @@
         <span class="wordmark-mark" aria-hidden="true">DP</span>
         <span>DEMON<span class="wordmark-accent"> PROTOCOL</span></span>
       </a>
-      <span class="build-label"><span class="status-dot"></span> PROTOTIPO · BUILD 007</span>
+      <span class="build-label"><span class="status-dot"></span> PROTOTIPO · BUILD 008</span>
     </header>
 
     <section class="intro" aria-labelledby="page-title">
@@ -29,7 +29,7 @@
       <div class="frame-bar">
         <div class="frame-lights" aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="frame-title">ARENA_00 // TRAINING SIMULATION</span>
-        <span class="frame-version">v0.7.0</span>
+        <span class="frame-version">v0.8.0</span>
       </div>
 
       <div id="menu-screen" class="menu-screen">
@@ -40,11 +40,22 @@
             <span class="title-large">PROTOCOL</span>
           </div>
           <p class="menu-description">LA ARENA HA CAMBIADO.<br>ENTRA BAJO TU PROPIO RIESGO.</p>
+          <div class="menu-settings">
+            <label class="setting-field" for="difficulty-select">
+              <span>DIFICULTAD</span>
+              <select id="difficulty-select">
+                <option value="cadete">CADETE · práctica</option>
+                <option value="operativo" selected>OPERATIVO · estándar</option>
+                <option value="pesadilla">PESADILLA · desafío</option>
+              </select>
+            </label>
+            <p id="difficulty-description" class="difficulty-description">Combate equilibrado para aprender los patrones del oponente.</p>
+          </div>
           <button id="start-button" class="primary-button" type="button">
             <span class="button-icon" aria-hidden="true">▶</span>
             ENTRAR A LA ARENA
           </button>
-          <p class="menu-footnote">PARTE 7 · INTEGRACIÓN FINAL</p>
+          <p class="menu-footnote">BUILD 008 · EXPERIENCIA EXPANDIDA</p>
         </div>
         <div class="menu-crosshair" aria-hidden="true"></div>
       </div>
@@ -56,6 +67,7 @@
           </canvas>
           <div class="arena-vignette" aria-hidden="true"></div>
           <div class="center-reticle" aria-hidden="true"><span></span><i></i></div>
+          <canvas id="mini-map" class="mini-map" width="192" height="192" aria-label="Minimapa de la arena: jugador, enemigo, objetivos y zonas peligrosas"></canvas>
           <div class="arena-message">
             <span class="message-tag">TRAINING ZONE // 00</span>
             <strong>COMBATE DE PRÁCTICA</strong>
@@ -67,6 +79,15 @@
             <span>DIR <b id="player-angle">0°</b></span>
           </div>
           <div id="combat-toast" class="combat-toast" role="status" aria-live="polite">SISTEMA LISTO</div>
+          <div id="pause-overlay" class="pause-overlay" hidden>
+            <span class="message-tag">SIMULACIÓN EN PAUSA</span>
+            <strong>RESPIRA. REAGRÚPATE.</strong>
+            <p>La arena está congelada. Tu progreso se conserva.</p>
+            <div class="pause-actions">
+              <button id="resume-button" class="primary-button" type="button">REANUDAR · P</button>
+              <button id="pause-menu-button" class="secondary-button" type="button">VOLVER AL MENÚ</button>
+            </div>
+          </div>
           <div id="game-over" class="game-over" hidden>
             <span class="message-tag">SIMULACIÓN FINALIZADA</span>
             <strong id="game-over-title">JUGADOR FUERA DE COMBATE</strong>
@@ -80,7 +101,11 @@
           <span><kbd>←</kbd><kbd>→</kbd> GIRAR</span>
           <span><kbd>SPACE</kbd> DISPARAR</span>
           <span><kbd>R</kbd> RECARGAR</span>
+          <span><kbd>P</kbd> PAUSA</span>
           <span><kbd>ESC</kbd> MENÚ</span>
+          <button id="mouse-look-button" class="utility-button" type="button" aria-pressed="false">CAPTURAR RATÓN</button>
+          <button id="sound-toggle" class="utility-button" type="button" aria-pressed="false">SONIDO: DESACTIVADO</button>
+          <button id="pause-button" class="utility-button" type="button" aria-pressed="false">PAUSAR</button>
         </div>
 
         <section class="ai-panel" aria-labelledby="ai-panel-title">
@@ -114,6 +139,14 @@
         </section>
 
         <div class="hud">
+          <div class="hud-block hud-extra">
+            <span class="hud-label">TIEMPO</span>
+            <strong class="hud-value" id="time-value">00:00</strong>
+          </div>
+          <div class="hud-block hud-extra">
+            <span class="hud-label">PUNTUACIÓN</span>
+            <strong class="hud-value" id="score-value">00000</strong>
+          </div>
           <div class="hud-block">
             <span class="hud-label">SALUD</span>
             <strong class="hud-value"><span id="health-value">100</span> / 100 HP</strong>
@@ -136,7 +169,7 @@
     <section class="project-status" aria-label="Estado del desarrollo">
       <div class="section-heading">
         <span class="eyebrow">ESTADO DEL DESARROLLO</span>
-        <span class="status-chip">07 / 07 · IMPLEMENTADO</span>
+        <span class="status-chip">BUILD 008 · REVISIÓN CONTINUA</span>
       </div>
       <div class="progress-track" role="progressbar" aria-label="Progreso del desarrollo" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7">
         <span style="width:100%"></span>
