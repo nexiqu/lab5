@@ -121,6 +121,7 @@
   const FIRE_INTERVAL = 260;
   const MAX_HEALTH = 100;
   const MOUSE_SENSITIVITY = 0.0022;
+  const FRONT_SPAWN_DOT_THRESHOLD = Math.cos(Math.PI * 0.36);
   const DIFFICULTIES = Object.freeze({
     cadete: { label: "CADETE", enemyHealth: 180, attackDamage: 5, attackInterval: 1.55, visionRange: 7.2, speedMultiplier: 0.88, spawnInterval: 11, maxEnemies: 2, mobHealth: 28, mobDamage: 4 },
     operativo: { label: "OPERATIVO", enemyHealth: 260, attackDamage: 8, attackInterval: 1.3, visionRange: 8.5, speedMultiplier: 1, spawnInterval: 7.5, maxEnemies: 3, mobHealth: 34, mobDamage: 6 },
@@ -139,9 +140,18 @@
   ];
 
   const player = { x: 1.5, y: 1.5, angle: 0, health: MAX_HEALTH, walkingPhase: 0, isMoving: false };
+
+  function isInsideForwardSpawnCone(point) {
+    const dx = point.x - player.x;
+    const dy = point.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 0.001) return true;
+    const forwardAlignment = (dx * Math.cos(player.angle) + dy * Math.sin(player.angle)) / distance;
+    return forwardAlignment > FRONT_SPAWN_DOT_THRESHOLD;
+  }
   const combat = {
     ammo: MAGAZINE_SIZE,
-    reserve: 32,
+    reserve: Infinity,
     reloading: false,
     reloadTimer: null,
     lastShot: 0,
@@ -165,7 +175,7 @@
   let targets = cloneTargets();
 
   const enemy = {
-    x: 10.5, y: 1.5, health: 60, maxHealth: 60, active: true,
+    x: 1.5, y: 9.5, health: 60, maxHealth: 60, active: true,
     mode: "patrol", angle: Math.PI, visionRange: 8.5, attackRange: 3.15,
     attackCooldown: 0, defenseCooldown: 0, defenseTimer: 0,
     defenseGoal: null, pathTimer: 0, pathStep: null, patrolIndex: 0,
@@ -178,8 +188,8 @@
   const aiHistory = ["El enemigo está esperando al jugador."];
   let renderedHistory = "";
   const PATROL_POINTS = [
-    { x: 10.5, y: 1.5 }, { x: 13.5, y: 1.5 },
-    { x: 13.5, y: 3.5 }, { x: 10.5, y: 3.5 }
+    { x: 1.5, y: 9.5 }, { x: 1.5, y: 13.5 },
+    { x: 3.5, y: 13.5 }, { x: 3.5, y: 9.5 }
   ];
 
   function activeEnemies() {
@@ -1739,6 +1749,7 @@
     const config = DIFFICULTIES[currentDifficulty] || DIFFICULTIES.operativo;
     if (activeEnemies().length >= config.maxEnemies) return false;
     const available = SPAWN_POINTS.filter((point) =>
+      !isInsideForwardSpawnCone(point) &&
       Math.hypot(point.x - player.x, point.y - player.y) >= 4.2 &&
       Math.hypot(point.x - KEY_POSITION.x, point.y - KEY_POSITION.y) > 1.05 &&
       Math.hypot(point.x - EXIT_POSITION.x, point.y - EXIT_POSITION.y) > 1.05 &&
@@ -1746,6 +1757,7 @@
       activeEnemies().every((foe) => Math.hypot(point.x - foe.x, point.y - foe.y) > 1.55)
     );
     const fallback = available.length ? available : SPAWN_POINTS.filter((point) =>
+      !isInsideForwardSpawnCone(point) &&
       Math.hypot(point.x - player.x, point.y - player.y) >= 2.4 &&
       activeEnemies().every((foe) => Math.hypot(point.x - foe.x, point.y - foe.y) > 1.2)
     );
@@ -1796,7 +1808,7 @@
     if (healthValue) healthValue.textContent = Math.ceil(player.health);
     if (healthMeter) healthMeter.style.width = Math.max(0, player.health) + "%";
     if (ammoValue) ammoValue.textContent = combat.ammo;
-    if (reserveValue) reserveValue.textContent = combat.reserve;
+    if (reserveValue) reserveValue.textContent = Number.isFinite(combat.reserve) ? combat.reserve : "∞";
     if (targetsValue) targetsValue.textContent = combat.defeatedEnemies;
     if (keyValue) keyValue.textContent = combat.keyCollected ? "OBTENIDA" : "PENDIENTE";
     if (enemiesValue) enemiesValue.textContent = String(activeEnemies().length).padStart(2, "0");
@@ -1891,7 +1903,7 @@
     combat.lastShot = now;
 
     if (combat.ammo <= 0) {
-      setMessage("SIN MUNICIÓN: PRESIONA R PARA RECARGAR");
+      setMessage("CARGADOR VACÍO: PRESIONA R PARA RECARGAR");
       playSound("empty");
       return;
     }
@@ -1936,11 +1948,6 @@
       setMessage("CARGADOR COMPLETO");
       return;
     }
-    if (combat.reserve <= 0) {
-      setMessage("NO QUEDA MUNICIÓN DE RESERVA");
-      return;
-    }
-
     combat.reloading = true;
     playSound("reload");
     combat.reloadStartedAt = performance.now();
@@ -1949,9 +1956,9 @@
 
     combat.reloadTimer = window.setTimeout(() => {
       const needed = MAGAZINE_SIZE - combat.ammo;
-      const loaded = Math.min(needed, combat.reserve);
-      combat.ammo += loaded;
-      combat.reserve -= loaded;
+      const loaded = needed;
+      combat.ammo = Math.min(MAGAZINE_SIZE, combat.ammo + loaded);
+      if (Number.isFinite(combat.reserve)) combat.reserve -= loaded;
       combat.reloading = false;
       combat.reloadStartedAt = 0;
       combat.reloadTimer = null;
@@ -1987,7 +1994,7 @@
     player.angle = 0;
     player.health = MAX_HEALTH;
     combat.ammo = MAGAZINE_SIZE;
-    combat.reserve = 32;
+    combat.reserve = Infinity;
     combat.reloading = false;
     combat.muzzleFlash = 0;
     combat.damageFlash = 0;
@@ -2011,7 +2018,7 @@
     gameState.paused = false;
     if (pauseOverlay) pauseOverlay.hidden = true;
     if (pauseButton) { pauseButton.textContent = "PAUSAR"; pauseButton.setAttribute("aria-pressed", "false"); }
-    enemy.x=10.5; enemy.y=1.5; enemy.health=enemy.maxHealth; enemy.active=true;
+    enemy.x=1.5; enemy.y=9.5; enemy.health=enemy.maxHealth; enemy.active=true;
     enemy.mode="patrol"; enemy.angle=Math.PI; enemy.attackCooldown=0; enemy.defenseCooldown=0;
     enemy.defenseTimer=0; enemy.defenseGoal=null; enemy.pathTimer=0; enemy.pathStep=null;
     enemy.patrolIndex=0; enemy.decision="PATRULLANDO";
@@ -2226,6 +2233,7 @@
       targets: targets.map(({ x, y, health, active }) => ({ x, y, health, active })),
       mission: { keyCollected: combat.keyCollected, exitLocked: !combat.keyCollected },
       enemies: { active: activeEnemies().length, totalSpawned: combat.totalSpawned, defeated: combat.defeatedEnemies },
+      reinforcements: reinforcementEnemies.filter((foe) => foe.active).map(({ x, y }) => ({ x, y })),
       lastMessage: combatToast ? combatToast.textContent : ""
     };
   }
@@ -2241,13 +2249,13 @@
       enemyY: options.enemyY ?? 1.5,
       enemyHealth: options.enemyHealth ?? enemy.maxHealth,
       ammo: options.ammo ?? MAGAZINE_SIZE,
-      reserve: options.reserve ?? 32,
+      reserve: options.reserve ?? Infinity,
       reloading: Boolean(options.reloading),
       attackCooldown: options.attackCooldown ?? 1
     };
 
     for (const [key, value] of Object.entries(values)) {
-      if (typeof value === "number" && !Number.isFinite(value)) {
+      if (key !== "reserve" && typeof value === "number" && !Number.isFinite(value)) {
         throw new TypeError("Valor de escenario no válido: " + key);
       }
     }
@@ -2263,8 +2271,8 @@
     if (!Number.isInteger(values.ammo) || values.ammo < 0 || values.ammo > MAGAZINE_SIZE) {
       throw new RangeError("La munición del cargador debe ser un entero entre 0 y " + MAGAZINE_SIZE + ".");
     }
-    if (!Number.isInteger(values.reserve) || values.reserve < 0) {
-      throw new RangeError("La reserva debe ser un entero igual o mayor que cero.");
+    if (!(values.reserve === Infinity || (Number.isInteger(values.reserve) && values.reserve >= 0))) {
+      throw new RangeError("La reserva debe ser ilimitada o un entero igual o mayor que cero.");
     }
     if (typeof values.attackCooldown !== "number" || values.attackCooldown < 0) {
       throw new RangeError("El tiempo de espera del ataque no puede ser negativo.");
