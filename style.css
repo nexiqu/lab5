@@ -511,3 +511,52 @@ body { min-width: 320px; }
   .hud-block { min-height: 43px; padding: 5px 8px; }
   .controls-hint { min-height: 30px; }
 }
+
+
+/* BUILD 020 — acabado de alta definición para la arena. */
+#game-canvas {
+  image-rendering: auto;
+  filter: saturate(1.2) contrast(1.09) brightness(1.035);
+}
+.arena-wrap::after {
+  opacity: .10;
+  background:
+    linear-gradient(180deg, rgba(164,211,220,.055), transparent 20%, transparent 78%, rgba(225,112,78,.06)),
+    repeating-linear-gradient(0deg, transparent 0 4px, rgba(193,218,224,.035) 5px);
+}
+.arena-vignette {
+  background:
+    radial-gradient(ellipse at 50% 46%, transparent 31%, rgba(0,0,0,.10) 65%, rgba(0,0,0,.61) 100%),
+    linear-gradient(90deg, rgba(0,0,0,.12), transparent 13%, transparent 87%, rgba(0,0,0,.12));
+}
+.center-reticle {
+  border-color: rgba(205,242,237,.72);
+  box-shadow: 0 0 15px rgba(113,231,221,.22), inset 0 0 9px rgba(113,231,221,.14);
+}
+.arena-message, .coordinate-readout {
+  border-color: rgba(154,207,213,.32);
+  box-shadow: 0 10px 30px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.07);
+}
+.arena-message { border-left-width: 3px; }
+.combat-toast {
+  border-color: rgba(255,132,105,.48);
+  box-shadow: 0 6px 24px rgba(0,0,0,.38), 0 0 18px rgba(224,87,67,.10);
+  backdrop-filter: blur(7px);
+}
+.mini-map {
+  border-color: rgba(172,221,220,.48);
+  box-shadow: 0 10px 30px rgba(0,0,0,.52), 0 0 18px rgba(75,196,184,.10);
+}
+.hud {
+  background: linear-gradient(180deg, #1a2430, #101720 76%);
+  border-top-color: rgba(142,185,194,.24);
+}
+.hud-label { color: #a2b1be; }
+.meter {
+  height: 5px;
+  background: linear-gradient(90deg, #252d37, #303c49);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.45);
+}
+.primary-button {
+  box-shadow: 0 8px 28px rgba(240,75,62,.25), inset 0 1px rgba(255,255,255,.24);
+}
