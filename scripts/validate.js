@@ -38,6 +38,9 @@ check("Standard boss is durable", game.includes("enemyHealth: 260") && game.incl
 check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
 check("Key and exit mission is implemented", game.includes("KEY_POSITION") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
 check("Continuous reinforcements are implemented", game.includes("function spawnReinforcement") && game.includes("spawnInterval") && game.includes("maxEnemies"));
+check("High-resolution wall materials are used", game.includes("texture.width = 128") && game.includes("texture.height = 128") && game.includes("texture, textureX, 0, 1, 128"));
+check("Ambient particles and lighting are rendered", game.includes("function renderAmbientParticles") && game.includes("function renderHazards"));
+check("Demon and weapon sprites have added detail", game.includes("sprite.width = 128") && game.includes("sprite.height = 160") && game.includes("Mira holográfica"));
 check("PWA manifest is valid", manifest.name === "DEMON PROTOCOL" && manifest.start_url === "./index.html");
 check("Service worker precache files exist", shellFiles.length >= 8 && missingShellFiles.length === 0, missingShellFiles.join(", "));
 check("Service worker is registered", game.includes('navigator.serviceWorker.register("./sw.js")'));
