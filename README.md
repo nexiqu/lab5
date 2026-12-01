@@ -8,9 +8,9 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**BUILD 017: el jefe ahora huye del jugador y genera villanos periódicamente; los villanos son quienes lanzan objetos a distancia. Se mantienen las mejoras de rendimiento, los refuerzos espaciados, la munición infinita y la página dedicada al juego.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de veintisiete pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**BUILD 018: los lanzadores tienen un diseño encapuchado cian distinto del jefe, aparecen exclusivamente alrededor de él y se generan mucho más seguido. El jefe continúa huyendo y los lanzadores son quienes atacan a distancia.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de veintiocho pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
-> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 27 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost. BUILD 016 reduce las llamadas de dibujo de sprites, reutiliza la cámara por fotograma y limita el trabajo del HUD.
+> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 28 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost. BUILD 016 reduce las llamadas de dibujo de sprites, reutiliza la cámara por fotograma y limita el trabajo del HUD.
 
 ### Parte 7 — integración y QA
 
@@ -32,7 +32,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 - Puntuación por bajas, recuperación de llave y extracción; récord persistente local y cronómetro de sesión.
 - Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
-- Suite ampliada a veintisiete escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
+- Suite ampliada a veintiocho escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
 
 ## Objetivo de la incursión
 
@@ -40,13 +40,13 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 2. **Sobrevive a los refuerzos.** Los demonios persiguen al jugador por rutas transitables. El sistema genera nuevos enemigos cada cierto intervalo; eliminar uno da 100 puntos, pero no activa la victoria.
 3. **Regresa a la puerta de extracción** del sector superior derecho. La puerta permanece bloqueada hasta recoger la llave. Acercarse con la llave activa la extracción y completa el nivel.
 
-La llave suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R. El jefe huye para ganar distancia y generar nuevos villanos. Los villanos persiguen al jugador y le lanzan objetos cuando tienen línea de visión. Si el jefe muere, no se generan más; los que ya estaban activos permanecen.
+La llave suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R. El jefe huye para ganar distancia y generar nuevos villanos. Los villanos aparecen sólo en un radio máximo de 5,5 m alrededor del jefe, con un diseño encapuchado azul/cian claramente distinto. Persiguen al jugador y le lanzan objetos cuando tienen línea de visión. Si el jefe muere, no se generan más; los que ya estaban activos permanecen.
 
-| Dificultad | Refuerzo cada | Máximo simultáneo | Salud inicial de refuerzo | Daño por contacto |
+| Dificultad | Villano nuevo cada | Máximo simultáneo | Salud inicial del villano | Daño por objeto |
 |---|---:|---:|---:|---:|
-| **Cadete** | 14 s | 2 | 28 HP | 4 HP |
-| **Operativo** | 10 s | 3 | 34 HP | 6 HP |
-| **Pesadilla** | 7 s | 4 | 40 HP | 8 HP |
+| **Cadete** | 8 s | 3 | 28 HP | 4 HP |
+| **Operativo** | 5 s | 4 | 34 HP | 6 HP |
+| **Pesadilla** | 3 s | 5 | 40 HP | 8 HP |
 
 Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Cada vez que eliminas uno, el reloj vuelve a cero y empieza a contar el intervalo completo antes de que pueda aparecer otro. El minimapa distingue al demonio principal, refuerzos, llave y puerta.
 
@@ -59,37 +59,31 @@ Los refuerzos aumentan gradualmente su resistencia durante una partida larga. Ca
 | **Por qué** | Una explicación textual de la condición que activó esa acción; el panel también guarda un historial reciente. |
 | **Límite y quién decide** | El oponente sólo evalúa las variables programadas. El jugador decide cómo responder: moverse, atacar, recargar, ignorar la sugerencia o salir de la arena. |
 
-## El jefe y los villanos que genera
+## El jefe y los lanzadores que genera
 
-El jefe no lanza proyectiles ni busca combatir de frente. Su objetivo es alejarse del jugador para sobrevivir y ganar tiempo mientras genera nuevos villanos. Los refuerzos aparecen preferentemente cerca de él, respetando el límite de enemigos simultáneos.
+El jefe no lanza proyectiles ni combate de frente. Su objetivo es **HUIR** del jugador, mantener distancia y ganar tiempo para invocar nuevos villanos.
 
-Los villanos persiguen al jugador hasta tener línea de visión y entonces le lanzan objetos. Los objetos recorren el escenario, se detienen al chocar contra una pared e infligen el daño definido por la dificultad.
+Los villanos aparecen únicamente en las inmediaciones del jefe: el punto de aparición está a un máximo de 5,5 m de él. El sistema evita colocarlos en el centro exacto de la mira, sobre zonas peligrosas o encima de otro personaje. No recurre a puntos aleatorios del resto del mapa.
 
-| Dificultad | Daño por objeto | Intervalo de lanzamiento | Generación de villanos |
-|---|---:|---:|---:|
-| **Cadete** | 4 HP | 2,8 s | 14 s |
-| **Operativo** | 6 HP | 2,45 s | 10 s |
-| **Pesadilla** | 8 HP | 2,1 s | 7 s |
+Los lanzadores tienen una apariencia completamente distinta: son figuras encapuchadas de túnica azul petróleo, máscara con visor cian, núcleo de energía y un orbe luminoso en la mano. El jefe conserva su aspecto demoníaco rojo con cuernos. Las barras de salud y las auras también distinguen a ambos: rojo para el jefe y cian para los lanzadores.
 
-## Cómo se comporta el jefe y los refuerzos
+Los lanzadores persiguen al jugador cuando no tienen línea de visión. Cuando lo tienen dentro de su alcance de 7,2 m, se detienen y le arrojan objetos visibles. Los objetos viajan por el escenario, se detienen al chocar con una pared e infligen daño al impactar.
 
-| Dificultad | Salud del jefe | Salud del villano | Daño por objeto | Lanzamiento cada | Nuevo villano cada |
-|---|---:|---:|---:|---:|---:|
-| **Cadete** | 180 HP | 28 HP | 4 HP | 2,8 s | 14 s |
-| **Operativo** | 260 HP | 34 HP | 6 HP | 2,45 s | 10 s |
-| **Pesadilla** | 360 HP | 40 HP | 8 HP | 2,1 s | 7 s |
+| Dificultad | Salud del jefe | Salud del lanzador | Daño por objeto | Lanzamiento cada | Nuevo lanzador cada | Máximo de hostiles |
+|---|---:|---:|---:|---:|---:|---:|
+| **Cadete** | 180 HP | 28 HP | 4 HP | 2,8 s | 8 s | 3 |
+| **Operativo** | 260 HP | 34 HP | 6 HP | 2,45 s | 5 s | 4 |
+| **Pesadilla** | 360 HP | 40 HP | 8 HP | 2,1 s | 3 s | 5 |
 
-El jefe no ataca directamente. Su regla principal es **HUIR**: calcula rutas por las zonas transitables y se mantiene alejado del jugador mientras su reloj de generación crea nuevos villanos. Los refuerzos aparecen preferentemente cerca del jefe y respetan el límite de hostiles simultáneos.
-
-Los villanos persiguen al jugador cuando no tienen línea de visión. Cuando lo tienen dentro de su alcance de 7,2 m, dejan de acercarse y le lanzan objetos. Los objetos son visibles, avanzan por el mapa, se detienen al chocar con paredes y hacen daño al impactar.
+El máximo incluye al jefe. Al llegar a ese límite no se invoca otro lanzador hasta que haya espacio. Cuando se elimina uno, el reloj de generación vuelve a empezar. Si el jefe muere, la generación se detiene definitivamente durante esa incursión, pero los lanzadores que ya estaban activos continúan atacando.
 
 | Condición | Acción | Explicación |
 |---|---|---|
-| El jefe sigue activo | **HUIR** | Evita el combate directo y busca aumentar la distancia con el jugador. |
-| El jefe sigue activo y hay espacio bajo el límite de hostiles | **GENERAR VILLANO** | Aparece un nuevo refuerzo después del intervalo de la dificultad. |
-| Un villano no tiene línea de visión o está fuera de alcance | **PERSEGUIR** | Calcula una ruta por celdas transitables para acercarse. |
-| Un villano ve al jugador dentro de 7,2 m | **LANZAR OBJETO** | Ataca a distancia con daño y cadencia definidos por la dificultad. |
-| La salud del jefe llega a cero | **GENERACIÓN DETENIDA** | No aparecen más villanos; los que ya estaban activos siguen atacando. |
+| El jefe sigue activo | **HUIR** | Busca rutas transitables para aumentar la distancia con el jugador. |
+| El jefe sigue activo y hay espacio | **GENERAR LANZADOR** | Invoca un villano alrededor de sí mismo al cumplirse el intervalo de dificultad. |
+| Un lanzador no tiene línea de visión o está fuera de alcance | **PERSEGUIR** | Calcula una ruta para acercarse al jugador. |
+| Un lanzador ve al jugador dentro de 7,2 m | **LANZAR OBJETO** | Ataca a distancia con daño y cadencia según la dificultad. |
+| La salud del jefe llega a cero | **GENERACIÓN DETENIDA** | No aparecen más lanzadores; los existentes siguen atacando. |
 
 Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 8 disparos con reserva infinita; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
 
@@ -103,7 +97,7 @@ Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El j
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 27 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 28 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
 
 La suite conserva escenarios para movimiento, disparo, recarga, dificultad, llave y extracción; también comprueba que el jefe huya, que los villanos lancen objetos con daño correcto, que los objetos puedan impactar al jugador y que el jefe deje de generar refuerzos al ser eliminado.
 
