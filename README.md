@@ -6,9 +6,9 @@ DEMON PROTOCOL es la propuesta de un mini *first-person shooter* (FPS) retro, in
 
 El objetivo académico no es recrear DOOM completo, sino construir una experiencia pequeña en la que se pueda observar, probar y explicar cómo un oponente toma decisiones mediante reglas.
 
-> **Estado del proyecto:** Partes 1 a 5 implementadas en el repositorio. La Parte 5 mejora la presentación con texturas procedurales, animaciones del demonio, arma detallada con movimiento y efectos de daño y disparo. Las reglas del oponente se mantienen.
+> **Estado del proyecto:** Partes 1 a 6 implementadas en el repositorio. La Parte 6 incorpora una suite de pruebas reproducibles en `tests.html` y `tests.js`; el modo de escenarios controlados sólo se activa en esa página y no altera la experiencia normal del juego.
 
-## Estado actual: Partes 1, 2 y 3
+## Estado actual: Partes 1 a 6
 
 ### Parte 1 — estructura inicial
 
@@ -109,6 +109,33 @@ Esta etapa mejora la presentación sin cambiar las reglas de decisión del enemi
 
 Los recursos visuales de esta etapa se generan mediante Canvas y CSS; no requieren descargar imágenes ni conectarse a servicios externos.
 
+### Parte 6 — evaluación y pruebas reproducibles
+
+Se incorporó una página independiente para probar el comportamiento del oponente sin depender de movimientos manuales ni de esperar a que la partida llegue a una situación concreta.
+
+**Archivos**
+- `tests.html`: interfaz de la batería de pruebas.
+- `tests.js`: ejecuta los casos, compara los resultados esperados y muestra el detalle de cada prueba.
+- `game.js`: expone métodos de configuración determinista únicamente cuando se carga desde `tests.html` (modo de prueba). La página principal no habilita esos métodos y conserva el comportamiento normal.
+
+**Pruebas incluidas**
+1. El enemigo patrulla cuando el jugador está fuera del radio de detección.
+2. El enemigo persigue cuando detecta al jugador, pero aún no puede atacar.
+3. Se modifica una sola condición —la recarga del jugador— manteniendo la distancia en 3,8 m: la decisión debe pasar de perseguir a atacar.
+4. El enemigo se retira cuando su salud llega a 24 HP y ve al jugador.
+5. El disparo sin munición se rechaza y no reduce el cargador.
+6. Un disparo válido consume una bala y resta 10 HP al enemigo.
+7. La repetición del mismo escenario genera la misma decisión y explicación.
+8. La recarga restaura el cargador y descuenta la reserva correspondiente.
+
+**Cómo ejecutar**
+1. Abre `tests.html` en un navegador moderno (también está enlazado desde el pie de la página principal).
+2. Presiona **EJECUTAR LAS 8 PRUEBAS**.
+3. Revisa el resultado individual de cada caso y el resumen final.
+4. Para la entrega, toma una captura de la página con el resumen de resultados y otra del juego mostrando el panel táctico.
+
+La suite prepara escenarios con coordenadas y valores explícitos, pero no sustituye la inspección visual del videojuego en el navegador. Las pruebas deben volver a ejecutarse en el navegador usado para la entrega; el resultado que aparezca en la página será el que se documente.
+
 ## Objetivo
 
 Crear un juego de navegador en el que el enemigo evalúe el estado de la partida y seleccione una acción. La aplicación debe explicar qué condición produjo cada decisión para que el comportamiento pueda comprobarse con pruebas reproducibles.
@@ -159,7 +186,7 @@ Ante una entrada inválida, el juego mostrará un aviso claro, no aplicará una 
 
 ## Plan de pruebas del Laboratorio 5
 
-Las pruebas se ejecutarán en la aplicación y se guardarán con sus entradas y resultados. Los valores de esta tabla son escenarios previstos; se completarán con los resultados reales cuando la versión funcional esté lista.
+La suite automatizada disponible en `tests.html` prepara los escenarios de forma determinista y muestra el resultado de cada comprobación. Además, antes de entregar se recomienda repetir las pruebas desde un navegador y conservar capturas de los resultados.
 
 | Prueba | Entrada / situación | Resultado esperado |
 |---|---|---|
@@ -179,9 +206,9 @@ Para la comparación del paso 2 se modificará **una sola condición**: la dista
 | Decisión y explicación | Acción elegida por el enemigo y condición que la activó. |
 | Cambio de una condición | Variar únicamente la distancia para comprobar el cambio de acción. |
 | Entrada inválida | Disparo sin munición u otra acción no permitida; mostrar aviso y no ejecutar. |
-| Repetición de una prueba | Repetir el mismo estado inicial y verificar la decisión esperada. |
+| Repetición de una prueba | La suite restaura el mismo escenario y compara decisión y explicación. |
 | Personas afectadas | Un comportamiento incorrecto puede frustrar al jugador o hacer que el combate sea injusto. |
-| Qué falta comprobar | Que las reglas funcionen en distintos estados, que las entradas inválidas se rechacen y que las decisiones sean consistentes. |
+| Qué falta comprobar | Ejecutar la suite en el navegador de entrega, inspeccionar la experiencia visual y guardar las capturas solicitadas. |
 
 **Importante:** el caso del filtro de spam de las clases 23 y 24 también debe responderse en la tarjeta del Laboratorio 5. Es una parte obligatoria del laboratorio, aunque el proyecto sea un videojuego.
 
