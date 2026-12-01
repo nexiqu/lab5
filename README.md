@@ -18,7 +18,7 @@ Se integró la interfaz académica con el motor del juego: el panel distingue la
 
 La documentación y la guía de respuestas están en el repositorio. La versión de código validada está identificada en el enlace al commit incluido abajo; queda ejecutar el juego y la suite en un navegador de entrega e insertar las capturas reales en la tarjeta oficial.
 
-**Commit de código validado:** https://github.com/nexiqu/lab5/commit/78b08eebaa4d4746896d54a6670b44f413e80ef8
+**Commit de código validado:** https://github.com/nexiqu/lab5/commit/6f61ade754d7c6ca93f55ef247ea7d32995ce529
 
 ## Las cuatro partes de la pantalla
 
