@@ -8,9 +8,9 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**Partes 1 a 7 integradas, con BUILD 013 de supervivencia, extracción y mejora visual.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de diecinueve pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**BUILD 014: pantalla dedicada al juego, cargador de 8 disparos con reserva infinita y apariciones de enemigos fuera del cono frontal.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de veintiuna pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
-> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 19 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
+> **Validación:** GitHub Actions ejecutó `npm test` sobre BUILD 012 y aprobó las comprobaciones de sintaxis y las 13 verificaciones estáticas del proyecto. La suite contiene 21 escenarios de prueba (incluidos llave, puerta y aparición de refuerzos), pero todavía no se ha ejecutado en un navegador real. La inspección visual, el balance de partida, la instalación PWA y el funcionamiento offline deben confirmarse en un navegador servido por HTTPS o localhost.
 
 ### Parte 7 — integración y QA
 
@@ -32,7 +32,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 - Puntuación por bajas, recuperación de llave y extracción; récord persistente local y cronómetro de sesión.
 - Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
-- Suite ampliada a diecinueve escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
+- Suite ampliada a veintiún escenarios: IA, combate, validación, dificultad, llave, puerta, extracción y refuerzos.
 
 ## Objetivo de la incursión
 
@@ -40,7 +40,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 2. **Sobrevive a los refuerzos.** Los demonios persiguen al jugador por rutas transitables. El sistema genera nuevos enemigos cada cierto intervalo; eliminar uno da 100 puntos, pero no activa la victoria.
 3. **Regresa a la puerta de extracción** del sector superior derecho. La puerta permanece bloqueada hasta recoger la llave. Acercarse con la llave activa la extracción y completa el nivel.
 
-La llave suma 150 puntos y completar la extracción suma 500. La munición es limitada: cargador de 8 y reserva inicial de 32. Hay tres dificultades, con intervalos y límites de enemigos simultáneos diferentes.
+La llave suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R; la reserva no se agota. Hay tres dificultades, con intervalos y límites de enemigos simultáneos diferentes.
 
 | Dificultad | Refuerzo cada | Máximo simultáneo | Salud inicial de refuerzo | Daño por contacto |
 |---|---:|---:|---:|---:|
@@ -78,7 +78,7 @@ El oponente revisa la distancia, la línea de visión, su propia salud y si el j
 | Su salud es igual o inferior al 40% de su máximo y ve al jugador | **RETIRARSE** | Busca una ruta para aumentar la distancia; esta condición tiene prioridad sobre las decisiones normales de ataque. |
 | La salud del hostil llega a cero | **ELIMINADO** | Suma 100 puntos; la misión continúa y pueden aparecer más refuerzos. |
 
-Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 8 disparos y 32 de reserva; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
+Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 8 disparos con reserva infinita; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un demonio suma 100, recuperar la llave suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
 
 ## Tres pruebas guardadas
 
@@ -94,7 +94,7 @@ En la segunda prueba se mantiene la distancia, la salud del oponente y la línea
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 19 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 21 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis y coherencia estática antes de publicar.
 
 1. Entrada, sugerencia y variables visibles.
 2. Patrullaje fuera del radio de detección.
@@ -115,7 +115,7 @@ Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página princ
 17. La extracción con llave completa la misión.
 18. Aparición de un refuerzo mientras sigue activo el hostil inicial.
 
-El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «SIN MUNICIÓN: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
+El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «CARGADOR VACÍO: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
 El modo que configura escenarios controlados sólo se habilita al cargar el juego desde `tests.html`; no queda habilitado en la página principal. Los demonios pueden seguir apareciendo durante toda la incursión hasta que se complete la extracción o el jugador quede fuera de combate. Los controles de audio requieren una acción del usuario y se mantienen apagados por defecto. El control de ratón necesita un navegador que admita Pointer Lock y se activa explícitamente con el botón. El juego puede abrirse directamente como archivo, pero la instalación y el modo sin conexión del service worker requieren HTTPS o localhost y una primera carga completa.
 
