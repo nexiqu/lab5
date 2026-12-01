@@ -8,7 +8,7 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, tres niveles de dificultad, minimapa, pausa, control opcional por ratón, controles táctiles, sonido opcional, puntuación, cronómetro, oponente basado en reglas y una suite de once pruebas. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
+**Partes 1 a 7 integradas.** La implementación contiene movimiento FPS, combate, tres niveles de dificultad, minimapa, pausa, control opcional por ratón, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA con caché offline y una suite de doce pruebas. La interfaz separa entrada, sugerencia, explicación y límite/decisión humana.
 
 > **Validación:** las once pruebas aprobaron en una ejecución del motor y la suite dentro de un entorno DOM/Canvas simulado. Esto no sustituye la comprobación visual en un navegador ni las capturas reales que deben añadirse a la tarjeta oficial del Laboratorio 5.
 
@@ -20,7 +20,7 @@ La documentación y la guía de respuestas están en el repositorio. La versión
 
 **Commit de código validado:** https://github.com/nexiqu/lab5/commit/6f61ade754d7c6ca93f55ef247ea7d32995ce529
 
-### BUILD 008–009 — expansión integral de la experiencia
+### BUILD 008–010 — expansión integral de la experiencia
 
 - Tres dificultades: Cadete, Operativo y Pesadilla, que cambian la resistencia, daño, alcance de detección y velocidad del oponente.
 - Minimapa en tiempo real con paredes, jugador, enemigo, objetivos y zonas peligrosas.
@@ -28,7 +28,8 @@ La documentación y la guía de respuestas están en el repositorio. La versión
 - Control opcional de cámara con ratón mediante Pointer Lock; las flechas siguen disponibles.
 - Controles táctiles para movimiento, giro, disparo y recarga en pantallas pequeñas.
 - Sonido procedural opcional generado localmente con Web Audio; comienza desactivado y no usa archivos ni servicios externos.
-- Puntuación por objetivos y por derrotar al oponente, más cronómetro de sesión.
+- Puntuación por objetivos y por derrotar al oponente, récord persistente local y cronómetro de sesión.
+- Aplicación web progresiva con manifest, icono vectorial y service worker para abrir el juego y las pruebas sin conexión después de la primera carga.
 - Ajustes responsive y accesibles con controles visibles, etiquetas y estados.
 - Suite ampliada a once pruebas, incluyendo cambios de dificultad.
 
@@ -70,7 +71,7 @@ En la segunda prueba se mantiene la distancia, la salud del oponente y la línea
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 11 PRUEBAS**.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 12 PRUEBAS**.
 
 1. Entrada y variables visibles en el panel.
 2. Patrullaje fuera del radio de detección.
