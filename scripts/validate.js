@@ -35,11 +35,11 @@ check("Main HTML exists", fs.existsSync(path.join(root, "index.html")));
 check("All game IDs exist in main HTML", missingMainIds.length === 0, missingMainIds.join(", "));
 check("All game IDs exist in test fixture", missingTestIds.length === 0, missingTestIds.join(", "));
 check("Main page contains only the game", !main.includes("class=\"ai-panel\"") && !main.includes("class=\"project-status\"") && !main.includes("<footer") && !main.includes("LABORATORIO 5 / PROYECTO 3"));
-check("Twenty-eight tests are registered", testCount === 28, "Detected: " + testCount);
-check("Test page button matches test count", testPage.includes("EJECUTAR LAS 28 PRUEBAS"));
+check("Thirty tests are registered", testCount === 30, "Detected: " + testCount);
+check("Test page button matches test count", testPage.includes("EJECUTAR LAS 30 PRUEBAS"));
 check("Standard boss is durable", game.includes("enemyHealth: 260") && game.includes("const shotDamage = foe === enemy ? 8 : 10;"));
 check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
-check("Key and exit mission is implemented", game.includes("KEY_POSITION") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
+check("Key and exit mission is implemented", game.includes("droppedKeyPosition") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
 check("Continuous reinforcements are implemented", game.includes("function spawnReinforcement") && game.includes("spawnInterval") && game.includes("maxEnemies"));
 check("Infinite reserve with magazine reload", game.includes("reserve: Infinity") &&
   game.includes('reserveValue.textContent = Number.isFinite(combat.reserve) ? combat.reserve : "∞";') &&
@@ -47,11 +47,14 @@ check("Infinite reserve with magazine reload", game.includes("reserve: Infinity"
 check("Villains spawn only around the boss", game.includes("function isDirectlyInFrontOfPlayer") &&
   game.includes("const validAroundBoss =") && game.includes("validAroundBoss(point, 1.6, 4.6, 2.8)") &&
   game.includes("validAroundBoss(point, 1.4, 5.5, 2.0)") && !game.includes("SPAWN_POINTS.filter((point) => validSpawn(point, 4.2)"));
+check("Key only drops after boss defeat", game.includes("droppedKeyPosition = { x: foe.x, y: foe.y }") &&
+  game.includes("if (droppedKeyPosition && !combat.keyCollected") && !game.includes("KEY_POSITION") &&
+  game.includes("keyDropped: Boolean(droppedKeyPosition)"));
 check("Boss flees and reinforcements throw projectiles", game.includes('recordEnemyDecision("HUIR"') &&
   game.includes("function launchThrownProjectile") && game.includes("function updateThrownProjectiles") &&
   game.includes("function drawThrownProjectiles") && game.includes("function updateBossProduction"));
 check("Boss defeat blocks future reinforcements", game.includes("if (!enemy.active || activeEnemies().length >= config.maxEnemies) return false;") &&
-  game.includes("JEFE ELIMINADO · NO GENERARÁ MÁS VILLANOS"));
+  game.includes("if (!enemy.active || combat.defeated)"));
 check("Villains spawn faster with a higher active cap", game.includes("spawnInterval: 8, maxEnemies: 3") &&
   game.includes("spawnInterval: 5, maxEnemies: 4") &&
   game.includes("spawnInterval: 3, maxEnemies: 5") && game.includes("combat.spawnClock = 0;"));
