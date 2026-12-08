@@ -10,15 +10,15 @@
   const api = window.DEMON_PROTOCOL;
 
   const adviceEvaluationCases = [
-    { id: 1, name: "Situación normal", detail: "Salud completa, munición disponible y jefe visible.", expected: "PRESIONA AL JEFE", input: { health: 100, ammo: 8, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
+    { id: 1, name: "Situación normal", detail: "Salud completa, munición disponible y jefe visible.", expected: "PRESIONA AL JEFE", input: { health: 100, ammo: 16, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
     { id: 2, name: "Cargador vacío", detail: "El jugador no tiene balas para disparar.", expected: "RECARGA", input: { health: 100, ammo: 0, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
     { id: 3, name: "Quedan pocas balas", detail: "Solo quedan dos balas en el cargador.", expected: "ADMINISTRA TU MUNICIÓN", input: { health: 100, ammo: 2, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
-    { id: 4, name: "Salud crítica", detail: "La salud del jugador está por debajo de 30 HP.", expected: "PRIORIZA SOBREVIVIR", input: { health: 25, ammo: 8, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
-    { id: 5, name: "Varios enemigos", detail: "Hay tres hostiles activos al mismo tiempo.", expected: "EVITA QUEDAR RODEADO", input: { health: 100, ammo: 8, reloading: false, hostiles: 3, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
-    { id: 6, name: "Quedaron refuerzos", detail: "El jefe fue derrotado, pero sigue activo un refuerzo.", expected: "ELIMINA LOS REFUERZOS", input: { health: 100, ammo: 8, reloading: false, hostiles: 1, bossActive: false, keyCollected: false, keyDropped: true, hasLineOfSight: false } },
-    { id: 7, name: "Jefe detrás de una pared", detail: "El jefe está activo, pero un obstáculo bloquea la visión.", expected: "BUSCA LÍNEA DE TIRO", input: { health: 100, ammo: 8, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: false } },
-    { id: 8, name: "Llave en el suelo", detail: "El jefe ya cayó, no quedan enemigos y la llave está disponible.", expected: "RECOGE LA LLAVE", input: { health: 100, ammo: 8, reloading: false, hostiles: 0, bossActive: false, keyCollected: false, keyDropped: true, hasLineOfSight: false } },
-    { id: 9, name: "Llave recogida", detail: "El jugador tiene la llave y puede completar la extracción.", expected: "DIRÍGETE A LA SALIDA", input: { health: 100, ammo: 8, reloading: false, hostiles: 0, bossActive: false, keyCollected: true, keyDropped: true, hasLineOfSight: false } },
+    { id: 4, name: "Salud crítica", detail: "La salud del jugador está por debajo de 30 HP.", expected: "PRIORIZA SOBREVIVIR", input: { health: 25, ammo: 16, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
+    { id: 5, name: "Varios enemigos", detail: "Hay tres hostiles activos al mismo tiempo.", expected: "EVITA QUEDAR RODEADO", input: { health: 100, ammo: 16, reloading: false, hostiles: 3, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
+    { id: 6, name: "Quedaron refuerzos", detail: "El jefe fue derrotado, pero sigue activo un refuerzo.", expected: "ELIMINA LOS REFUERZOS", input: { health: 100, ammo: 16, reloading: false, hostiles: 1, bossActive: false, keyCollected: false, keyDropped: true, hasLineOfSight: false } },
+    { id: 7, name: "Jefe detrás de una pared", detail: "El jefe está activo, pero un obstáculo bloquea la visión.", expected: "BUSCA LÍNEA DE TIRO", input: { health: 100, ammo: 16, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: false } },
+    { id: 8, name: "Llave en el suelo", detail: "El jefe ya cayó, no quedan enemigos y la llave está disponible.", expected: "RECOGE LA LLAVE", input: { health: 100, ammo: 16, reloading: false, hostiles: 0, bossActive: false, keyCollected: false, keyDropped: true, hasLineOfSight: false } },
+    { id: 9, name: "Llave recogida", detail: "El jugador tiene la llave y puede completar la extracción.", expected: "DIRÍGETE A LA SALIDA", input: { health: 100, ammo: 16, reloading: false, hostiles: 0, bossActive: false, keyCollected: true, keyDropped: true, hasLineOfSight: false } },
     { id: 10, name: "Poca salud y sin balas", detail: "Coinciden dos problemas: salud crítica y cargador vacío.", expected: "PRIORIZA SOBREVIVIR", input: { health: 20, ammo: 0, reloading: false, hostiles: 2, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } }
   ];
   const fixedBaseline = "PRESIONA AL JEFE";
@@ -105,13 +105,13 @@
         first.enemy.reason === repeated.enemy.reason,
         "Al restaurar exactamente el mismo escenario, se repiten la decisión y su explicación.");
 
-      api.configureScenario({ playerX: 7.5, ammo: 7, reserve: Infinity });
+      api.configureScenario({ playerX: 7.5, ammo: 15, reserve: Infinity });
       api.reload();
       await wait(1120);
       state = api.getState();
-      check("9. Recarga con reserva infinita", state.combat.ammo === 8 && state.combat.reserve === Infinity &&
+      check("9. Recarga con reserva infinita", state.combat.ammo === 16 && state.combat.reserve === Infinity &&
         state.combat.reloading === false,
-        "Tras 1,05 s, el cargador vuelve a 8 y la reserva sigue siendo ilimitada.");
+        "Tras 1,05 s, el cargador vuelve a 16 y la reserva sigue siendo ilimitada.");
 
       const cadet = api.setDifficulty("cadete");
       const nightmare = api.setDifficulty("pesadilla");
