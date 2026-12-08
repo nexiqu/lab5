@@ -8,13 +8,13 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**BUILD 020: la arena recibe una mejora gráfica de alta definición: suelo con perspectiva ligada al mapa, paneles metálicos con microdetalle nativo, haces de luz volumétricos y renderizado más nítido. Se conserva la misión de la llave: ya no está disponible desde el inicio. El jefe la deja caer al ser derrotado y el jugador debe recogerla donde cayó para desbloquear la extracción.** La implementación contiene movimiento FPS, combate, tres dificultades, minimapa, pausa, ratón opcional, controles táctiles, sonido opcional, puntuación, récord local, cronómetro, soporte PWA offline y una suite de treinta y dos pruebas. La condición de victoria es recuperar la llave y alcanzar la salida; los enemigos reaparecen como refuerzos y no se agotan al derrotar al primero. La interfaz incluye una sugerencia contextual para el jugador, su explicación y un recordatorio de que la decisión final es humana. La recomendación usa reglas transparentes sobre salud, munición, hostiles y estado de la misión.
+**BUILD 022: cada sugerencia contextual al jugador incluye ahora una explicación y un límite específico que aclara qué información no puede conocer el sistema.** Se conserva la arena de alta definición, la misión de la llave, el combate, las tres dificultades, el minimapa, los controles y el modo sin conexión. La interfaz diferencia la recomendación, lo que el sistema no sabe y la decisión final del jugador. La suite de navegador contiene treinta y cuatro pruebas.
 
-> **Validación:** GitHub Actions ejecuta comprobaciones de sintaxis e integridad del proyecto. La suite contiene 30 escenarios registrados, incluidos derrota del jefe, aparición y recogida de la llave, puerta y extracción; la suite de navegador no se considera ejecutada hasta abrir `tests.html` y pulsar su botón. La inspección visual, el balance, la instalación PWA y el modo offline deben confirmarse en un navegador real.
+> **Validación:** el proyecto incluye 34 pruebas de navegador y comprobaciones automáticas de sintaxis e integridad. La suite debe ejecutarse desde `tests.html`; la inspección visual y la instalación PWA todavía deben comprobarse en un navegador real.
 
 ### Parte 7 — integración y QA
 
-Se integró la interfaz académica con el motor del juego: el panel distingue las variables de entrada, la sugerencia, la explicación y el límite del sistema junto con la decisión del jugador. Los indicadores de distancia, salud, visibilidad y recarga se mantienen sincronizados durante la partida. El modo de pruebas sigue aislado y no activa sus controles en la versión normal.
+El panel de sugerencias muestra la recomendación, el motivo y un límite que cambia según la situación. Aclara, por ejemplo, que el sistema no puede anticipar ataques mientras el jugador recarga o los movimientos de los enemigos mientras se dirige a la salida. El jugador conserva la decisión final y el modo de pruebas sigue aislado de la partida normal.
 
 La documentación, el changelog y la guía de respuestas están en el repositorio. La versión mejorada está identificada en el enlace al commit incluido abajo. Queda comprobar visualmente el juego, probar la instalación PWA y el modo offline en un navegador real e insertar las capturas en la tarjeta oficial.
 
@@ -97,9 +97,9 @@ Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El j
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 32 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 34 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
 
-La suite conserva escenarios para movimiento, disparo, recarga, dificultad, llave y extracción; también comprueba que el jefe huya, que los villanos lancen objetos con daño correcto, que los objetos puedan impactar al jugador y que el jefe deje de generar refuerzos al ser eliminado. Las dos pruebas nuevas verifican que la sugerencia contextual aparezca y cambie cuando se agota la munición.
+La suite conserva escenarios para movimiento, disparo, recarga, dificultad, llave y extracción; también comprueba que el jefe huya, que los villanos lancen objetos con daño correcto, que los objetos puedan impactar al jugador y que el jefe deje de generar refuerzos al ser eliminado. Las pruebas nuevas también verifican que el límite se muestre y cambie junto con la sugerencia contextual.
 
 El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «CARGADOR VACÍO: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
@@ -143,7 +143,7 @@ El sistema no comprende intenciones, no conoce el contexto fuera de las variable
 - `index.html`: interfaz del juego y panel de decisión.
 - `style.css`: interfaz adaptable y estilo visual retro.
 - `game.js`: raycasting, movimiento, dificultad, controles, audio, combate y reglas del oponente.
-- `tests.html` y `tests.js`: entorno y batería de dieciocho escenarios reproducibles.
+- `tests.html` y `tests.js`: entorno y suite de 34 pruebas reproducibles.
 - `package.json` y `scripts/validate.js`: comando `npm test` sin dependencias externas.
 - `.github/workflows/quality.yml`: comprobaciones automáticas en GitHub Actions.
 - `.gitignore`: exclusión de archivos temporales locales.
