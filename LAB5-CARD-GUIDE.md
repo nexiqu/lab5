@@ -8,7 +8,7 @@ DEMON PROTOCOL es un prototipo FPS retro. Para el Proyecto 3, la decisión que s
 
 ## Decisión seleccionada para el Proyecto 3
 
-La decisión evaluada es la recomendación que el sistema muestra al jugador. Se prepararon diez situaciones nuevas y se comparó la recomendación obtenida con una respuesta fija como línea base: «PRESIONA AL JEFE» en todos los casos. La tabla de comparación y los resultados se generan en `tests.html`; deben ejecutarse allí antes de copiar los resultados a la tarjeta.
+La decisión evaluada es la recomendación que el sistema muestra al jugador. Se prepararon diez situaciones nuevas y se comparó la recomendación obtenida con una respuesta fija como línea base: «PRESIONA AL JEFE» en todos los casos. La tabla de comparación y los resultados se generan en `tests.html`; deben ejecutarse allí antes de copiar los resultados a la tarjeta. El minimapa tiene además un modo visual opcional: verde significa visión despejada entre jugador y jefe, y rojo indica que una pared bloquea la visión.
 
 | Situación | Recomendación esperada |
 |---|---|
