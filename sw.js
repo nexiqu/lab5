@@ -1,9 +1,9 @@
-const CACHE_NAME = "demon-protocol-v17";
+const CACHE_NAME = "demon-protocol-v18";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css",
-  "./game.js?v=17",
+  "./game.js?v=18",
   "./tests.html",
   "./tests.js",
   "./README.md",
