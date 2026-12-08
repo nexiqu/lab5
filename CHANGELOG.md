@@ -1,5 +1,13 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.12.0 — BUILD 022
+
+### Límites de las sugerencias contextuales
+- Cada recomendación al jugador muestra un límite específico sobre lo que el sistema no puede saber o anticipar.
+- El texto del límite cambia junto con la recomendación: recarga, supervivencia, enemigos cercanos, línea de tiro y objetivos de misión.
+- Se agregan dos pruebas para verificar que el límite aparezca y corresponda a la sugerencia actual; la suite pasa de 32 a 34 pruebas.
+
+
 ## 1.11.0 — BUILD 021
 
 ### Sugerencias contextuales al jugador
