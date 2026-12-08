@@ -8,13 +8,13 @@ El objetivo académico es hacer visible y comprobable una decisión automática,
 
 ## Estado de entrega
 
-**BUILD 022: cada sugerencia contextual al jugador incluye ahora una explicación y un límite específico que aclara qué información no puede conocer el sistema.** Se conserva la arena de alta definición, la misión de la llave, el combate, las tres dificultades, el minimapa, los controles y el modo sin conexión. La interfaz diferencia la recomendación, lo que el sistema no sabe y la decisión final del jugador. La suite de navegador contiene treinta y cuatro pruebas.
+**BUILD 023: la decisión evaluada para el Proyecto 3 es la sugerencia contextual al jugador.** El jefe conserva su comportamiento como parte del juego, pero la evaluación mide si el consejo mostrado cambia correctamente según la salud, munición, cantidad de enemigos, visibilidad y avance de la misión. Cada sugerencia incluye su motivo y su límite. Se incorporan diez situaciones nuevas y una comparación con una línea base fija que siempre responde «PRESIONA AL JEFE». La suite contiene cuarenta y cuatro pruebas.
 
-> **Validación:** el proyecto incluye 34 pruebas de navegador y comprobaciones automáticas de sintaxis e integridad. La suite debe ejecutarse desde `tests.html`; la inspección visual y la instalación PWA todavía deben comprobarse en un navegador real.
+> **Validación:** el proyecto incluye 44 pruebas de navegador. La página `tests.html` permite ejecutar la suite y comparar las diez situaciones con la línea base fija. Las comprobaciones automáticas de sintaxis e integridad se ejecutan en GitHub Actions.
 
 ### Parte 7 — integración y QA
 
-El panel de sugerencias muestra la recomendación, el motivo y un límite que cambia según la situación. Aclara, por ejemplo, que el sistema no puede anticipar ataques mientras el jugador recarga o los movimientos de los enemigos mientras se dirige a la salida. El jugador conserva la decisión final y el modo de pruebas sigue aislado de la partida normal.
+Para el Proyecto 3 se seleccionó como decisión principal la sugerencia al jugador; las decisiones del jefe no forman parte de la medición. En la suite se prueban diez situaciones con resultados esperados definidos y se comparan los errores del sistema con una línea base fija («PRESIONA AL JEFE»). La misma función de reglas alimenta las sugerencias de la partida y la evaluación controlada.
 
 La documentación, el changelog y la guía de respuestas están en el repositorio. La versión mejorada está identificada en el enlace al commit incluido abajo. Queda comprobar visualmente el juego, probar la instalación PWA y el modo offline en un navegador real e insertar las capturas en la tarjeta oficial.
 
@@ -97,9 +97,9 @@ Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El j
 
 ## Suite de pruebas
 
-Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 34 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
+Abre `tests.html` o usa el enlace «ABRIR SUITE DE PRUEBAS» en la página principal. Pulsa **EJECUTAR LAS 44 PRUEBAS**. En tu computadora, ejecuta `npm test` para validar sintaxis e integridad estática antes de publicar.
 
-La suite conserva escenarios para movimiento, disparo, recarga, dificultad, llave y extracción; también comprueba que el jefe huya, que los villanos lancen objetos con daño correcto, que los objetos puedan impactar al jugador y que el jefe deje de generar refuerzos al ser eliminado. Las pruebas nuevas también verifican que el límite se muestre y cambie junto con la sugerencia contextual.
+La suite conserva escenarios para movimiento, disparo, recarga, dificultad, llave y extracción; también comprueba que el jefe huya, que los villanos lancen objetos con daño correcto, que los objetos puedan impactar al jugador y que el jefe deje de generar refuerzos al ser eliminado. Las pruebas 33 y 34 verifican los límites de las sugerencias. Diez pruebas adicionales (35 a 44) evalúan las recomendaciones del Proyecto 3 en situaciones controladas y comparan el resultado con lo esperado.
 
 El caso de entrada inválida consiste en disparar con el cargador vacío. El juego muestra «CARGADOR VACÍO: PRESIONA R PARA RECARGAR», mantiene el cargador en cero y no causa daño con ese intento. La suite comprueba esos resultados.
 
