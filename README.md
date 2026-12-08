@@ -1,6 +1,6 @@
 # DEMON PROTOCOL
 
-**Laboratorio 5 — Proyecto 3 | Oponente de juego controlado por reglas**
+**Laboratorio 5 — Proyecto 3 | Sugerencias al jugador basadas en reglas**
 
 DEMON PROTOCOL es un prototipo de *first-person shooter* (FPS) retro para navegador. El jugador explora una instalación industrial, derrota al jefe para obtener la llave que deja caer y debe llegar a la puerta de extracción mientras los lanzadores que invocó siguen atacando. Los enemigos pueden eliminarse para obtener puntos, pero derrotar a uno no termina la partida.
 
