@@ -1,5 +1,14 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.14.0 — BUILD 024
+
+### Visualización de línea de visión
+- Se añade un botón para activar o desactivar la visualización de la línea de visión del jefe.
+- El minimapa dibuja una línea verde cuando el camino está despejado y roja cuando una pared bloquea la visión.
+- Se reutiliza la misma comprobación de visibilidad que alimenta el indicador del juego.
+- Se agregan dos pruebas para escenarios con visión despejada y bloqueada; la suite crece de 44 a 46 pruebas.
+
+
 ## 1.13.0 — BUILD 023
 
 ### Evaluación de las sugerencias al jugador — Proyecto 3
