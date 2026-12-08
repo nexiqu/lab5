@@ -2802,6 +2802,7 @@
     player.angle = Math.atan2(values.enemyY - values.playerY, values.enemyX - values.playerX);
     enemy.x = values.enemyX;
     enemy.y = values.enemyY;
+    enemy.angle = Math.atan2(player.y - enemy.y, player.x - enemy.x);
     enemy.health = values.enemyHealth;
     enemy.active = true;
     enemy.attackCooldown = values.attackCooldown;
