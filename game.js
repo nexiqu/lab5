@@ -16,6 +16,7 @@
   const difficultyDescription = $("difficulty-description");
   const soundToggle = $("sound-toggle");
   const mouseLookButton = $("mouse-look-button");
+  const lineOfSightToggle = $("line-of-sight-toggle");
   const pauseButton = $("pause-button");
   const resumeButton = $("resume-button");
   const pauseMenuButton = $("pause-menu-button");
@@ -261,6 +262,7 @@
   let soundEnabled = false;
   let miniMapClock = 0;
   let mouseLookActive = false;
+  let lineOfSightMode = false;
 
   function applyDifficulty(id = "operativo") {
     const config = DIFFICULTIES[id] || DIFFICULTIES.operativo;
@@ -337,6 +339,21 @@
     }
   }
 
+  function setLineOfSightMode(enabled) {
+    lineOfSightMode = Boolean(enabled);
+    if (lineOfSightToggle) {
+      lineOfSightToggle.textContent = lineOfSightMode ? "VISIÓN JEFE: ON" : "VISIÓN JEFE: OFF";
+      lineOfSightToggle.setAttribute("aria-pressed", String(lineOfSightMode));
+      lineOfSightToggle.title = "Verde: visión despejada. Rojo: una pared bloquea la visión.";
+    }
+    drawMiniMap();
+    return lineOfSightMode;
+  }
+
+  function toggleLineOfSightMode() {
+    setLineOfSightMode(!lineOfSightMode);
+  }
+
   function togglePause(force) {
     if (!gameState.running || combat.defeated || TEST_MODE) return;
     gameState.paused = typeof force === "boolean" ? force : !gameState.paused;
@@ -371,6 +388,22 @@
         ctx.fillStyle = WORLD_MAP[y][x] === "1" ? "#657080" : "#151c27";
         ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
       }
+    }
+    if (lineOfSightMode && enemy.active) {
+      const sightState = getBossLineOfSightState();
+      const sightColor = sightState === "clear" ? "#55e6a5" : "#ff5964";
+      ctx.save();
+      ctx.strokeStyle = sightColor;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = "round";
+      ctx.setLineDash([5, 3]);
+      ctx.shadowColor = sightColor;
+      ctx.shadowBlur = 7;
+      ctx.beginPath();
+      ctx.moveTo(player.x * cell, player.y * cell);
+      ctx.lineTo(enemy.x * cell, enemy.y * cell);
+      ctx.stroke();
+      ctx.restore();
     }
     for (const hazard of HAZARDS) {
       ctx.fillStyle = "rgba(255,82,65,.65)";
@@ -1324,6 +1357,11 @@
     return distance < ray.distance - 0.12;
   }
 
+  function getBossLineOfSightState() {
+    if (!enemy.active) return "inactive";
+    return hasLineOfSight(enemy.x, enemy.y) ? "clear" : "blocked";
+  }
+
   function renderTargets(width, height) {
     const visibleTargets = targets
       .filter((target) => target.active)
@@ -1932,7 +1970,7 @@
         !aiHealthValue && !aiHealthMeter && !aiReason && !aiLog) return;
     const distance = Math.hypot(enemy.x - player.x, enemy.y - player.y);
     const hostiles = activeEnemies().length;
-    const hasSight = enemy.active && hasLineOfSight(enemy.x, enemy.y);
+    const hasSight = getBossLineOfSightState() === "clear";
     if (aiMode) {
       aiMode.classList.toggle("is-destroyed", hostiles === 0);
       aiMode.innerHTML = hostiles > 0 ? "<i></i> ACTIVOS · " + hostiles : "<i></i> SIN HOSTILES";
@@ -2570,6 +2608,7 @@
   soundToggle?.addEventListener("click", toggleSound);
   difficultySelect?.addEventListener("change", () => applyDifficulty(difficultySelect.value));
   mouseLookButton?.addEventListener("click", requestMouseLook);
+  lineOfSightToggle?.addEventListener("click", toggleLineOfSightMode);
   pauseButton?.addEventListener("click", () => togglePause());
   resumeButton?.addEventListener("click", () => togglePause(false));
   pauseMenuButton?.addEventListener("click", returnToMenu);
@@ -2737,6 +2776,8 @@
       if (!state || typeof state !== "object") throw new TypeError("Se necesita un escenario de sugerencia.");
       return choosePlayerAdvice(state);
     },
+    getBossLineOfSightStateForTest: getBossLineOfSightState,
+    setLineOfSightModeForTest: setLineOfSightMode,
     fireTestShot,
     collectKeyForTest: () => {
       if (!droppedKeyPosition) return getPublicState();
