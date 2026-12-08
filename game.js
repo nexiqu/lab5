@@ -392,7 +392,27 @@
     if (lineOfSightMode && enemy.active) {
       const sightState = getBossLineOfSightState();
       const sightColor = sightState === "clear" ? "#55e6a5" : "#ff5964";
+      const coneRange = enemy.visionRange * cell;
+      const coneHalfAngle = Math.PI * 0.305;
+      const coneSteps = 24;
       ctx.save();
+      ctx.fillStyle = sightState === "clear" ? "rgba(85,230,165,.13)" : "rgba(255,89,100,.10)";
+      ctx.strokeStyle = sightColor;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(enemy.x * cell, enemy.y * cell);
+      for (let i = 0; i <= coneSteps; i += 1) {
+        const angle = enemy.angle - coneHalfAngle + (i / coneSteps) * coneHalfAngle * 2;
+        ctx.lineTo(
+          enemy.x * cell + Math.cos(angle) * coneRange,
+          enemy.y * cell + Math.sin(angle) * coneRange
+        );
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Rayo al jugador: verde si está dentro del cono y sin paredes; rojo si no.
       ctx.strokeStyle = sightColor;
       ctx.lineWidth = 2.5;
       ctx.lineCap = "round";
@@ -400,8 +420,8 @@
       ctx.shadowColor = sightColor;
       ctx.shadowBlur = 7;
       ctx.beginPath();
-      ctx.moveTo(player.x * cell, player.y * cell);
-      ctx.lineTo(enemy.x * cell, enemy.y * cell);
+      ctx.moveTo(enemy.x * cell, enemy.y * cell);
+      ctx.lineTo(player.x * cell, player.y * cell);
       ctx.stroke();
       ctx.restore();
     }
@@ -1357,9 +1377,50 @@
     return distance < ray.distance - 0.12;
   }
 
+  function hasBossLineOfSight() {
+    if (!enemy.active) return false;
+    const dx = player.x - enemy.x;
+    const dy = player.y - enemy.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 0.01 || distance > enemy.visionRange) return false;
+
+    // El jefe solo detecta dentro de su cono frontal (aprox. 110 grados).
+    const targetAngle = Math.atan2(dy, dx);
+    const angleDifference = Math.atan2(
+      Math.sin(targetAngle - enemy.angle),
+      Math.cos(targetAngle - enemy.angle)
+    );
+    if (Math.abs(angleDifference) > Math.PI * 0.305) return false;
+
+    // Trazado de rayos desde el jefe hacia el jugador: una pared bloquea la visión.
+    const dirX = dx / distance;
+    const dirY = dy / distance;
+    let mapX = Math.floor(enemy.x);
+    let mapY = Math.floor(enemy.y);
+    const deltaX = dirX === 0 ? Infinity : Math.abs(1 / dirX);
+    const deltaY = dirY === 0 ? Infinity : Math.abs(1 / dirY);
+    const stepX = dirX < 0 ? -1 : 1;
+    const stepY = dirY < 0 ? -1 : 1;
+    let sideX = (dirX < 0 ? enemy.x - mapX : mapX + 1 - enemy.x) * deltaX;
+    let sideY = (dirY < 0 ? enemy.y - mapY : mapY + 1 - enemy.y) * deltaY;
+
+    for (let steps = 0; steps < 64; steps += 1) {
+      if (sideX < sideY) {
+        sideX += deltaX;
+        mapX += stepX;
+      } else {
+        sideY += deltaY;
+        mapY += stepY;
+      }
+      if (getCell(mapX + 0.5, mapY + 0.5) !== "0") return false;
+      if (Math.hypot(mapX + 0.5 - enemy.x, mapY + 0.5 - enemy.y) > distance) break;
+    }
+    return true;
+  }
+
   function getBossLineOfSightState() {
     if (!enemy.active) return "inactive";
-    return hasLineOfSight(enemy.x, enemy.y) ? "clear" : "blocked";
+    return hasBossLineOfSight() ? "clear" : "blocked";
   }
 
   function renderTargets(width, height) {
