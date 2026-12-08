@@ -1858,35 +1858,29 @@
     updateAIPanel();
   }
 
-  function updatePlayerAdvice() {
-    if (!playerAdviceTitle || !playerAdviceReason || !playerAdviceLimit) return;
-    const hostiles = activeEnemies().length;
+  function choosePlayerAdvice(state) {
+    const hostiles = state.hostiles;
     let title = "PRESIONA AL JEFE";
     let reason = "El jefe sigue activo. Busca una línea de tiro y dispara cuando esté a tu alcance.";
     let limit = "No puede anticipar los movimientos del jefe ni saber si aparecerán refuerzos mientras avanzas.";
     let level = "info";
 
-    if (player.health <= 30) {
+    if (state.health <= 30) {
       title = "PRIORIZA SOBREVIVIR";
       reason = "Tu salud es crítica. Muévete para evitar los ataques y busca espacio antes de continuar.";
       limit = "No puede predecir cuándo recibirás el próximo ataque ni garantizar que una ruta de escape esté despejada.";
       level = "critical";
-    } else if (combat.keyCollected) {
+    } else if (state.keyCollected) {
       title = "DIRÍGETE A LA SALIDA";
       reason = "Ya tienes la llave. Alcanza la puerta de extracción para completar la misión.";
       limit = "No puede anticipar los movimientos de los enemigos que sigan activos ni garantizar que el camino esté libre.";
       level = "success";
-    } else if (droppedKeyPosition && !combat.keyCollected) {
-      title = "RECOGE LA LLAVE";
-      reason = "El jefe cayó y dejó la llave en el suelo. Acércate a su ubicación para desbloquear la salida.";
-      limit = "No evalúa si acercarte a la llave es seguro cuando todavía quedan enemigos activos.";
-      level = "success";
-    } else if (combat.ammo === 0 && !combat.reloading) {
+    } else if (state.ammo === 0 && !state.reloading) {
       title = "RECARGA";
       reason = "Tu cargador está vacío. Presiona R o usa el botón RECARGAR antes de volver a disparar.";
       limit = "Solo comprueba cuántas balas tienes; no sabe si los enemigos están a punto de atacarte mientras recargas.";
       level = "warning";
-    } else if (combat.ammo <= 2 && !combat.reloading) {
+    } else if (state.ammo <= 2 && !state.reloading) {
       title = "ADMINISTRA TU MUNICIÓN";
       reason = "Te quedan pocas balas en el cargador. Recarga en un momento seguro.";
       limit = "No puede saber cuántos disparos necesitarás para derrotar a los enemigos que quedan.";
@@ -1896,20 +1890,40 @@
       reason = "Hay varios hostiles activos. Mantente en movimiento y evita quedarte entre ellos.";
       limit = "Cuenta los enemigos, pero no predice sus movimientos ni puede indicar una ruta completamente segura.";
       level = "warning";
-    } else if (!enemy.active && hostiles > 0) {
+    } else if (!state.bossActive && hostiles > 0) {
       title = "ELIMINA LOS REFUERZOS";
       reason = "El jefe fue derrotado, pero los enemigos que ya invocó siguen activos.";
       limit = "Sabe que quedan enemigos, pero no determina cuál representa el mayor peligro.";
-    } else if (enemy.active && !hasLineOfSight(enemy.x, enemy.y)) {
+    } else if (state.keyDropped && !state.keyCollected) {
+      title = "RECOGE LA LLAVE";
+      reason = "El jefe cayó y dejó la llave en el suelo. Acércate a su ubicación para desbloquear la salida.";
+      limit = "No evalúa si acercarte a la llave es seguro cuando todavía quedan enemigos activos.";
+      level = "success";
+    } else if (state.bossActive && !state.hasLineOfSight) {
       title = "BUSCA LÍNEA DE TIRO";
       reason = "Un obstáculo bloquea la visión del jefe. Cambia de posición para poder apuntar.";
       limit = "Solo comprueba si una pared bloquea al jefe; no calcula automáticamente la mejor ruta para conseguir un disparo.";
     }
 
-    playerAdviceTitle.textContent = title;
-    playerAdviceReason.textContent = reason;
-    playerAdviceLimit.textContent = limit;
-    if (playerAdvicePanel) playerAdvicePanel.dataset.level = level;
+    return { title, reason, limit, level };
+  }
+
+  function updatePlayerAdvice() {
+    if (!playerAdviceTitle || !playerAdviceReason || !playerAdviceLimit) return;
+    const advice = choosePlayerAdvice({
+      health: player.health,
+      ammo: combat.ammo,
+      reloading: combat.reloading,
+      hostiles: activeEnemies().length,
+      bossActive: enemy.active,
+      keyCollected: combat.keyCollected,
+      keyDropped: Boolean(droppedKeyPosition),
+      hasLineOfSight: enemy.active && hasLineOfSight(enemy.x, enemy.y)
+    });
+    playerAdviceTitle.textContent = advice.title;
+    playerAdviceReason.textContent = advice.reason;
+    playerAdviceLimit.textContent = advice.limit;
+    if (playerAdvicePanel) playerAdvicePanel.dataset.level = advice.level;
   }
 
   function updateAIPanel() {
@@ -2719,6 +2733,10 @@
 
   const testingApi = TEST_MODE ? {
     configureScenario: configureTestScenario,
+    evaluateAdviceForTest: (state) => {
+      if (!state || typeof state !== "object") throw new TypeError("Se necesita un escenario de sugerencia.");
+      return choosePlayerAdvice(state);
+    },
     fireTestShot,
     collectKeyForTest: () => {
       if (!droppedKeyPosition) return getPublicState();
