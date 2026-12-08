@@ -41,10 +41,10 @@ La decisión evaluada es la recomendación que el sistema muestra al jugador. Se
 
 Se conserva la misma situación: salud completa, un hostil activo, jefe visible y jugador sin recargar. Sólo cambia la cantidad de balas.
 
-- **Prueba inicial:** 8 balas en el cargador → sugerencia PRESIONA AL JEFE.
+- **Prueba inicial:** 16 balas en el cargador → sugerencia PRESIONA AL JEFE.
 - **Prueba modificada:** 0 balas en el cargador → sugerencia RECARGA.
 
-**Qué cambió:** únicamente la munición, de 8 a 0 balas.
+**Qué cambió:** únicamente la munición, de 16 a 0 balas.
 
 **Qué se mantuvo:** salud del jugador, cantidad de enemigos, estado del jefe, visibilidad y estado de recarga.
 
@@ -84,6 +84,6 @@ Se conserva la misma situación: salud completa, un hostil activo, jefe visible 
 ## Capturas que faltan
 
 1. **Captura 1:** pantalla del juego con entrada válida y sugerencia, explicación, límite y decisión humana.
-2. **Captura 2:** comparación de la sugerencia al jugador manteniendo iguales la salud, los enemigos y el estado de la misión; cambia únicamente la munición (8 balas frente a 0) y la recomendación pasa de PRESIONA AL JEFE a RECARGA. Incluye la explicación y el límite de cada sugerencia.
+2. **Captura 2:** comparación de la sugerencia al jugador manteniendo iguales la salud, los enemigos y el estado de la misión; cambia únicamente la munición (16 balas frente a 0) y la recomendación pasa de PRESIONA AL JEFE a RECARGA. Incluye la explicación y el límite de cada sugerencia.
 
 No entregar este borrador como PDF oficial. Completar la tarjeta en el editor del curso y descargar el PDF único desde allí.
