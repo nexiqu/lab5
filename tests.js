@@ -282,6 +282,18 @@
         document.getElementById("player-advice-limit").textContent.includes("Solo comprueba cuántas balas tienes"),
         "El límite corresponde a la recomendación actual y aclara que el sistema no sabe si es seguro recargar.");
 
+      state = api.configureScenario({ playerX: 1.5, playerY: 1.5, enemyX: 10.5, enemyY: 1.5 });
+      api.setLineOfSightModeForTest(true);
+      const lineOfSightButton = document.getElementById("line-of-sight-toggle");
+      check("45. La visualización identifica una visión despejada",
+        api.getBossLineOfSightStateForTest() === "clear" && lineOfSightButton.getAttribute("aria-pressed") === "true" && lineOfSightButton.textContent.includes("ON"),
+        "En un pasillo sin paredes entre el jugador y el jefe, el estado es despejado y el modo queda activado.");
+      state = api.configureScenario({ playerX: 1.5, playerY: 1.5, enemyX: 5.5, enemyY: 5.5 });
+      api.setLineOfSightModeForTest(false);
+      check("46. La visualización identifica una pared que bloquea la visión",
+        api.getBossLineOfSightStateForTest() === "blocked" && lineOfSightButton.getAttribute("aria-pressed") === "false" && lineOfSightButton.textContent.includes("OFF"),
+        "Cuando una pared queda entre el jugador y el jefe, la visión se marca como bloqueada y el modo puede apagarse.");
+
       adviceEvaluationCases.forEach((testCase) => {
         const result = api.evaluateAdviceForTest(testCase.input);
         check((34 + testCase.id) + ". Proyecto 3: " + testCase.name,
