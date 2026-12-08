@@ -21,6 +21,14 @@
     #results li { padding:11px 12px; border:1px solid var(--line); border-radius:5px; background:#0d1118; }
     #results li.pass { border-left:3px solid var(--green); }
     #results li.fail { border-left:3px solid var(--accent); }
+    .comparison-table { width:100%; border-collapse:collapse; margin-top:14px; font-size:12px; }
+    .comparison-table th,.comparison-table td { padding:9px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    .comparison-table th { color:#ffb0a5; font-size:10px; letter-spacing:.06em; }
+    .comparison-wrap { overflow-x:auto; }
+    .eval-correct { color:var(--green); font-weight:750; }
+    .eval-error { color:#ff897d; font-weight:750; }
+    .decision-focus { margin-top:18px; padding:12px; border-left:3px solid var(--accent); background:#101721; }
+    .decision-focus strong { color:#fff; }
     .result-title { display:flex; justify-content:space-between; gap:12px; font-weight:750; }
     .result-detail { margin-top:4px; color:var(--muted); font-size:12px; }
     .pass-label { color:var(--green); font:700 10px Consolas,monospace; }
@@ -39,10 +47,26 @@
     <span class="eyebrow">LABORATORIO 5 / DEMON PROTOCOL</span>
     <h1>SUITE DE VALIDACIÓN</h1>
     <p>Pruebas controladas de la IA, aparición de refuerzos, llave, puerta de salida, combate y entradas inválidas. Estos escenarios no modifican una incursión normal.</p>
+    <section class="panel decision-focus">
+      <strong>DECISIÓN EVALUADA PARA EL PROYECTO 3: SUGERENCIA AL JUGADOR</strong>
+      <p>El jefe conserva su comportamiento dentro del juego, pero la decisión que se evalúa aquí es el consejo que recibe el jugador según su salud, munición, enemigos y avance de la misión.</p>
+    </section>
     <section class="panel">
-      <button id="run-tests" type="button">EJECUTAR LAS 34 PRUEBAS</button>
+      <button id="run-tests" type="button">EJECUTAR LAS 44 PRUEBAS</button>
       <p id="summary" aria-live="polite">Listo para ejecutar.</p>
       <ol id="results" aria-live="polite"></ol>
+    </section>
+    <section class="panel">
+      <h2>Comparación de 10 situaciones nuevas</h2>
+      <p>La línea base es una respuesta fija: «PRESIONA AL JEFE» en todos los casos. Se compara cada resultado con la recomendación esperada para esa situación.</p>
+      <button id="run-advice-evaluation" type="button">EVALUAR LAS 10 SITUACIONES</button>
+      <p id="advice-evaluation-summary" aria-live="polite">Todavía no se ha ejecutado la comparación.</p>
+      <div class="comparison-wrap">
+        <table class="comparison-table">
+          <thead><tr><th>#</th><th>Situación</th><th>Esperado</th><th>Sugerencia</th><th>Línea base</th></tr></thead>
+          <tbody id="advice-evaluation-results"></tbody>
+        </table>
+      </div>
     </section>
     <nav class="links" aria-label="Navegación">
       <a href="index.html">← Volver al juego</a>
