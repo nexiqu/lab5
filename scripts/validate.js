@@ -29,7 +29,9 @@ const testCount = fixedTestCount + adviceCaseCount;
 const shellFilesMatch = serviceWorker.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 const shellFiles = shellFilesMatch ? [...shellFilesMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]) : [];
 const missingShellFiles = shellFiles.filter((file) => {
-  const absolute = path.resolve(root, file);
+  // Los recursos precargados pueden llevar query strings para invalidar la caché.
+  const localPath = file.split("?")[0].split("#")[0];
+  const absolute = path.resolve(root, localPath);
   return !fs.existsSync(absolute);
 });
 
@@ -87,6 +89,7 @@ check("Boss and ranged minions have distinct sprite designs", game.includes("fun
   game.includes('const auraColor = isBoss ? "255,73,56" : "72,226,217";'));
 check("Demon and weapon sprites have added detail", game.includes("sprite.width = 128") && game.includes("sprite.height = 160") && game.includes("Mira holográfica"));
 check("PWA manifest is valid", manifest.name === "DEMON PROTOCOL" && manifest.start_url === "./index.html");
+check("Weapon magazine capacity is 16 rounds", game.includes("const MAGAZINE_SIZE = 16;") && main.includes(">16</span>") && testSuite.includes("state.combat.ammo === 16"));
 check("Service worker precache files exist", shellFiles.length >= 8 && missingShellFiles.length === 0, missingShellFiles.join(", "));
 check("Service worker is registered", game.includes('navigator.serviceWorker.register("./sw.js")'));
 check("No remote scripts are required", !/<script\b[^>]*\bsrc=["']https?:\/\//i.test(main));
