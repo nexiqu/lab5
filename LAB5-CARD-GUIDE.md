@@ -25,40 +25,40 @@ La decisión evaluada es la recomendación que el sistema muestra al jugador. Se
 
 ## 1. Prueba una entrada válida
 
-**Entrada guardada:** jugador y enemigo separados por 9,0 m; el radio de detección es 8,5 m; el enemigo tiene 60 HP; el jugador no está recargando.
+**Entrada guardada:** salud del jugador = 100 HP; cargador vacío = 0 balas; un hostil activo; jefe activo; jugador no recargando.
 
-**Sugerencia esperada:** PATRULLAR.
+**Sugerencia esperada:** RECARGA.
 
-**Por qué:** el jugador está fuera del radio de detección, así que el oponente no lo detecta y continúa patrullando.
+**Por qué:** el sistema comprueba que el cargador está en cero y que el jugador no está recargando. Por eso recomienda recargar antes de volver a disparar.
 
-**Límite:** el oponente sólo utiliza distancia, línea de visión, salud y estado de recarga. No comprende las intenciones del jugador ni el contexto externo al juego.
+**Límite:** sólo comprueba la cantidad de balas. No sabe si los enemigos están a punto de atacar mientras el jugador recarga.
 
-**Quién decide:** el jugador decide cómo responder. Puede moverse, atacar, recargar, ignorar la sugerencia o salir de la arena con Esc.
+**Quién decide:** el jugador decide si sigue el consejo. Puede moverse, buscar cobertura, recargar o ignorar la sugerencia.
 
-**Captura 1 pendiente:** toma una captura de la pantalla del juego donde se vean la entrada, la sugerencia y la explicación, junto con el límite y quién decide.
+**Captura 1 pendiente:** toma una captura del juego donde se vean la sugerencia RECARGA, su explicación, el límite y la indicación «TÚ DECIDES».
 
 ## 2. Cambia una sola condición
 
-Se conserva exactamente la misma entrada de base: distancia de 3,8 m, línea de visión despejada y enemigo con 60 HP.
+Se conserva la misma situación: salud completa, un hostil activo, jefe visible y jugador sin recargar. Sólo cambia la cantidad de balas.
 
-- **Prueba inicial:** jugador no recargando → sugerencia PERSEGUIR, porque 3,8 m supera el alcance de ataque normal de 3,15 m.
-- **Prueba modificada:** jugador recargando → sugerencia ATACAR, porque el alcance de ataque aumenta a 4,15 m durante la recarga.
+- **Prueba inicial:** 8 balas en el cargador → sugerencia PRESIONA AL JEFE.
+- **Prueba modificada:** 0 balas en el cargador → sugerencia RECARGA.
 
-**Qué cambió:** únicamente el estado de recarga del jugador, de NO a SÍ.
+**Qué cambió:** únicamente la munición, de 8 a 0 balas.
 
-**Qué se mantuvo:** distancia, línea de visión, salud del enemigo y reglas.
+**Qué se mantuvo:** salud del jugador, cantidad de enemigos, estado del jefe, visibilidad y estado de recarga.
 
-**Qué produjo el cambio:** la condición de recarga amplía el alcance de ataque. A 3,8 m el jugador queda dentro del nuevo alcance, por lo que el oponente cambia de PERSEGUIR a ATACAR.
+**Qué produjo el cambio:** al quedarse sin balas, se activa la regla que recomienda recargar.
 
-**Captura 2 pendiente:** captura la comparación de ambos estados en la suite de pruebas o en la interfaz que permita ver la distancia, la recarga y la sugerencia. No uses una imagen simulada como evidencia.
+**Captura 2 pendiente:** captura la comparación de las dos situaciones en la suite o en la interfaz, mostrando qué condición cambió y cómo cambió la sugerencia.
 
 ## 3. Prueba una entrada inválida y repite una prueba guardada
 
 **Entrada inválida:** intentar disparar cuando el cargador está en cero.
 
-**Respuesta de la aplicación:** muestra «SIN MUNICIÓN: PRESIONA R PARA RECARGAR». El cargador permanece en cero y el disparo no produce daño. La acción se rechaza, por lo que no se ejecuta un disparo imposible.
+**Respuesta de la aplicación:** muestra «CARGADOR VACÍO: PRESIONA R PARA RECARGAR». El cargador permanece en cero y el disparo no produce daño.
 
-**Prueba guardada repetida:** se restaura la entrada de la prueba 1 (distancia de 9,0 m, enemigo con 60 HP, jugador no recargando). La sugerencia vuelve a ser PATRULLAR y se conserva la explicación de que el oponente no detecta al jugador.
+**Prueba guardada repetida:** se ejecuta dos veces el caso «Cargador vacío» de la evaluación. En ambas ejecuciones se espera RECARGA, con la misma explicación y el mismo límite.
 
 ## 4. Caso del filtro de spam (clases 23 y 24)
 
@@ -70,9 +70,9 @@ Se conserva exactamente la misma entrada de base: distancia de 3,8 m, línea de 
 
 ## 5. Personas afectadas y qué falta comprobar
 
-**A quién afecta si la sugerencia se equivoca:** principalmente a la persona que juega. Una decisión inadecuada del oponente puede hacer que el combate sea injusto, frustrante o poco entretenido. El jugador mantiene el control de sus acciones y puede ignorar la sugerencia o salir de la arena.
+**A quién afecta si la sugerencia se equivoca:** principalmente a la persona que juega. Un consejo inadecuado puede llevarla a gastar munición, exponerse a ataques o perder tiempo durante la misión. El jugador mantiene el control y puede ignorar la recomendación.
 
-**Qué falta comprobar antes de confiar más:** probar más combinaciones de distancia, línea de visión y obstáculos, salud del oponente, recarga y tiempos de ataque; revisar los límites exactos de cada regla, repetir los reinicios y comprobar el comportamiento en distintos navegadores y tamaños de pantalla. La suite incluye nueve casos, pero no cubre todas las situaciones posibles.
+**Qué falta comprobar antes de confiar más:** probar las sugerencias con más combinaciones y con personas que jueguen partidas completas; revisar si los consejos son útiles en situaciones reales de combate y comprobar el juego en distintos navegadores y tamaños de pantalla. Las diez situaciones son pruebas controladas y no representan todas las partidas posibles.
 
 ## Enlaces que pide la tarjeta
 
