@@ -1,8 +1,8 @@
 {
   "name": "demon-protocol",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "private": true,
-  "description": "Retro FPS with contextual player advice, explicit limits, and a fleeing summoner boss.",
+  "description": "Retro FPS that evaluates contextual player advice against a fixed baseline.",
   "scripts": {
     "check:syntax": "node --check game.js && node --check tests.js && node --check scripts/validate.js",
     "check:project": "node scripts/validate.js",
