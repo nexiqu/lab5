@@ -4,7 +4,24 @@
 
 ## Para quién es la aplicación y cómo decide
 
-DEMON PROTOCOL está pensada para una persona que juega un prototipo FPS retro y quiere observar las decisiones de un oponente controlado por reglas. El oponente evalúa distancia entre jugador y enemigo, línea de visión, salud propia y estado de recarga del jugador. Con esos datos elige entre patrullar, perseguir, atacar o retirarse. La aplicación muestra la sugerencia y la condición que la produjo.
+DEMON PROTOCOL es un prototipo FPS retro. Para el Proyecto 3, la decisión que se evalúa es la sugerencia contextual dirigida al jugador, no el comportamiento automático del jefe. El sistema recomienda qué hacer según la salud y munición del jugador, la cantidad de enemigos, la visibilidad del jefe y el avance de la misión. El jefe sigue actuando dentro del juego, pero su decisión no forma parte de esta evaluación.
+
+## Decisión seleccionada para el Proyecto 3
+
+La decisión evaluada es la recomendación que el sistema muestra al jugador. Se prepararon diez situaciones nuevas y se comparó la recomendación obtenida con una respuesta fija como línea base: «PRESIONA AL JEFE» en todos los casos. La tabla de comparación y los resultados se generan en `tests.html`; deben ejecutarse allí antes de copiar los resultados a la tarjeta.
+
+| Situación | Recomendación esperada |
+|---|---|
+| Salud y munición normales | PRESIONA AL JEFE |
+| Cargador vacío | RECARGA |
+| Quedan dos balas | ADMINISTRA TU MUNICIÓN |
+| Salud crítica | PRIORIZA SOBREVIVIR |
+| Tres hostiles activos | EVITA QUEDAR RODEADO |
+| Jefe derrotado con refuerzos activos | ELIMINA LOS REFUERZOS |
+| Obstáculo bloquea al jefe | BUSCA LÍNEA DE TIRO |
+| Llave en el suelo sin hostiles | RECOGE LA LLAVE |
+| Llave recogida | DIRÍGETE A LA SALIDA |
+| Salud crítica y cargador vacío | PRIORIZA SOBREVIVIR |
 
 ## 1. Prueba una entrada válida
 
