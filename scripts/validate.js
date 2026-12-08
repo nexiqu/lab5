@@ -20,7 +20,7 @@ const serviceWorker = read("sw.js");
 const referencedIds = [...new Set([...game.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]))];
 const coreMainIds = ["menu-screen", "game-screen", "start-button", "game-canvas", "difficulty-select",
   "mini-map", "health-value", "ammo-value", "reserve-value", "key-value", "enemies-value",
-  "reload-state", "pause-button", "touch-controls", "game-over", "player-advice-limit"];
+  "reload-state", "pause-button", "touch-controls", "game-over", "player-advice-limit", "line-of-sight-toggle"];
 const missingMainIds = coreMainIds.filter((id) => !main.includes(`id="${id}"`));
 const missingTestIds = referencedIds.filter((id) => !testPage.includes(`id="${id}"`));
 const fixedTestCount = (testSuite.match(/check\("/g) || []).length;
@@ -37,12 +37,14 @@ check("Main HTML exists", fs.existsSync(path.join(root, "index.html")));
 check("All game IDs exist in main HTML", missingMainIds.length === 0, missingMainIds.join(", "));
 check("All game IDs exist in test fixture", missingTestIds.length === 0, missingTestIds.join(", "));
 check("Main page contains only the game", !main.includes("class=\"ai-panel\"") && !main.includes("class=\"project-status\"") && !main.includes("<footer") && !main.includes("LABORATORIO 5 / PROYECTO 3"));
-check("Forty-four tests are registered", testCount === 44, "Detected: " + testCount);
+check("Forty-six tests are registered", testCount === 46, "Detected: " + testCount);
 check("Ten contextual advice cases are registered", adviceCaseCount === 10, "Detected: " + adviceCaseCount);
-check("Test page button matches test count", testPage.includes("EJECUTAR LAS 44 PRUEBAS"));
+check("Test page button matches test count", testPage.includes("EJECUTAR LAS 46 PRUEBAS"));
 check("Project 3 evaluation compares against a fixed baseline", testSuite.includes('const fixedBaseline = "PRESIONA AL JEFE"') && testPage.includes("EVALUAR LAS 10 SITUACIONES"));
 check("Project 3 evaluates player advice with the shared rule function", game.includes("function choosePlayerAdvice(state)") && game.includes("evaluateAdviceForTest: (state) =>"));
 check("Advice panel displays a per-recommendation limit", main.includes('id="player-advice-limit"') && game.includes("playerAdviceLimit.textContent = advice.limit;"));
+check("Boss line-of-sight mode draws a color-coded map line", main.includes('id="line-of-sight-toggle"') && game.includes("if (lineOfSightMode && enemy.active)") && game.includes('sightState === "clear" ? "#55e6a5" : "#ff5964"'));
+check("Line-of-sight tests cover clear and blocked paths", testSuite.includes('getBossLineOfSightStateForTest() === "clear"') && testSuite.includes('getBossLineOfSightStateForTest() === "blocked"'));
 check("Standard boss is durable", game.includes("enemyHealth: 260") && game.includes("const shotDamage = foe === enemy ? 8 : 10;"));
 check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
 check("Key and exit mission is implemented", game.includes("droppedKeyPosition") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
