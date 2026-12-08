@@ -143,7 +143,7 @@ El sistema no comprende intenciones, no conoce el contexto fuera de las variable
 - `index.html`: interfaz del juego y panel de decisión.
 - `style.css`: interfaz adaptable y estilo visual retro.
 - `game.js`: raycasting, movimiento, dificultad, controles, audio, combate y reglas del oponente.
-- `tests.html` y `tests.js`: entorno y suite de 34 pruebas reproducibles.
+- `tests.html` y `tests.js`: entorno y suite de 46 pruebas reproducibles.
 - `package.json` y `scripts/validate.js`: comando `npm test` sin dependencias externas.
 - `.github/workflows/quality.yml`: comprobaciones automáticas en GitHub Actions.
 - `.gitignore`: exclusión de archivos temporales locales.
