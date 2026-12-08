@@ -120,7 +120,7 @@
   const PLAYER_RADIUS = 0.19;
   const MOVE_SPEED = 2.65;
   const TURN_SPEED = 1.9;
-  const MAGAZINE_SIZE = 8;
+  const MAGAZINE_SIZE = 16;
   const RELOAD_DURATION = 1050;
   const FIRE_INTERVAL = 260;
   const MAX_HEALTH = 100;
