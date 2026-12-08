@@ -100,7 +100,7 @@
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
-    return Array.from({ length: 58 }, (_, index) => {
+    return Array.from({ length: 78 }, (_, index) => {
       const cell = SPAWN_POINTS[Math.floor(random() * SPAWN_POINTS.length)];
       return {
         x: cell.x + (random() - .5) * .76,
@@ -109,7 +109,8 @@
         size: .7 + random() * 1.8,
         phase: random() * Math.PI * 2,
         speed: .22 + random() * .7,
-        warm: index % 6 === 0
+        warm: index % 5 === 0,
+        spark: index % 9 === 0
       };
     });
   }
@@ -142,6 +143,14 @@
   const HAZARDS = [
     { x: 4.5, y: 5.5, radius: 0.43 },
     { x: 12.5, y: 5.5, radius: 0.43 }
+  ];
+
+  // Fuentes de luz ambiental colocadas en zonas transitables del complejo.
+  const LIGHT_SOURCES = [
+    { x: 3.5, y: 1.5, radius: 5.4, intensity: .92, color: [91, 184, 210], phase: .4 },
+    { x: 8.5, y: 3.5, radius: 4.8, intensity: .78, color: [222, 139, 91], phase: 1.8 },
+    { x: 12.5, y: 9.5, radius: 5.2, intensity: .82, color: [83, 190, 172], phase: 3.1 },
+    { x: 5.5, y: 13.5, radius: 4.6, intensity: .72, color: [210, 119, 88], phase: 4.6 }
   ];
 
   const player = { x: 1.5, y: 1.5, angle: 0, health: MAX_HEALTH, walkingPhase: 0, isMoving: false };
@@ -635,8 +644,11 @@
     // Luminarias frías y señales de emergencia cálidas.
     for (let i = 0; i < 5; i += 1) {
       const x = width * (.12 + i * .19);
+      const flicker = .88 + .12 * Math.sin(performance.now() / 390 + i * 1.7);
       const light = context.createRadialGradient(x, horizon * .45, 1, x, horizon * .45, width * .12);
-      light.addColorStop(0, i % 2 === 0 ? "rgba(120,190,205,.11)" : "rgba(220,105,72,.10)");
+      light.addColorStop(0, i % 2 === 0
+        ? "rgba(120,190,205," + (.14 * flicker).toFixed(3) + ")"
+        : "rgba(220,105,72," + (.13 * flicker).toFixed(3) + ")");
       light.addColorStop(1, "rgba(0,0,0,0)");
       context.fillStyle = light;
       context.fillRect(x - width * .12, 0, width * .24, horizon);
@@ -1616,22 +1628,37 @@
     const now = performance.now() / 1000;
     const focalLength = width / (2 * Math.tan(FOV / 2));
     for (const particle of ambientParticles) {
-      const driftX = Math.sin(now * particle.speed + particle.phase) * .045;
-      const driftY = Math.cos(now * particle.speed * .72 + particle.phase) * .045;
+      const driftX = Math.sin(now * particle.speed + particle.phase) * .052;
+      const driftY = Math.cos(now * particle.speed * .72 + particle.phase) * .052;
       const projection = projectObject(particle.x + driftX, particle.y + driftY);
       if (projection.depth <= .25 || projection.depth > 8) continue;
       const column = Math.max(0, Math.min(rayCount - 1, Math.floor(projection.screenX / width * rayCount)));
       if (projection.depth >= zBuffer[column]) continue;
       const screenY = height / 2 - focalLength * particle.z / projection.depth;
       if (screenY < 0 || screenY > height * .84) continue;
-      const size = Math.max(.7, Math.min(4.2, focalLength * particle.size / (projection.depth * 120)));
-      const alpha = Math.max(0, .18 * (1 - projection.depth / 8) * (.65 + .35 * Math.sin(now * 1.8 + particle.phase)));
-      context.fillStyle = particle.warm
-        ? "rgba(255,177,115," + alpha.toFixed(3) + ")"
-        : "rgba(185,215,218," + alpha.toFixed(3) + ")";
-      context.beginPath();
-      context.arc(projection.screenX, screenY, size, 0, Math.PI * 2);
-      context.fill();
+      const size = Math.max(.7, Math.min(4.8, focalLength * particle.size / (projection.depth * 116)));
+      const twinkle = .62 + .38 * Math.sin(now * (particle.spark ? 3.2 : 1.8) + particle.phase);
+      const alpha = Math.max(0, (particle.spark ? .28 : .19) * (1 - projection.depth / 8) * twinkle);
+      const tint = particle.warm ? "255,174,112" : "164,220,222";
+
+      if (particle.spark) {
+        context.save();
+        context.strokeStyle = "rgba(" + tint + "," + alpha.toFixed(3) + ")";
+        context.lineWidth = Math.max(.65, size * .48);
+        context.lineCap = "round";
+        context.shadowColor = particle.warm ? "#ff9d62" : "#8ce4e5";
+        context.shadowBlur = size * 2.6;
+        context.beginPath();
+        context.moveTo(projection.screenX - size * 1.7, screenY + size * .9);
+        context.lineTo(projection.screenX + size * 1.3, screenY - size * 1.1);
+        context.stroke();
+        context.restore();
+      } else {
+        context.fillStyle = "rgba(" + tint + "," + alpha.toFixed(3) + ")";
+        context.beginPath();
+        context.arc(projection.screenX, screenY, size, 0, Math.PI * 2);
+        context.fill();
+      }
     }
   }
 
@@ -1674,6 +1701,24 @@
   }
 
   
+
+  function renderMuzzleBloom(width, height) {
+    if (combat.muzzleFlash <= 0) return;
+    const pulse = Math.min(1, combat.muzzleFlash / .12);
+    const centerX = width * .5;
+    const centerY = height - Math.min(118, height * .25);
+    const radius = Math.min(width * .34, 176) * (.62 + pulse * .38);
+    const glow = context.createRadialGradient(centerX, centerY, 1, centerX, centerY, radius);
+    glow.addColorStop(0, "rgba(255,235,190," + (.30 * pulse).toFixed(3) + ")");
+    glow.addColorStop(.22, "rgba(255,177,99," + (.20 * pulse).toFixed(3) + ")");
+    glow.addColorStop(.58, "rgba(236,91,52," + (.08 * pulse).toFixed(3) + ")");
+    glow.addColorStop(1, "rgba(236,91,52,0)");
+    context.save();
+    context.globalCompositeOperation = "screen";
+    context.fillStyle = glow;
+    context.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+    context.restore();
+  }
 
   function drawWeapon(width, height) {
     const now = performance.now();
@@ -1866,6 +1911,11 @@
     rayCount = Math.max(144, Math.min(720, Math.ceil(width / 1.35)));
     zBuffer = new Array(rayCount);
     const stripeWidth = width / rayCount;
+    const lightingTime = performance.now() / 1000;
+    const frameLights = LIGHT_SOURCES.map((light) => ({
+      ...light,
+      pulse: .91 + .09 * Math.sin(lightingTime * 2.1 + light.phase)
+    }));
     context.imageSmoothingEnabled = true;
 
     for (let ray = 0; ray < rayCount; ray += 1) {
@@ -1889,9 +1939,29 @@
         stripeX, drawStart, stripeWidth + 1, Math.max(1, drawEnd - drawStart)
       );
 
-      const darkness = Math.min(.82, .12 + hit.distance * .052 + (hit.side === 1 ? .13 : 0));
+      const darkness = Math.min(.78, .10 + hit.distance * .045 + (hit.side === 1 ? .11 : 0));
       context.fillStyle = "rgba(4,6,10," + darkness.toFixed(3) + ")";
       context.fillRect(stripeX, drawStart, stripeWidth + 1, Math.max(1, drawEnd - drawStart));
+
+      // Iluminación local: cada tramo de pared recibe el tinte de su luminaria cercana.
+      const wallWorldX = player.x + rayDirX * hit.distance;
+      const wallWorldY = player.y + rayDirY * hit.distance;
+      let strongestLight = null;
+      let strongestPower = 0;
+      for (const light of frameLights) {
+        const lightDistance = Math.hypot(wallWorldX - light.x, wallWorldY - light.y);
+        const falloff = Math.max(0, 1 - lightDistance / light.radius);
+        const power = falloff * falloff * light.intensity * light.pulse;
+        if (power > strongestPower) {
+          strongestPower = power;
+          strongestLight = light;
+        }
+      }
+      if (strongestLight && strongestPower > .025) {
+        const [red, green, blue] = strongestLight.color;
+        context.fillStyle = "rgba(" + red + "," + green + "," + blue + "," + Math.min(.19, strongestPower * .22).toFixed(3) + ")";
+        context.fillRect(stripeX, drawStart, stripeWidth + 1, Math.max(1, drawEnd - drawStart));
+      }
 
       if (wallHeight > 34 && textureX % 32 < 2) {
         context.fillStyle = "rgba(255,190,140,.10)";
@@ -1907,6 +1977,7 @@
     renderTargets(width, height);
     renderEnemy(width, height);
     drawThrownProjectiles(width, height);
+    renderMuzzleBloom(width, height);
     drawWeapon(width, height);
     if (combat.defeated) drawDefeatOverlay(width, height);
     if (combat.muzzleFlash > 0) {
