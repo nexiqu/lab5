@@ -252,11 +252,17 @@
         document.getElementById("player-advice-title").textContent === "PRESIONA AL JEFE" &&
         document.getElementById("player-advice-reason").textContent.includes("El jefe sigue activo"),
         "Con salud completa y munición disponible, recomienda presionar al jefe y explica el motivo.");
+      check("33. La sugerencia inicial muestra lo que el sistema no sabe",
+        document.getElementById("player-advice-limit").textContent.includes("No puede anticipar los movimientos del jefe"),
+        "Junto al consejo inicial aparece una aclaración sobre lo que el sistema no puede anticipar.");
       state = api.configureScenario({ ammo: 0 });
       check("32. La sugerencia cambia cuando se agota la munición",
         document.getElementById("player-advice-title").textContent === "RECARGA" &&
         document.getElementById("player-advice-reason").textContent.includes("cargador está vacío"),
         "Al dejar el cargador en cero, la recomendación cambia a recargar y explica cómo hacerlo.");
+      check("34. El límite cambia cuando la sugerencia es recargar",
+        document.getElementById("player-advice-limit").textContent.includes("Solo comprueba cuántas balas tienes"),
+        "El límite corresponde a la recomendación actual y aclara que el sistema no sabe si es seguro recargar.");
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
