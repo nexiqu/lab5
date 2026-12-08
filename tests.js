@@ -2,9 +2,27 @@
   "use strict";
 
   const runButton = document.getElementById("run-tests");
+  const evaluateButton = document.getElementById("run-advice-evaluation");
+  const evaluationSummary = document.getElementById("advice-evaluation-summary");
+  const evaluationRows = document.getElementById("advice-evaluation-results");
   const summary = document.getElementById("summary");
   const resultsList = document.getElementById("results");
   const api = window.DEMON_PROTOCOL;
+
+  const adviceEvaluationCases = [
+    { id: 1, name: "Situación normal", detail: "Salud completa, munición disponible y jefe visible.", expected: "PRESIONA AL JEFE", input: { health: 100, ammo: 8, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
+    { id: 2, name: "Cargador vacío", detail: "El jugador no tiene balas para disparar.", expected: "RECARGA", input: { health: 100, ammo: 0, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
+    { id: 3, name: "Quedan pocas balas", detail: "Solo quedan dos balas en el cargador.", expected: "ADMINISTRA TU MUNICIÓN", input: { health: 100, ammo: 2, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
+    { id: 4, name: "Salud crítica", detail: "La salud del jugador está por debajo de 30 HP.", expected: "PRIORIZA SOBREVIVIR", input: { health: 25, ammo: 8, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
+    { id: 5, name: "Varios enemigos", detail: "Hay tres hostiles activos al mismo tiempo.", expected: "EVITA QUEDAR RODEADO", input: { health: 100, ammo: 8, reloading: false, hostiles: 3, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } },
+    { id: 6, name: "Quedaron refuerzos", detail: "El jefe fue derrotado, pero sigue activo un refuerzo.", expected: "ELIMINA LOS REFUERZOS", input: { health: 100, ammo: 8, reloading: false, hostiles: 1, bossActive: false, keyCollected: false, keyDropped: true, hasLineOfSight: false } },
+    { id: 7, name: "Jefe detrás de una pared", detail: "El jefe está activo, pero un obstáculo bloquea la visión.", expected: "BUSCA LÍNEA DE TIRO", input: { health: 100, ammo: 8, reloading: false, hostiles: 1, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: false } },
+    { id: 8, name: "Llave en el suelo", detail: "El jefe ya cayó, no quedan enemigos y la llave está disponible.", expected: "RECOGE LA LLAVE", input: { health: 100, ammo: 8, reloading: false, hostiles: 0, bossActive: false, keyCollected: false, keyDropped: true, hasLineOfSight: false } },
+    { id: 9, name: "Llave recogida", detail: "El jugador tiene la llave y puede completar la extracción.", expected: "DIRÍGETE A LA SALIDA", input: { health: 100, ammo: 8, reloading: false, hostiles: 0, bossActive: false, keyCollected: true, keyDropped: true, hasLineOfSight: false } },
+    { id: 10, name: "Poca salud y sin balas", detail: "Coinciden dos problemas: salud crítica y cargador vacío.", expected: "PRIORIZA SOBREVIVIR", input: { health: 20, ammo: 0, reloading: false, hostiles: 2, bossActive: true, keyCollected: false, keyDropped: false, hasLineOfSight: true } }
+  ];
+  const fixedBaseline = "PRESIONA AL JEFE";
+
 
   function addResult(name, passed, detail) {
     const item = document.createElement("li");
@@ -28,7 +46,7 @@
   const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 
   async function runSuite() {
-    if (!api || typeof api.configureScenario !== "function" || typeof api.fireTestShot !== "function") {
+    if (!api || typeof api.configureScenario !== "function" || typeof api.fireTestShot !== "function" || typeof api.evaluateAdviceForTest !== "function") {
       summary.textContent = "No se pudo iniciar el motor de pruebas. Abre tests.html directamente.";
       return;
     }
@@ -263,6 +281,13 @@
       check("34. El límite cambia cuando la sugerencia es recargar",
         document.getElementById("player-advice-limit").textContent.includes("Solo comprueba cuántas balas tienes"),
         "El límite corresponde a la recomendación actual y aclara que el sistema no sabe si es seguro recargar.");
+
+      adviceEvaluationCases.forEach((testCase) => {
+        const result = api.evaluateAdviceForTest(testCase.input);
+        check((34 + testCase.id) + ". Proyecto 3: " + testCase.name,
+          result.title === testCase.expected,
+          "Esperado: " + testCase.expected + ". Resultado del sistema: " + result.title + ".");
+      });
     } catch (error) {
       total += 1;
       addResult("Error de ejecución de la suite", false, error instanceof Error ? error.message : String(error));
@@ -273,4 +298,49 @@
   }
 
   runButton.addEventListener("click", runSuite);
-})();
+  evaluateButton.addEventListener("click", runAdviceEvaluation);
+
+  function runAdviceEvaluation() {
+    if (!api || typeof api.evaluateAdviceForTest !== "function" || !evaluationRows || !evaluationSummary) {
+      if (evaluationSummary) evaluationSummary.textContent = "No se pudo iniciar la evaluación.";
+      return;
+    }
+    evaluateButton.disabled = true;
+    evaluationRows.replaceChildren();
+    let systemCorrect = 0;
+    let baselineCorrect = 0;
+
+    adviceEvaluationCases.forEach((testCase) => {
+      const systemDecision = api.evaluateAdviceForTest(testCase.input).title;
+      const baselineDecision = fixedBaseline;
+      const systemMatch = systemDecision === testCase.expected;
+      const baselineMatch = baselineDecision === testCase.expected;
+      if (systemMatch) systemCorrect += 1;
+      if (baselineMatch) baselineCorrect += 1;
+
+      const row = document.createElement("tr");
+      const values = [
+        String(testCase.id),
+        testCase.name + " — " + testCase.detail,
+        testCase.expected,
+        systemDecision + (systemMatch ? " ✓" : " ✕"),
+        baselineDecision + (baselineMatch ? " ✓" : " ✕")
+      ];
+      values.forEach((value, index) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        if (index === 3) cell.className = systemMatch ? "eval-correct" : "eval-error";
+        if (index === 4) cell.className = baselineMatch ? "eval-correct" : "eval-error";
+        row.appendChild(cell);
+      });
+      evaluationRows.appendChild(row);
+    });
+
+    const total = adviceEvaluationCases.length;
+    evaluationSummary.textContent =
+      "Sugerencias del juego: " + systemCorrect + "/" + total + " aciertos (" + (total - systemCorrect) + " errores). " +
+      "Línea base fija: " + baselineCorrect + "/" + total + " aciertos (" + (total - baselineCorrect) + " errores).";
+    evaluateButton.disabled = false;
+  }
+
+  })();
