@@ -42,7 +42,7 @@ check("Ten contextual advice cases are registered", adviceCaseCount === 10, "Det
 check("Test page button matches test count", testPage.includes("EJECUTAR LAS 44 PRUEBAS"));
 check("Project 3 evaluation compares against a fixed baseline", testSuite.includes('const fixedBaseline = "PRESIONA AL JEFE"') && testPage.includes("EVALUAR LAS 10 SITUACIONES"));
 check("Project 3 evaluates player advice with the shared rule function", game.includes("function choosePlayerAdvice(state)") && game.includes("evaluateAdviceForTest: (state) =>"));
-check("Advice panel displays a per-recommendation limit", main.includes('id="player-advice-limit"') && game.includes("playerAdviceLimit.textContent = limit;"));
+check("Advice panel displays a per-recommendation limit", main.includes('id="player-advice-limit"') && game.includes("playerAdviceLimit.textContent = advice.limit;"));
 check("Standard boss is durable", game.includes("enemyHealth: 260") && game.includes("const shotDamage = foe === enemy ? 8 : 10;"));
 check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
 check("Key and exit mission is implemented", game.includes("droppedKeyPosition") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
