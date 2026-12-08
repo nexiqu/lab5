@@ -1,5 +1,15 @@
 # Changelog — DEMON PROTOCOL
 
+## 1.13.0 — BUILD 023
+
+### Evaluación de las sugerencias al jugador — Proyecto 3
+- Se define la sugerencia contextual al jugador como la única decisión evaluada del Proyecto 3; la conducta del jefe permanece como parte del juego.
+- La lógica de sugerencias se separa en una función compartida por la partida y las pruebas controladas.
+- Se agregan diez situaciones y una comparación con una línea base fija que siempre recomienda «PRESIONA AL JEFE».
+- Se ajusta la prioridad después de derrotar al jefe: si quedan refuerzos, la sugerencia invita a eliminarlos antes de recoger la llave.
+- La suite crece de 34 a 44 pruebas.
+
+
 ## 1.12.0 — BUILD 022
 
 ### Límites de las sugerencias contextuales
