@@ -23,7 +23,9 @@ const coreMainIds = ["menu-screen", "game-screen", "start-button", "game-canvas"
   "reload-state", "pause-button", "touch-controls", "game-over", "player-advice-limit"];
 const missingMainIds = coreMainIds.filter((id) => !main.includes(`id="${id}"`));
 const missingTestIds = referencedIds.filter((id) => !testPage.includes(`id="${id}"`));
-const testCount = (testSuite.match(/check\("/g) || []).length;
+const fixedTestCount = (testSuite.match(/check\("/g) || []).length;
+const adviceCaseCount = (testSuite.match(/\{ id: \d+, name: "/g) || []).length;
+const testCount = fixedTestCount + adviceCaseCount;
 const shellFilesMatch = serviceWorker.match(/const APP_SHELL = \[([\s\S]*?)\];/);
 const shellFiles = shellFilesMatch ? [...shellFilesMatch[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]) : [];
 const missingShellFiles = shellFiles.filter((file) => {
@@ -35,8 +37,11 @@ check("Main HTML exists", fs.existsSync(path.join(root, "index.html")));
 check("All game IDs exist in main HTML", missingMainIds.length === 0, missingMainIds.join(", "));
 check("All game IDs exist in test fixture", missingTestIds.length === 0, missingTestIds.join(", "));
 check("Main page contains only the game", !main.includes("class=\"ai-panel\"") && !main.includes("class=\"project-status\"") && !main.includes("<footer") && !main.includes("LABORATORIO 5 / PROYECTO 3"));
-check("Thirty-four tests are registered", testCount === 34, "Detected: " + testCount);
-check("Test page button matches test count", testPage.includes("EJECUTAR LAS 34 PRUEBAS"));
+check("Forty-four tests are registered", testCount === 44, "Detected: " + testCount);
+check("Ten contextual advice cases are registered", adviceCaseCount === 10, "Detected: " + adviceCaseCount);
+check("Test page button matches test count", testPage.includes("EJECUTAR LAS 44 PRUEBAS"));
+check("Project 3 evaluation compares against a fixed baseline", testSuite.includes('const fixedBaseline = "PRESIONA AL JEFE"') && testPage.includes("EVALUAR LAS 10 SITUACIONES"));
+check("Project 3 evaluates player advice with the shared rule function", game.includes("function choosePlayerAdvice(state)") && game.includes("evaluateAdviceForTest: (state) =>"));
 check("Advice panel displays a per-recommendation limit", main.includes('id="player-advice-limit"') && game.includes("playerAdviceLimit.textContent = limit;"));
 check("Standard boss is durable", game.includes("enemyHealth: 260") && game.includes("const shotDamage = foe === enemy ? 8 : 10;"));
 check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
