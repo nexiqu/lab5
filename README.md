@@ -40,7 +40,7 @@ La documentación, el changelog y la guía de respuestas están en el repositori
 2. **Recoge la llave del jefe** acercándote al punto donde cayó. La llave aparece en el minimapa sólo después de derrotarlo. Los lanzadores que ya generó siguen atacando; eliminar otros enemigos da puntos, pero no sustituye este objetivo.
 3. **Regresa a la puerta de extracción** del sector superior derecho. La puerta permanece bloqueada hasta recoger la llave. Acercarse con la llave activa la extracción y completa el nivel.
 
-Derrotar al jefe hace aparecer la llave; recogerla suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 8 disparos y recarga manual con R. El jefe huye para ganar distancia y generar nuevos villanos. Los villanos aparecen sólo en un radio máximo de 5,5 m alrededor del jefe, con un diseño encapuchado azul/cian claramente distinto. Persiguen al jugador y le lanzan objetos cuando tienen línea de visión. Si el jefe muere, no se generan más; los que ya estaban activos permanecen.
+Derrotar al jefe hace aparecer la llave; recogerla suma 150 puntos y completar la extracción suma 500. La munición es ilimitada: cargador de 16 disparos y recarga manual con R. El jefe huye para ganar distancia y generar nuevos villanos. Los villanos aparecen sólo en un radio máximo de 5,5 m alrededor del jefe, con un diseño encapuchado azul/cian claramente distinto. Persiguen al jugador y le lanzan objetos cuando tienen línea de visión. Si el jefe muere, no se generan más; los que ya estaban activos permanecen.
 
 | Dificultad | Villano nuevo cada | Máximo simultáneo | Salud inicial del villano | Daño por objeto |
 |---|---:|---:|---:|---:|
@@ -85,7 +85,7 @@ El máximo incluye al jefe. Al llegar a ese límite no se invoca otro lanzador h
 | Un lanzador ve al jugador dentro de 7,2 m | **LANZAR OBJETO** | Ataca a distancia con daño y cadencia según la dificultad. |
 | La salud del jefe llega a cero | **GENERACIÓN DETENIDA** | No aparecen más lanzadores; los existentes siguen atacando. |
 
-Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 8 disparos con reserva infinita; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un enemigo suma 100, derrotar al jefe libera la llave, recogerla suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
+Cada disparo acertado resta 8 HP al jefe principal y 10 HP a los refuerzos. El jugador comienza con 100 HP, un cargador de 16 disparos con reserva infinita; la recarga dura 1,05 s. Cada blanco opcional destruido suma 50 puntos, eliminar un enemigo suma 100, derrotar al jefe libera la llave, recogerla suma 150 y completar la extracción suma 500. Eliminar enemigos nunca es la condición de victoria.
 
 ## Tres escenarios principales
 
