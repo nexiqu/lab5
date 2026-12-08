@@ -20,7 +20,7 @@ const serviceWorker = read("sw.js");
 const referencedIds = [...new Set([...game.matchAll(/\$\("([^"]+)"\)/g)].map((match) => match[1]))];
 const coreMainIds = ["menu-screen", "game-screen", "start-button", "game-canvas", "difficulty-select",
   "mini-map", "health-value", "ammo-value", "reserve-value", "key-value", "enemies-value",
-  "reload-state", "pause-button", "touch-controls", "game-over"];
+  "reload-state", "pause-button", "touch-controls", "game-over", "player-advice-limit"];
 const missingMainIds = coreMainIds.filter((id) => !main.includes(`id="${id}"`));
 const missingTestIds = referencedIds.filter((id) => !testPage.includes(`id="${id}"`));
 const testCount = (testSuite.match(/check\("/g) || []).length;
@@ -35,8 +35,9 @@ check("Main HTML exists", fs.existsSync(path.join(root, "index.html")));
 check("All game IDs exist in main HTML", missingMainIds.length === 0, missingMainIds.join(", "));
 check("All game IDs exist in test fixture", missingTestIds.length === 0, missingTestIds.join(", "));
 check("Main page contains only the game", !main.includes("class=\"ai-panel\"") && !main.includes("class=\"project-status\"") && !main.includes("<footer") && !main.includes("LABORATORIO 5 / PROYECTO 3"));
-check("Thirty-two tests are registered", testCount === 32, "Detected: " + testCount);
-check("Test page button matches test count", testPage.includes("EJECUTAR LAS 32 PRUEBAS"));
+check("Thirty-four tests are registered", testCount === 34, "Detected: " + testCount);
+check("Test page button matches test count", testPage.includes("EJECUTAR LAS 34 PRUEBAS"));
+check("Advice panel displays a per-recommendation limit", main.includes('id="player-advice-limit"') && game.includes("playerAdviceLimit.textContent = limit;"));
 check("Standard boss is durable", game.includes("enemyHealth: 260") && game.includes("const shotDamage = foe === enemy ? 8 : 10;"));
 check("Only key plus exit can trigger victory", game.includes("!combat.keyCollected || !atExit") && (game.match(/finishVictory\(\);/g) || []).length === 1);
 check("Key and exit mission is implemented", game.includes("droppedKeyPosition") && game.includes("EXIT_POSITION") && game.includes("SALIDA BLOQUEADA"));
